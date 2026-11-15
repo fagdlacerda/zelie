@@ -8,8 +8,13 @@ const siteConfigurado =
   !CFG.supabaseUrl.startsWith("COLE_AQUI") &&
   !CFG.supabaseAnonKey.startsWith("COLE_AQUI");
 
+// Aceita a URL mesmo se vier com "/rest/v1/" ou barra no fim (a biblioteca quer só a base).
+const SUPABASE_URL = siteConfigurado
+  ? CFG.supabaseUrl.trim().replace(/\/(rest|auth)\/v1\/?$/, "").replace(/\/+$/, "")
+  : "";
+
 const db = siteConfigurado
-  ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey)
+  ? window.supabase.createClient(SUPABASE_URL, CFG.supabaseAnonKey)
   : null;
 
 function formatarPreco(valor) {

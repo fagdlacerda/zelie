@@ -12,7 +12,7 @@
 // Deixe "" para esconder o botão daquele canal.
 
 window.ZELIE_CONFIG = {
-  supabaseUrl: "https://kaakfumyckotqdxiknyg.supabase.co/rest/v1/",
+  supabaseUrl: "https://kaakfumyckotqdxiknyg.supabase.co",
   supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImthYWtmdW15Y2tvdHFkeGlrbnlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2MTcxMTksImV4cCI6MjExMDE5MzExOX0.8Fen9orpGa0q6Smz_r3DTFNFGK04hti942Evija-9ck",
   whatsapp: "5562993060852",
   instagram: "zelie.oficial",
