@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Zeliê — Painel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+  <header class="topo">
+    <div class="container">
+      <a class="logo" href="./">Zeliê<small>Painel</small></a>
+      <nav class="topo-links">
+        <a href="./" target="_blank" rel="noopener">Ver a loja ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Aviso de configuração -->
+    <section id="tela-config" class="cartao login" hidden>
+      <h1>Falta configurar</h1>
+      <p class="subtitulo">Preencha <code>frontend/js/config.js</code> com a URL e a chave do Supabase.</p>
+    </section>
+
+    <!-- Login -->
+    <section id="tela-login" class="cartao login" hidden>
+      <h1>Entrar</h1>
+      <p class="subtitulo">Área da administração da loja.</p>
+      <form id="form-login">
+        <div class="campo">
+          <label for="login-email">E-mail</label>
+          <input id="login-email" type="email" autocomplete="username" required>
+        </div>
+        <div class="campo">
+          <label for="login-senha">Senha</label>
+          <input id="login-senha" type="password" autocomplete="current-password" required>
+        </div>
+        <p class="erro-texto" id="login-erro"></p>
+        <button class="botao botao-principal" type="submit" style="width:100%">Entrar</button>
+      </form>
+    </section>
+
+    <!-- Logado, mas não é admin -->
+    <section id="tela-sem-permissao" class="cartao login" hidden>
+      <h1>Sem permissão</h1>
+      <p class="subtitulo">Você entrou como <strong id="email-sem-permissao"></strong>, mas essa conta ainda não é administradora.</p>
+      <p>No SQL Editor do Supabase, rode:</p>
+      <code class="bloco" id="sql-admin"></code>
+      <p>Depois recarregue esta página.</p>
+      <button class="botao botao-contorno" type="button" data-sair>Sair</button>
+    </section>
+
+    <!-- Painel -->
+    <section id="tela-painel" class="painel" hidden>
+      <div class="painel-topo">
+        <div>
+          <h1>Painel da loja</h1>
+          <div class="item-meta" id="email-logado"></div>
+        </div>
+        <div class="item-acoes">
+          <button class="botao botao-principal" type="button" id="botao-novo">+ Novo produto</button>
+          <button class="botao botao-contorno" type="button" data-sair>Sair</button>
+        </div>
+      </div>
+
+      <div class="abas" role="tablist">
+        <button class="chip ativo" type="button" data-aba="produtos">Produtos</button>
+        <button class="chip" type="button" data-aba="categorias">Categorias</button>
+      </div>
+
+      <div id="aba-produtos">
+        <div class="lista-admin" id="lista-produtos"></div>
+      </div>
+
+      <div id="aba-categorias" hidden>
+        <form class="form-inline" id="form-categoria">
+          <input id="nova-categoria" placeholder="Nome da nova categoria (ex.: Acessórios)" required>
+          <button class="botao botao-principal" type="submit">Adicionar</button>
+        </form>
+        <div class="lista-admin" id="lista-categorias"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Formulário de produto -->
+  <dialog id="janela-form" aria-labelledby="titulo-form">
+    <button class="fechar" type="button" aria-label="Fechar" data-fechar>×</button>
+    <form id="form-produto" class="formulario-produto" novalidate>
+      <h2 id="titulo-form">Novo produto</h2>
+
+      <div class="campo">
+        <label for="p-nome">Nome *</label>
+        <input id="p-nome" required maxlength="120" placeholder="Ex.: Vestido Floral">
+      </div>
+
+      <div class="duas-colunas">
+        <div class="campo">
+          <label for="p-preco">Preço (R$) *</label>
+          <input id="p-preco" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="129,90">
+        </div>
+        <div class="campo">
+          <label for="p-categoria">Categoria *</label>
+          <select id="p-categoria" required></select>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="p-descricao">Descrição</label>
+        <textarea id="p-descricao" placeholder="Tecido, caimento, como usar… (opcional)"></textarea>
+      </div>
+
+      <div class="campo">
+        <label for="p-foto">Foto</label>
+        <input id="p-foto" type="file" accept="image/*">
+        <span class="campo-ajuda">De preferência vertical (retrato). Máx. 5 MB.</span>
+        <div class="foto-preview" id="foto-preview" hidden></div>
+      </div>
+
+      <div class="variacoes-cabecalho">
+        <div>
+          <strong>Tamanhos / cores e estoque</strong>
+          <div class="campo-ajuda">Roupas: preencha o tamanho. Maquiagem: preencha a cor. Sem nenhuma linha, o produto aparece sempre como disponível.</div>
+        </div>
+        <div class="item-acoes">
+          <button class="botao botao-contorno botao-pequeno" type="button" id="add-ppmg">+ P, M, G</button>
+          <button class="botao botao-contorno botao-pequeno" type="button" id="add-variacao">+ Linha</button>
+        </div>
+      </div>
+      <div class="linha-variacao titulos"><span>Tamanho</span><span>Cor</span><span>Estoque</span><span></span></div>
+      <div id="lista-variacoes"></div>
+
+      <p class="erro-texto" id="form-erro"></p>
+
+      <div class="rodape-form">
+        <button class="botao botao-contorno" type="button" data-fechar>Cancelar</button>
+        <button class="botao botao-principal" type="submit" id="botao-salvar">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/comum.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

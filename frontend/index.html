@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zeliê — Moda & Beleza</title>
+  <meta name="description" content="Zeliê: roupas e maquiagens escolhidas com carinho. Peça pelo WhatsApp ou Instagram.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+  <header class="topo">
+    <div class="container">
+      <a class="logo" href="./">Zeliê<small>Moda &amp; Beleza</small></a>
+      <nav class="topo-links">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#contato" class="esconder-celular">Contato</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="destaque">
+      <div class="container">
+        <div class="ornamento">✦ ✦ ✦</div>
+        <h1>Peças e makes escolhidas<br>com <em>carinho</em></h1>
+        <p>Escolha seu favorito e fale com a gente pelo WhatsApp ou Instagram — a gente separa pra você.</p>
+      </div>
+    </section>
+
+    <section id="catalogo" class="container">
+      <div class="filtros">
+        <div class="chips" id="filtro-categorias" aria-label="Categorias"></div>
+        <div class="chips" id="filtro-tamanhos" aria-label="Tamanhos" hidden></div>
+      </div>
+      <div class="grade" id="grade">
+        <p class="carregando">Carregando o catálogo…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape" id="contato">
+    <div class="container">
+      <span class="logo">Zeliê</span>
+      <div class="rodape-contatos" id="rodape-contatos"></div>
+      <p>Pedidos e dúvidas pelo WhatsApp ou Instagram. 💕</p>
+    </div>
+  </footer>
+
+  <dialog id="janela-produto" aria-labelledby="detalhe-nome">
+    <button class="fechar" type="button" aria-label="Fechar" data-fechar>×</button>
+    <div id="conteudo-produto"></div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/comum.js"></script>
+  <script src="js/loja.js"></script>
+</body>
+</html>
