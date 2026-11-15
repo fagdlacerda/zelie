@@ -291,7 +291,15 @@ insert into categorias (nome) select 'Perfumes'   where not exists (select 1 fro
 insert into categorias (nome) select 'Kits'       where not exists (select 1 from categorias where nome = 'Kits');
 
 
--- 10) Tornar-se admin (rode SÓ esta parte, depois de criar seu usuário) --
+-- 10) Várias fotos por produto -----------------------------------------
+-- fotos[1] é a principal; foto_url continua existindo (= fotos[1]) por compatibilidade.
+
+alter table produtos add column if not exists fotos text[] not null default '{}';
+update produtos set fotos = array[foto_url]
+ where foto_url is not null and cardinality(fotos) = 0;
+
+
+-- 11) Tornar-se admin (rode SÓ esta parte, depois de criar seu usuário) --
 -- No Supabase: Authentication > Users > Add user (e-mail + senha).
 -- Depois troque o e-mail abaixo pelo seu e rode:
 --

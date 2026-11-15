@@ -25,11 +25,19 @@ function precoDe(p, v) {
   return Number(v && v.preco !== null && v.preco !== undefined ? v.preco : p.preco);
 }
 
+// Fotos do produto (a 1ª é a principal). Se a opção escolhida tem foto, ela vem primeiro.
+function fotosDe(p, v) {
+  const doProduto = (p.fotos && p.fotos.length ? p.fotos : [p.foto_url]).filter(Boolean);
+  const lista = v && v.foto_url ? [v.foto_url, ...doProduto] : [...doProduto];
+  if (!lista.length) {
+    const comFoto = ordenarVariacoes(p.variacoes).find((x) => x.foto_url && x.estoque > 0);
+    if (comFoto) lista.push(comFoto.foto_url);
+  }
+  return [...new Set(lista)];
+}
+
 function fotoDe(p, v) {
-  if (v && v.foto_url) return v.foto_url;
-  if (p.foto_url) return p.foto_url;
-  const comFoto = ordenarVariacoes(p.variacoes).find((x) => x.foto_url && x.estoque > 0);
-  return comFoto ? comFoto.foto_url : null;
+  return fotosDe(p, v)[0] || null;
 }
 
 function estoqueTotal(p) {
@@ -70,7 +78,7 @@ async function iniciar() {
   const [cats, prods] = await Promise.all([
     db.from("categorias").select("id, nome").order("nome"),
     db.from("produtos")
-      .select("id, nome, preco, descricao, foto_url, categoria_id, rotulo_cor, categorias(nome), variacoes(id, tamanho, cor, estoque, preco, foto_url)")
+      .select("id, nome, preco, descricao, foto_url, fotos, categoria_id, rotulo_cor, categorias(nome), variacoes(id, tamanho, cor, estoque, preco, foto_url)")
       .eq("visivel", true)
       .order("id", { ascending: false }),
   ]);
@@ -219,7 +227,7 @@ function abrirProduto(id) {
 
   conteudoJanela.innerHTML = `
     <div class="produto-detalhe">
-      <div class="card-foto" id="detalhe-foto"></div>
+      <div class="galeria" id="detalhe-foto"></div>
       <div class="detalhe-info">
         <div class="card-categoria">${esc(p.categorias?.nome || "")}</div>
         <h2 id="detalhe-nome">${esc(p.nome)}</h2>
@@ -247,6 +255,7 @@ function abrirProduto(id) {
         </div>
         <div class="acoes">
           <button type="button" class="botao botao-principal" id="botao-adicionar">Adicionar à sacola</button>
+          ${CFG.whatsapp ? htmlOpcaoPresente("presente-produto") : ""}
           ${CFG.whatsapp ? `<button type="button" class="botao botao-contorno" id="botao-pedir-direto">${ICONE_WHATSAPP} Pedir só este pelo WhatsApp</button>` : ""}
         </div>
       </div>
@@ -255,6 +264,27 @@ function abrirProduto(id) {
   atualizarDetalhe();
   if (!janela.open) janela.showModal();
   history.replaceState(null, "", `#produto-${p.id}`);
+}
+
+function renderizarGaleria(fotos, nome) {
+  const el = document.getElementById("detalhe-foto");
+  if (fotos.length <= 1) {
+    el.innerHTML = `<div class="card-foto">${htmlFoto(fotos[0], nome)}</div>`;
+    return;
+  }
+  el.innerHTML = `
+    <div class="galeria-trilho" tabindex="0" aria-label="Fotos do produto">
+      ${fotos.map((f, i) => `<img src="${esc(f)}" alt="${esc(nome)} — foto ${i + 1}" ${i ? 'loading="lazy"' : ""}>`).join("")}
+    </div>
+    <div class="galeria-pontos">
+      ${fotos.map((f, i) => `<button type="button" class="${i ? "" : "ativo"}" data-foto="${i}" aria-label="Foto ${i + 1}">
+        <img src="${esc(f)}" alt="" loading="lazy"></button>`).join("")}
+    </div>`;
+  const trilho = el.querySelector(".galeria-trilho");
+  trilho.addEventListener("scroll", () => {
+    const i = Math.round(trilho.scrollLeft / trilho.clientWidth);
+    el.querySelectorAll("[data-foto]").forEach((b, j) => b.classList.toggle("ativo", i === j));
+  }, { passive: true });
 }
 
 function limiteQuantidade() {
@@ -268,7 +298,7 @@ function atualizarDetalhe() {
   const precisaEscolher = opcoes.length > 0 && !opcaoEscolhida;
 
   // foto e preço acompanham a opção escolhida
-  document.getElementById("detalhe-foto").innerHTML = htmlFoto(fotoDe(p, opcaoEscolhida), p.nome);
+  renderizarGaleria(fotosDe(p, opcaoEscolhida), p.nome);
   document.getElementById("detalhe-preco").innerHTML = opcaoEscolhida
     ? formatarPreco(precoDe(p, opcaoEscolhida))
     : htmlPreco(p);
@@ -294,6 +324,13 @@ conteudoJanela.addEventListener("click", (e) => {
     opcaoEscolhida = produtoAberto.variacoes.find((v) => v.id === Number(opcao.dataset.variacao));
     document.querySelectorAll("#opcoes .opcao").forEach((b) => b.classList.toggle("ativo", b === opcao));
     atualizarDetalhe();
+    return;
+  }
+
+  const pontoFoto = e.target.closest("[data-foto]");
+  if (pontoFoto) {
+    const trilho = document.querySelector("#detalhe-foto .galeria-trilho");
+    trilho.scrollTo({ left: trilho.clientWidth * Number(pontoFoto.dataset.foto), behavior: "smooth" });
     return;
   }
 
@@ -474,11 +511,31 @@ function renderizarSacola() {
 
   const total = itens.reduce((s, x) => s + precoDe(x.produto, x.variacao) * x.qtd, 0);
   document.getElementById("sacola-total").textContent = formatarPreco(total);
+  document.getElementById("sacola-presente").innerHTML = htmlOpcaoPresente("presente-sacola");
   document.getElementById("sacola-envio").innerHTML =
     (CFG.whatsapp ? `<button type="button" class="botao botao-whatsapp" data-enviar="whatsapp">${ICONE_WHATSAPP} Enviar pedido pelo WhatsApp</button>` : "") +
     (CFG.instagram ? `<button type="button" class="botao botao-instagram" data-enviar="instagram">${ICONE_INSTAGRAM} Enviar pedido pelo Instagram</button>` : "");
   rodape.hidden = false;
 }
+
+// ---------- Embalagem para presente ----------
+
+const CHAVE_PRESENTE = "zelie-presente";
+let querPresente = false;
+try { querPresente = localStorage.getItem(CHAVE_PRESENTE) === "1"; } catch { /* sem storage */ }
+
+function htmlOpcaoPresente(id) {
+  return `<label class="opcao-presente" for="${id}">
+    <input type="checkbox" id="${id}" data-presente ${querPresente ? "checked" : ""}>
+    <span>🎁 Quero embalagem para presente</span></label>`;
+}
+
+document.addEventListener("change", (e) => {
+  if (!e.target.matches("[data-presente]")) return;
+  querPresente = e.target.checked;
+  document.querySelectorAll("[data-presente]").forEach((c) => { c.checked = querPresente; });
+  try { localStorage.setItem(CHAVE_PRESENTE, querPresente ? "1" : "0"); } catch { /* sem storage */ }
+});
 
 // ---------- Mensagem do pedido ----------
 
@@ -491,7 +548,9 @@ function montarMensagem(itens) {
     total += preco * qtd;
     linhas.push(`• ${qtd}x ${produto.nome}${opcao ? ` (${opcao})` : ""} — ${formatarPreco(preco * qtd)}`);
   });
-  linhas.push("", `Total: ${formatarPreco(total)}`, "", "Pode confirmar a disponibilidade? 💕");
+  linhas.push("", `Total: ${formatarPreco(total)}`);
+  if (querPresente) linhas.push("", "🎁 Quero embalagem para presente.");
+  linhas.push("", "Pode confirmar a disponibilidade? 💕");
   return linhas.join("\n");
 }
 

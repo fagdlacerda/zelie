@@ -988,6 +988,110 @@ dialog.gaveta:not([open]) { display: none; }
 .detalhe-preco small { font-size: 0.8rem; font-weight: 400; color: var(--texto-suave); }
 .card-opcoes { font-size: 0.75rem; color: var(--texto-suave); margin-top: 2px; }
 
+/* ---------- Galeria de fotos do produto ---------- */
+
+.galeria { position: relative; background: var(--creme-escuro); min-width: 0; }
+.galeria > .card-foto { height: 100%; }
+
+.galeria-trilho {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  aspect-ratio: 4 / 5;
+  height: 100%;
+}
+.galeria-trilho::-webkit-scrollbar { display: none; }
+.galeria-trilho img {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scroll-snap-align: start;
+}
+
+.galeria-pontos {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+}
+.galeria-pontos button {
+  width: 42px;
+  height: 52px;
+  padding: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 252, 247, 0.7);
+  background: var(--creme-escuro);
+  cursor: pointer;
+  opacity: 0.75;
+  box-shadow: 0 2px 8px rgba(74, 44, 42, 0.2);
+}
+.galeria-pontos button.ativo { border-color: var(--vinho); opacity: 1; }
+.galeria-pontos img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Embalagem para presente ---------- */
+
+.opcao-presente {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px dashed var(--rose);
+  border-radius: 12px;
+  background: var(--creme);
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.opcao-presente input { width: 18px; height: 18px; accent-color: var(--vinho); flex-shrink: 0; }
+
+/* ---------- Fotos no painel ---------- */
+
+.fotos-produto { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.foto-item {
+  position: relative;
+  width: 96px;
+  aspect-ratio: 4 / 5;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--creme-escuro);
+  border: 2px solid transparent;
+}
+.foto-item.principal { border-color: var(--vinho); }
+.foto-item img { width: 100%; height: 100%; object-fit: cover; }
+.foto-acao {
+  position: absolute;
+  top: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 252, 247, 0.92);
+  color: var(--vinho);
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  left: 4px;
+}
+.foto-acao.foto-remover { left: auto; right: 4px; color: var(--erro); font-size: 1.1rem; }
+.foto-selo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--vinho);
+  color: #fff;
+  font-size: 0.66rem;
+  text-align: center;
+  padding: 2px 0;
+  letter-spacing: 0.06em;
+}
+
 /* ---------- Janela do Instagram ---------- */
 
 dialog.janela-pequena { width: min(460px, calc(100% - 32px)); }
@@ -1154,7 +1258,7 @@ td.margem-baixa { color: var(--erro); }
 
 @media (max-width: 720px) {
   .produto-detalhe { grid-template-columns: 1fr; }
-  .produto-detalhe .card-foto { aspect-ratio: 4 / 5; max-height: 55vh; }
+  .produto-detalhe .card-foto, .galeria-trilho { aspect-ratio: 4 / 5; max-height: 55vh; }
   .detalhe-info { padding: 24px 20px 28px; }
   .grade { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 14px; }
   .card-info { padding: 12px 12px 14px; }

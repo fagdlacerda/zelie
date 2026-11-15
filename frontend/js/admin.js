@@ -11,7 +11,7 @@ let custosProduto = new Map();   // produto_id -> custo (padrão do produto)
 let custosVariacao = new Map();  // variacao_id -> custo (sobrepõe o do produto)
 let vendas = [];
 let editando = null;             // produto sendo editado (null = novo)
-let fotoNova = null;             // foto principal escolhida no formulário
+let fotosForm = [];             // fotos no formulário: { url } (já enviada) ou { arquivo, previa } (nova)
 
 // ---------- Utilidades ----------
 
@@ -67,8 +67,12 @@ function miniatura(url, nome) {
     : `<div class="sem-foto">${esc((nome || "?").charAt(0).toUpperCase())}</div>`;
 }
 
+function fotosDoProduto(p) {
+  return (p.fotos && p.fotos.length ? p.fotos : [p.foto_url]).filter(Boolean);
+}
+
 function fotoDoProduto(p) {
-  return p.foto_url || (p.variacoes || []).map((v) => v.foto_url).find(Boolean) || null;
+  return fotosDoProduto(p)[0] || (p.variacoes || []).map((v) => v.foto_url).find(Boolean) || null;
 }
 
 function baixarCSV(nomeArquivo, cabecalho, linhas) {
@@ -155,7 +159,7 @@ async function carregar() {
   const [cats, prods, custP, custV] = await Promise.all([
     db.from("categorias").select("id, nome").order("nome"),
     db.from("produtos")
-      .select("id, nome, preco, descricao, foto_url, categoria_id, visivel, rotulo_cor, categorias(nome), variacoes(id, tamanho, cor, estoque, preco, foto_url)")
+      .select("id, nome, preco, descricao, foto_url, fotos, categoria_id, visivel, rotulo_cor, categorias(nome), variacoes(id, tamanho, cor, estoque, preco, foto_url)")
       .order("nome"),
     db.from("custos").select("produto_id, preco_custo"),
     db.from("custos_variacoes").select("variacao_id, preco_custo"),
@@ -294,7 +298,7 @@ document.getElementById("lista-produtos").addEventListener("click", async (e) =>
     excluir.disabled = false;
     return;
   }
-  await apagarFoto(p.foto_url);
+  for (const url of fotosDoProduto(p)) await apagarFoto(url);
   for (const v of p.variacoes || []) await apagarFoto(v.foto_url);
   toast(`"${p.nome}" excluído.`);
   await carregar();
@@ -766,7 +770,7 @@ document.getElementById("form-venda").addEventListener("submit", async (e) => {
 
 const janelaForm = document.getElementById("janela-form");
 const listaVariacoes = document.getElementById("lista-variacoes");
-const previewFoto = document.getElementById("foto-preview");
+const gradeFotos = document.getElementById("fotos-produto");
 const campoPreco = document.getElementById("p-preco");
 const campoCusto = document.getElementById("p-custo");
 const campoRotulo = document.getElementById("p-rotulo-cor");
@@ -779,7 +783,7 @@ function abrirFormulario(produto) {
     return;
   }
   editando = produto;
-  fotoNova = null;
+  fotosForm = fotosDoProduto(produto || {}).map((url) => ({ url }));
 
   document.getElementById("titulo-form").textContent = produto ? "Editar produto" : "Novo produto";
   document.getElementById("p-visivel").checked = produto ? produto.visivel : true;
@@ -787,7 +791,7 @@ function abrirFormulario(produto) {
   campoPreco.value = produto && Number(produto.preco) > 0 ? Number(produto.preco).toFixed(2) : "";
   campoCusto.value = produto && custosProduto.has(produto.id) ? custosProduto.get(produto.id).toFixed(2) : "";
   document.getElementById("p-descricao").value = produto?.descricao || "";
-  document.getElementById("p-foto").value = "";
+  document.getElementById("p-fotos").value = "";
   document.getElementById("form-erro").textContent = "";
 
   const select = document.getElementById("p-categoria");
@@ -801,7 +805,7 @@ function abrirFormulario(produto) {
   }
   campoRotulo.value = rotulo;
 
-  mostrarPreview(produto?.foto_url || null);
+  renderizarFotosForm();
   atualizarLucroForm();
 
   listaVariacoes.innerHTML = "";
@@ -838,11 +842,6 @@ campoPreco.addEventListener("input", () => { atualizarLucroForm(); atualizarPlac
 campoCusto.addEventListener("input", () => { atualizarLucroForm(); atualizarPlaceholdersVariacoes(); });
 campoRotulo.addEventListener("change", atualizarPlaceholdersVariacoes);
 
-function mostrarPreview(url) {
-  previewFoto.hidden = !url;
-  previewFoto.innerHTML = url ? `<img src="${esc(url)}" alt="Prévia da foto">` : "";
-}
-
 function arquivoValido(arquivo) {
   if (arquivo.size > 30 * 1024 * 1024) {
     toast("Foto muito grande (máx. 30 MB).", "erro");
@@ -851,12 +850,37 @@ function arquivoValido(arquivo) {
   return true;
 }
 
-document.getElementById("p-foto").addEventListener("change", (e) => {
-  const arquivo = e.target.files[0];
-  if (!arquivo) { fotoNova = null; mostrarPreview(editando?.foto_url || null); return; }
-  if (!arquivoValido(arquivo)) { e.target.value = ""; return; }
-  fotoNova = arquivo;
-  mostrarPreview(URL.createObjectURL(arquivo));
+function renderizarFotosForm() {
+  if (!fotosForm.length) {
+    gradeFotos.innerHTML = '<p class="campo-ajuda">Nenhuma foto ainda.</p>';
+    return;
+  }
+  gradeFotos.innerHTML = fotosForm.map((f, i) => `
+    <div class="foto-item ${i === 0 ? "principal" : ""}">
+      <img src="${esc(f.url || f.previa)}" alt="Foto ${i + 1}">
+      ${i === 0 ? '<span class="foto-selo">Principal</span>'
+                : `<button type="button" class="foto-acao" data-principal="${i}" title="Usar como principal">★</button>`}
+      <button type="button" class="foto-acao foto-remover" data-remover-foto="${i}" title="Remover foto">×</button>
+    </div>`).join("");
+}
+
+document.getElementById("p-fotos").addEventListener("change", (e) => {
+  for (const arquivo of e.target.files) {
+    if (arquivoValido(arquivo)) fotosForm.push({ arquivo, previa: URL.createObjectURL(arquivo) });
+  }
+  e.target.value = "";
+  renderizarFotosForm();
+});
+
+gradeFotos.addEventListener("click", (e) => {
+  const principal = e.target.closest("[data-principal]");
+  if (principal) {
+    const [foto] = fotosForm.splice(Number(principal.dataset.principal), 1);
+    fotosForm.unshift(foto);
+  }
+  const remover = e.target.closest("[data-remover-foto]");
+  if (remover) fotosForm.splice(Number(remover.dataset.removerFoto), 1);
+  renderizarFotosForm();
 });
 
 function adicionarLinha(v = {}) {
@@ -984,18 +1008,18 @@ document.getElementById("form-produto").addEventListener("submit", async (e) => 
 });
 
 async function salvarProduto(dados, custo, variacoes) {
-  // 1) foto principal
-  let foto_url = editando?.foto_url || null;
-  const fotoAntiga = foto_url;
-  if (fotoNova) foto_url = await enviarFoto(fotoNova);
+  // 1) fotos do produto (envia as novas, na ordem escolhida; a 1ª é a principal)
+  const fotos = [];
+  for (const f of fotosForm) fotos.push(f.url || await enviarFoto(f.arquivo));
+  const foto_url = fotos[0] || null;
 
   // 2) produto
   let id = editando?.id;
   if (id) {
-    const { error } = await db.from("produtos").update({ ...dados, foto_url }).eq("id", id);
+    const { error } = await db.from("produtos").update({ ...dados, foto_url, fotos }).eq("id", id);
     if (error) throw error;
   } else {
-    const { data, error } = await db.from("produtos").insert({ ...dados, foto_url }).select("id").single();
+    const { data, error } = await db.from("produtos").insert({ ...dados, foto_url, fotos }).select("id").single();
     if (error) throw error;
     id = data.id;
   }
@@ -1044,8 +1068,10 @@ async function salvarProduto(dados, custo, variacoes) {
     }
   }
 
-  // 6) apaga a foto principal antiga se foi trocada
-  if (fotoNova && fotoAntiga) await apagarFoto(fotoAntiga);
+  // 6) apaga do Storage as fotos que foram removidas
+  for (const url of fotosDoProduto(editando || {})) {
+    if (!fotos.includes(url)) await apagarFoto(url);
+  }
 }
 
 // ---------- Fotos (Supabase Storage) ----------
