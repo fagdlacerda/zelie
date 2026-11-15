@@ -1,2 +1,6 @@
 CLAUDE.md
 .claude/
+dados/
+*.xlsx
+*.xls
+*.csv

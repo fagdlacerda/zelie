@@ -3,21 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Zeliê — Moda & Beleza</title>
-  <meta name="description" content="Zeliê: roupas e maquiagens escolhidas com carinho. Peça pelo WhatsApp ou Instagram.">
+  <title>Zeliê — Sua essência em cada detalhe</title>
+  <meta name="description" content="Zeliê: roupas e maquiagens escolhidas com carinho. Sua essência em cada detalhe. Peça pelo WhatsApp ou Instagram.">
+  <meta name="theme-color" content="#fbf7ee">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/favicon.png">
+  <meta property="og:title" content="Zeliê — Sua essência em cada detalhe">
+  <meta property="og:description" content="Roupas e maquiagens escolhidas com carinho. Peça pelo WhatsApp ou Instagram.">
+  <meta property="og:image" content="img/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Great+Vibes&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
 
   <header class="topo">
     <div class="container">
-      <a class="logo" href="./">Zeliê<small>Moda &amp; Beleza</small></a>
+      <a class="logo" href="./" aria-label="Zeliê — início"><img src="img/logo.png" alt="Zeliê" width="900" height="403"></a>
       <nav class="topo-links">
         <a href="#catalogo">Catálogo</a>
         <a href="#contato" class="esconder-celular">Contato</a>
+        <button type="button" class="botao-sacola" id="botao-sacola" aria-label="Sacola">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5 8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>
+          <span class="contador" id="contador-sacola" hidden>0</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -25,13 +35,27 @@
   <main>
     <section class="destaque">
       <div class="container">
-        <div class="ornamento">✦ ✦ ✦</div>
-        <h1>Peças e makes escolhidas<br>com <em>carinho</em></h1>
-        <p>Escolha seu favorito e fale com a gente pelo WhatsApp ou Instagram — a gente separa pra você.</p>
+        <div class="moldura">
+          <img class="folha folha-esq" src="img/folha.png" alt="" aria-hidden="true">
+          <img class="folha folha-dir" src="img/folha.png" alt="" aria-hidden="true">
+          <img class="destaque-logo" src="img/logo.png" alt="Zeliê" width="900" height="403">
+          <p class="tagline">Sua essência em cada detalhe.</p>
+          <div class="divisor-coracao" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.4 1.1 4.2 2.3h2.4C14 6.1 15.4 5 17.4 5 20.8 5 23 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg>
+          </div>
+          <p class="chamada">Roupas e maquiagens escolhidas com carinho. Escolha a sua favorita e fale com a gente — a gente separa pra você.</p>
+          <a class="botao botao-principal" href="#catalogo">Ver o catálogo</a>
+        </div>
       </div>
     </section>
 
     <section id="catalogo" class="container">
+      <div class="titulo-secao">
+        <h2>Nossa coleção</h2>
+        <div class="divisor-coracao" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.4 1.1 4.2 2.3h2.4C14 6.1 15.4 5 17.4 5 20.8 5 23 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg>
+        </div>
+      </div>
       <div class="filtros">
         <div class="chips" id="filtro-categorias" aria-label="Categorias"></div>
         <div class="chips" id="filtro-tamanhos" aria-label="Tamanhos" hidden></div>
@@ -44,15 +68,61 @@
 
   <footer class="rodape" id="contato">
     <div class="container">
-      <span class="logo">Zeliê</span>
-      <div class="rodape-contatos" id="rodape-contatos"></div>
-      <p>Pedidos e dúvidas pelo WhatsApp ou Instagram. 💕</p>
+      <div class="moldura">
+        <div class="rodape-grade">
+          <div class="rodape-marca">
+            <img src="img/logo.png" alt="Zeliê" width="900" height="403" loading="lazy">
+            <p class="tagline">Sua essência em cada detalhe.</p>
+            <p class="script">Obrigada</p>
+            <p class="rodape-agradece">por escolher a Zeliê!</p>
+          </div>
+          <div class="rodape-separador" aria-hidden="true"></div>
+          <div class="rodape-contatos" id="rodape-contatos"></div>
+        </div>
+        <div class="rodape-faixa" id="rodape-faixa" hidden>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.4 1.1 4.2 2.3h2.4C14 6.1 15.4 5 17.4 5 20.8 5 23 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg>
+          <span id="rodape-faixa-texto"></span>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.4 3.2 5 6.6 5c2 0 3.4 1.1 4.2 2.3h2.4C14 6.1 15.4 5 17.4 5 20.8 5 23 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg>
+        </div>
+      </div>
     </div>
   </footer>
 
   <dialog id="janela-produto" aria-labelledby="detalhe-nome">
     <button class="fechar" type="button" aria-label="Fechar" data-fechar>×</button>
     <div id="conteudo-produto"></div>
+  </dialog>
+
+  <dialog id="janela-sacola" class="gaveta" aria-labelledby="titulo-sacola">
+    <div class="gaveta-topo">
+      <h2 id="titulo-sacola" class="script">Sua sacola</h2>
+      <button class="fechar fechar-estatico" type="button" aria-label="Fechar" data-fechar>×</button>
+    </div>
+    <div class="gaveta-corpo" id="sacola-itens"></div>
+    <div class="gaveta-rodape" id="sacola-rodape" hidden>
+      <div class="sacola-total"><span>Total</span><strong id="sacola-total"></strong></div>
+      <p class="campo-ajuda">Pagamento e entrega são combinados na conversa.</p>
+      <div class="acoes" id="sacola-envio"></div>
+    </div>
+  </dialog>
+
+  <dialog id="janela-instagram" class="janela-pequena" aria-labelledby="titulo-instagram">
+    <button class="fechar" type="button" aria-label="Fechar" data-fechar>×</button>
+    <div class="janela-pequena-corpo">
+      <h2 id="titulo-instagram">Enviar pelo Instagram</h2>
+      <p class="instagram-status" id="instagram-status"></p>
+      <ol class="passos">
+        <li>Toque em <strong>Abrir o Instagram</strong>.</li>
+        <li>Na conversa, segure no campo de mensagem e toque em <strong>Colar</strong>.</li>
+        <li>Envie, e a gente responde rapidinho 💕</li>
+      </ol>
+      <textarea id="instagram-texto" readonly rows="7" aria-label="Texto do pedido"></textarea>
+      <div class="acoes">
+        <button type="button" class="botao botao-instagram" id="instagram-abrir">Abrir o Instagram</button>
+        <button type="button" class="botao botao-contorno" id="instagram-copiar">Copiar o pedido de novo</button>
+      </div>
+      <p class="campo-ajuda">O Instagram não deixa sites escreverem a mensagem por você; por isso a gente copia.</p>
+    </div>
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>

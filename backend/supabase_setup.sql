@@ -94,7 +94,204 @@ insert into categorias (nome)
 select 'Maquiagem' where not exists (select 1 from categorias where nome = 'Maquiagem');
 
 
--- 6) Tornar-se admin (rode SÓ esta parte, depois de criar seu usuário) --
+-- 6) Preço de custo (SÓ admin vê) ---------------------------------------
+-- Fica numa tabela separada de propósito: a tabela produtos é pública
+-- (qualquer visitante lê todas as colunas dela), então o custo não pode
+-- morar lá.
+
+create table if not exists custos (
+  produto_id  int primary key references produtos(id) on delete cascade,
+  preco_custo numeric(8, 2) not null check (preco_custo >= 0)
+);
+alter table custos enable row level security;
+
+drop policy if exists "so admin" on custos;
+create policy "so admin" on custos for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+
+-- 7) Visibilidade, opções com preço/foto próprios ----------------------
+
+-- produto escondido da loja (kit sem preço, item fora de linha...)
+alter table produtos add column if not exists visivel boolean not null default true;
+-- nome da 2ª opção na loja: "Cor" (padrão) ou "Fragrância", por exemplo
+alter table produtos add column if not exists rotulo_cor text;
+
+-- cada tamanho/cor pode ter preço e foto próprios (vazio = usa o do produto)
+alter table variacoes add column if not exists preco numeric(8, 2) check (preco >= 0);
+alter table variacoes add column if not exists foto_url text;
+
+-- visitantes só veem produtos visíveis; admin vê todos
+drop policy if exists "leitura publica" on produtos;
+create policy "leitura publica" on produtos for select
+  using (visivel or public.is_admin());
+
+-- custo por tamanho/cor (vazio = usa o custo do produto). Só admin.
+create table if not exists custos_variacoes (
+  variacao_id int primary key references variacoes(id) on delete cascade,
+  preco_custo numeric(8, 2) not null check (preco_custo >= 0)
+);
+alter table custos_variacoes enable row level security;
+drop policy if exists "so admin" on custos_variacoes;
+create policy "so admin" on custos_variacoes for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+
+-- 8) Vendas ---------------------------------------------------------------
+
+create table if not exists vendas (
+  id              bigserial primary key,
+  data            date not null default current_date,
+  canal           text,     -- WhatsApp, Instagram, Presencial...
+  forma_pagamento text,     -- Pix, Dinheiro, Cartão...
+  cliente         text,
+  observacao      text,
+  cancelada       boolean not null default false,
+  criado_em       timestamptz not null default now(),
+  criado_por      uuid default auth.uid()
+);
+
+create table if not exists venda_itens (
+  id             bigserial primary key,
+  venda_id       bigint not null references vendas(id) on delete cascade,
+  produto_id     int references produtos(id) on delete set null,
+  variacao_id    int references variacoes(id) on delete set null,
+  descricao      text not null,  -- nome do produto na hora da venda
+  quantidade     int not null check (quantidade > 0),
+  preco_unitario numeric(8, 2) not null check (preco_unitario >= 0),
+  custo_unitario numeric(8, 2)   -- custo na hora da venda (para o lucro)
+);
+
+alter table vendas      enable row level security;
+alter table venda_itens enable row level security;
+drop policy if exists "so admin" on vendas;
+create policy "so admin" on vendas for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "so admin" on venda_itens;
+create policy "so admin" on venda_itens for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- Registra uma venda e dá baixa no estoque, tudo de uma vez (ou nada).
+-- p_itens: [{"produto_id": 1, "variacao_id": 10, "quantidade": 2, "preco_unitario": 9.9}, ...]
+create or replace function public.registrar_venda(
+  p_itens jsonb,
+  p_data date default current_date,
+  p_canal text default null,
+  p_forma_pagamento text default null,
+  p_cliente text default null,
+  p_observacao text default null
+) returns bigint
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_venda   bigint;
+  v_item    jsonb;
+  v_prod    produtos%rowtype;
+  v_var     variacoes%rowtype;
+  v_var_id  int;
+  v_qtd     int;
+  v_preco   numeric;
+  v_custo   numeric;
+  v_desc    text;
+begin
+  if not public.is_admin() then
+    raise exception 'Sem permissão para registrar vendas.';
+  end if;
+  if p_itens is null or jsonb_array_length(p_itens) = 0 then
+    raise exception 'A venda precisa de pelo menos um item.';
+  end if;
+
+  insert into vendas (data, canal, forma_pagamento, cliente, observacao)
+  values (coalesce(p_data, current_date), p_canal, p_forma_pagamento, p_cliente, p_observacao)
+  returning id into v_venda;
+
+  for v_item in select * from jsonb_array_elements(p_itens) loop
+    v_qtd := (v_item->>'quantidade')::int;
+    if v_qtd is null or v_qtd <= 0 then
+      raise exception 'Quantidade inválida.';
+    end if;
+
+    select * into v_prod from produtos where id = (v_item->>'produto_id')::int;
+    if not found then
+      raise exception 'Produto não encontrado.';
+    end if;
+
+    v_desc  := v_prod.nome;
+    v_custo := (select preco_custo from custos where produto_id = v_prod.id);
+    v_var_id := (v_item->>'variacao_id')::int;
+
+    if v_var_id is not null then
+      select * into v_var from variacoes
+        where id = v_var_id and produto_id = v_prod.id
+        for update;  -- trava a linha: duas vendas ao mesmo tempo não furam o estoque
+      if not found then
+        raise exception 'Opção não encontrada para %.', v_prod.nome;
+      end if;
+      if v_var.estoque < v_qtd then
+        raise exception 'Estoque insuficiente: % tem só % unidade(s).',
+          v_prod.nome || coalesce(' (' || nullif(concat_ws(' · ', v_var.tamanho, v_var.cor), '') || ')', ''),
+          v_var.estoque;
+      end if;
+      update variacoes set estoque = estoque - v_qtd where id = v_var_id;
+      v_desc  := v_desc || coalesce(' - ' || nullif(concat_ws(' · ', v_var.tamanho, v_var.cor), ''), '');
+      v_custo := coalesce((select preco_custo from custos_variacoes where variacao_id = v_var_id), v_custo);
+      v_preco := coalesce((v_item->>'preco_unitario')::numeric, v_var.preco, v_prod.preco);
+    else
+      if exists (select 1 from variacoes where produto_id = v_prod.id) then
+        raise exception 'Escolha o tamanho/cor de %.', v_prod.nome;
+      end if;
+      v_preco := coalesce((v_item->>'preco_unitario')::numeric, v_prod.preco);
+    end if;
+
+    insert into venda_itens (venda_id, produto_id, variacao_id, descricao, quantidade, preco_unitario, custo_unitario)
+    values (v_venda, v_prod.id, v_var_id, v_desc, v_qtd, v_preco, v_custo);
+  end loop;
+
+  return v_venda;
+end;
+$$;
+
+-- Cancela uma venda e devolve os itens ao estoque.
+create or replace function public.cancelar_venda(p_venda_id bigint)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Sem permissão para cancelar vendas.';
+  end if;
+  if not exists (select 1 from vendas where id = p_venda_id and not cancelada) then
+    raise exception 'Venda não encontrada ou já cancelada.';
+  end if;
+
+  update variacoes v
+     set estoque = v.estoque + i.quantidade
+    from venda_itens i
+   where i.venda_id = p_venda_id and i.variacao_id = v.id;
+
+  update vendas set cancelada = true where id = p_venda_id;
+end;
+$$;
+
+revoke execute on function public.registrar_venda(jsonb, date, text, text, text, text) from public, anon;
+grant  execute on function public.registrar_venda(jsonb, date, text, text, text, text) to authenticated;
+revoke execute on function public.cancelar_venda(bigint) from public, anon;
+grant  execute on function public.cancelar_venda(bigint) to authenticated;
+
+
+-- 9) Categorias novas ---------------------------------------------------
+
+insert into categorias (nome) select 'Cuidados'   where not exists (select 1 from categorias where nome = 'Cuidados');
+insert into categorias (nome) select 'Acessórios' where not exists (select 1 from categorias where nome = 'Acessórios');
+insert into categorias (nome) select 'Perfumes'   where not exists (select 1 from categorias where nome = 'Perfumes');
+insert into categorias (nome) select 'Kits'       where not exists (select 1 from categorias where nome = 'Kits');
+
+
+-- 10) Tornar-se admin (rode SÓ esta parte, depois de criar seu usuário) --
 -- No Supabase: Authentication > Users > Add user (e-mail + senha).
 -- Depois troque o e-mail abaixo pelo seu e rode:
 --

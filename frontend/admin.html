@@ -5,16 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
   <title>Zeliê — Painel</title>
+  <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Great+Vibes&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
 
   <header class="topo">
     <div class="container">
-      <a class="logo" href="./">Zeliê<small>Painel</small></a>
+      <a class="logo" href="./"><img src="img/logo.png" alt="Zeliê" width="900" height="403"><small>Painel</small></a>
       <nav class="topo-links">
         <a href="./" target="_blank" rel="noopener">Ver a loja ↗</a>
       </nav>
@@ -65,20 +66,73 @@
           <div class="item-meta" id="email-logado"></div>
         </div>
         <div class="item-acoes">
-          <button class="botao botao-principal" type="button" id="botao-novo">+ Novo produto</button>
+          <button class="botao botao-principal" type="button" id="botao-registrar-venda">+ Registrar venda</button>
+          <button class="botao botao-contorno" type="button" id="botao-novo">+ Novo produto</button>
           <button class="botao botao-contorno" type="button" data-sair>Sair</button>
         </div>
       </div>
 
       <div class="abas" role="tablist">
         <button class="chip ativo" type="button" data-aba="produtos">Produtos</button>
+        <button class="chip" type="button" data-aba="planilha">Estoque</button>
+        <button class="chip" type="button" data-aba="vendas">Vendas</button>
         <button class="chip" type="button" data-aba="categorias">Categorias</button>
       </div>
 
+      <!-- Produtos -->
       <div id="aba-produtos">
+        <div class="planilha-controles">
+          <input type="search" id="busca-produtos" placeholder="Buscar produto…" aria-label="Buscar produto">
+          <select id="filtro-produtos" aria-label="Filtrar produtos">
+            <option value="">Todos os produtos</option>
+            <option value="visiveis">Só os que aparecem na loja</option>
+            <option value="ocultos">Só os escondidos</option>
+            <option value="esgotados">Só os esgotados</option>
+          </select>
+        </div>
         <div class="lista-admin" id="lista-produtos"></div>
       </div>
 
+      <!-- Estoque (planilha) -->
+      <div id="aba-planilha" hidden>
+        <div class="resumo" id="resumo-planilha"></div>
+        <div class="planilha-controles">
+          <input type="search" id="busca-planilha" placeholder="Buscar produto…" aria-label="Buscar produto">
+          <select id="categoria-planilha" aria-label="Filtrar por categoria"></select>
+          <button class="botao botao-contorno botao-pequeno" type="button" id="baixar-csv">Baixar planilha (CSV)</button>
+        </div>
+        <div class="tabela-wrap">
+          <table class="planilha" id="tabela-planilha"></table>
+        </div>
+        <p class="campo-ajuda" style="margin-top:10px">Uma linha por tamanho/cor. Clique numa linha para editar o produto e no título de uma coluna para ordenar.
+          Margem = lucro ÷ preço de venda.</p>
+      </div>
+
+      <!-- Vendas -->
+      <div id="aba-vendas" hidden>
+        <div class="planilha-controles">
+          <select id="periodo-vendas" aria-label="Período">
+            <option value="mes">Este mês</option>
+            <option value="mes-passado">Mês passado</option>
+            <option value="30">Últimos 30 dias</option>
+            <option value="7">Últimos 7 dias</option>
+            <option value="hoje">Hoje</option>
+            <option value="tudo">Todo o período</option>
+            <option value="personalizado">Escolher datas…</option>
+          </select>
+          <span id="datas-personalizadas" class="datas" hidden>
+            <input type="date" id="vendas-de" aria-label="De"> até <input type="date" id="vendas-ate" aria-label="Até">
+          </span>
+          <button class="botao botao-contorno botao-pequeno" type="button" id="baixar-vendas">Baixar vendas (CSV)</button>
+        </div>
+        <div class="resumo" id="resumo-vendas"></div>
+        <div class="tabela-wrap">
+          <table class="planilha tabela-vendas" id="tabela-vendas"></table>
+        </div>
+        <p class="campo-ajuda" style="margin-top:10px">Cancelar uma venda devolve os itens ao estoque. O lucro usa o custo do produto no dia da venda.</p>
+      </div>
+
+      <!-- Categorias -->
       <div id="aba-categorias" hidden>
         <form class="form-inline" id="form-categoria">
           <input id="nova-categoria" placeholder="Nome da nova categoria (ex.: Acessórios)" required>
@@ -95,45 +149,67 @@
     <form id="form-produto" class="formulario-produto" novalidate>
       <h2 id="titulo-form">Novo produto</h2>
 
+      <label class="interruptor">
+        <input type="checkbox" id="p-visivel" checked>
+        <span>Mostrar na loja</span>
+      </label>
+
       <div class="campo">
         <label for="p-nome">Nome *</label>
-        <input id="p-nome" required maxlength="120" placeholder="Ex.: Vestido Floral">
+        <input id="p-nome" required maxlength="120" placeholder="Ex.: Hidratante Corporal">
       </div>
 
       <div class="duas-colunas">
         <div class="campo">
-          <label for="p-preco">Preço (R$) *</label>
-          <input id="p-preco" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="129,90">
+          <label for="p-preco">Preço de venda (R$) *</label>
+          <input id="p-preco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="129,90">
         </div>
+        <div class="campo">
+          <label for="p-custo">Preço de custo (R$)</label>
+          <input id="p-custo" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Só você vê">
+        </div>
+      </div>
+      <p class="lucro-info" id="p-lucro" hidden></p>
+
+      <div class="duas-colunas">
         <div class="campo">
           <label for="p-categoria">Categoria *</label>
           <select id="p-categoria" required></select>
+        </div>
+        <div class="campo">
+          <label for="p-rotulo-cor">Nome da opção "cor"</label>
+          <select id="p-rotulo-cor">
+            <option value="">Cor</option>
+            <option value="Fragrância">Fragrância</option>
+            <option value="Modelo">Modelo</option>
+            <option value="Sabor">Sabor</option>
+          </select>
         </div>
       </div>
 
       <div class="campo">
         <label for="p-descricao">Descrição</label>
-        <textarea id="p-descricao" placeholder="Tecido, caimento, como usar… (opcional)"></textarea>
+        <textarea id="p-descricao" placeholder="Tecido, caimento, fragrâncias, como usar… (opcional)"></textarea>
       </div>
 
       <div class="campo">
-        <label for="p-foto">Foto</label>
+        <label for="p-foto">Foto principal</label>
         <input id="p-foto" type="file" accept="image/*">
-        <span class="campo-ajuda">De preferência vertical (retrato). Máx. 5 MB.</span>
+        <span class="campo-ajuda">De preferência vertical. A foto é reduzida automaticamente antes de enviar.</span>
         <div class="foto-preview" id="foto-preview" hidden></div>
       </div>
 
       <div class="variacoes-cabecalho">
         <div>
-          <strong>Tamanhos / cores e estoque</strong>
-          <div class="campo-ajuda">Roupas: preencha o tamanho. Maquiagem: preencha a cor. Sem nenhuma linha, o produto aparece sempre como disponível.</div>
+          <strong>Opções (tamanho / cor) e estoque</strong>
+          <div class="campo-ajuda">Preço, custo e foto de cada opção são opcionais: vazio = usa os do produto.
+            Sem nenhuma linha, o produto não controla estoque.</div>
         </div>
         <div class="item-acoes">
           <button class="botao botao-contorno botao-pequeno" type="button" id="add-ppmg">+ P, M, G</button>
-          <button class="botao botao-contorno botao-pequeno" type="button" id="add-variacao">+ Linha</button>
+          <button class="botao botao-contorno botao-pequeno" type="button" id="add-variacao">+ Opção</button>
         </div>
       </div>
-      <div class="linha-variacao titulos"><span>Tamanho</span><span>Cor</span><span>Estoque</span><span></span></div>
       <div id="lista-variacoes"></div>
 
       <p class="erro-texto" id="form-erro"></p>
@@ -141,6 +217,66 @@
       <div class="rodape-form">
         <button class="botao botao-contorno" type="button" data-fechar>Cancelar</button>
         <button class="botao botao-principal" type="submit" id="botao-salvar">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Registrar venda -->
+  <dialog id="janela-venda" aria-labelledby="titulo-venda">
+    <button class="fechar" type="button" aria-label="Fechar" data-fechar>×</button>
+    <form id="form-venda" class="formulario-produto" novalidate>
+      <h2 id="titulo-venda">Registrar venda</h2>
+
+      <div class="duas-colunas">
+        <div class="campo">
+          <label for="v-data">Data</label>
+          <input id="v-data" type="date" required>
+        </div>
+        <div class="campo">
+          <label for="v-cliente">Cliente (opcional)</label>
+          <input id="v-cliente" maxlength="80" placeholder="Nome">
+        </div>
+      </div>
+      <div class="duas-colunas">
+        <div class="campo">
+          <label for="v-canal">Onde vendeu</label>
+          <select id="v-canal">
+            <option>WhatsApp</option>
+            <option>Instagram</option>
+            <option>Presencial</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="v-pagamento">Pagamento</label>
+          <select id="v-pagamento">
+            <option>Pix</option>
+            <option>Dinheiro</option>
+            <option>Cartão de crédito</option>
+            <option>Cartão de débito</option>
+            <option>Outro</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="variacoes-cabecalho">
+        <strong>Itens</strong>
+        <button class="botao botao-contorno botao-pequeno" type="button" id="add-item-venda">+ Item</button>
+      </div>
+      <div id="itens-venda"></div>
+
+      <div class="sacola-total venda-total"><span>Total</span><strong id="venda-total">R$ 0,00</strong></div>
+
+      <div class="campo">
+        <label for="v-obs">Observação (opcional)</label>
+        <input id="v-obs" maxlength="200" placeholder="Ex.: desconto de aniversário">
+      </div>
+
+      <p class="erro-texto" id="venda-erro"></p>
+
+      <div class="rodape-form">
+        <button class="botao botao-contorno" type="button" data-fechar>Cancelar</button>
+        <button class="botao botao-principal" type="submit" id="botao-confirmar-venda">Registrar e baixar estoque</button>
       </div>
     </form>
   </dialog>

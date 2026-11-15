@@ -39,7 +39,7 @@ function compararTamanhos(a, b) {
   if (ia !== -1 && ib !== -1) return ia - ib;
   if (ia !== -1) return -1;
   if (ib !== -1) return 1;
-  return ta.localeCompare(tb, "pt-BR");
+  return ta.localeCompare(tb, "pt-BR", { numeric: true }); // "30ml" antes de "100ml"
 }
 
 function ordenarVariacoes(variacoes) {

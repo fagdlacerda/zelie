@@ -1,4 +1,4 @@
-// Vitrine: carrega o catálogo do Supabase, filtra e abre o pedido no WhatsApp/Instagram.
+// Vitrine: catálogo, filtros, janela do produto, sacola e envio do pedido.
 
 const ICONE_WHATSAPP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>';
 const ICONE_INSTAGRAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
@@ -14,26 +14,53 @@ const grade = document.getElementById("grade");
 const janela = document.getElementById("janela-produto");
 const conteudoJanela = document.getElementById("conteudo-produto");
 
-// ---------- Regras de estoque ----------
+// ---------- Regras de preço, foto e estoque ----------
 
 // Opções escolhíveis = variações com tamanho ou cor.
 function opcoesDoProduto(p) {
   return ordenarVariacoes(p.variacoes).filter((v) => v.tamanho || v.cor);
 }
 
+function precoDe(p, v) {
+  return Number(v && v.preco !== null && v.preco !== undefined ? v.preco : p.preco);
+}
+
+function fotoDe(p, v) {
+  if (v && v.foto_url) return v.foto_url;
+  if (p.foto_url) return p.foto_url;
+  const comFoto = ordenarVariacoes(p.variacoes).find((x) => x.foto_url && x.estoque > 0);
+  return comFoto ? comFoto.foto_url : null;
+}
+
 function estoqueTotal(p) {
   return (p.variacoes || []).reduce((soma, v) => soma + (v.estoque || 0), 0);
 }
 
-// Sem variação cadastrada = produto simples, considerado disponível.
-function estaEsgotado(p) {
-  return (p.variacoes || []).length > 0 && estoqueTotal(p) === 0;
+// Sem variação cadastrada = produto sem controle de estoque (sempre disponível).
+function temEstoque(p) {
+  return (p.variacoes || []).length === 0 || estoqueTotal(p) > 0;
+}
+
+// Preços das opções que ainda têm estoque (para o "a partir de").
+function faixaDePreco(p) {
+  const vs = (p.variacoes || []).filter((v) => v.estoque > 0);
+  const precos = vs.length ? vs.map((v) => precoDe(p, v)) : [Number(p.preco)];
+  return { min: Math.min(...precos), max: Math.max(...precos) };
+}
+
+function rotuloOpcoes(p, opcoes) {
+  const temTamanho = opcoes.some((v) => v.tamanho);
+  const temCor = opcoes.some((v) => v.cor);
+  const nomeCor = p.rotulo_cor || "Cor";
+  if (temTamanho && temCor) return `Tamanho · ${nomeCor}`;
+  return temTamanho ? "Tamanho" : nomeCor;
 }
 
 // ---------- Carregamento ----------
 
 async function iniciar() {
   montarContatosRodape();
+  atualizarContadorSacola();
 
   if (!db) {
     grade.innerHTML = '<p class="aviso">O site ainda não foi configurado.<br>Preencha <code>frontend/js/config.js</code> com os dados do Supabase.</p>';
@@ -43,7 +70,8 @@ async function iniciar() {
   const [cats, prods] = await Promise.all([
     db.from("categorias").select("id, nome").order("nome"),
     db.from("produtos")
-      .select("id, nome, preco, descricao, foto_url, categoria_id, categorias(nome), variacoes(id, tamanho, cor, estoque)")
+      .select("id, nome, preco, descricao, foto_url, categoria_id, rotulo_cor, categorias(nome), variacoes(id, tamanho, cor, estoque, preco, foto_url)")
+      .eq("visivel", true)
       .order("id", { ascending: false }),
   ]);
 
@@ -54,7 +82,9 @@ async function iniciar() {
   }
 
   estado.categorias = cats.data;
-  estado.produtos = prods.data;
+  // na loja só entra o que tem preço e estoque
+  estado.produtos = prods.data.filter((p) => Number(p.preco) > 0 && temEstoque(p));
+  conciliarSacola();
   renderizarFiltros();
   renderizarGrade();
   abrirProdutoDoLink();
@@ -73,16 +103,18 @@ function renderizarFiltros() {
       `<button class="chip ${estado.categoria === c.id ? "ativo" : ""}" data-categoria="${c.id}">${esc(c.nome)}</button>`
     ).join("");
 
-  // tamanhos disponíveis (com estoque) dentro da categoria escolhida
+  // filtro de tamanho só aparece dentro de uma categoria (P/M não se mistura com 30ml)
   const tamanhos = new Set();
-  produtosDaCategoria().forEach((p) =>
-    (p.variacoes || []).forEach((v) => { if (v.tamanho && v.estoque > 0) tamanhos.add(v.tamanho); })
-  );
+  if (estado.categoria !== null) {
+    produtosDaCategoria().forEach((p) =>
+      (p.variacoes || []).forEach((v) => { if (v.tamanho && v.estoque > 0) tamanhos.add(v.tamanho); })
+    );
+  }
   const lista = [...tamanhos].sort(compararTamanhos);
   if (estado.tamanho && !tamanhos.has(estado.tamanho)) estado.tamanho = null;
 
   const elTam = document.getElementById("filtro-tamanhos");
-  elTam.hidden = lista.length === 0;
+  elTam.hidden = lista.length < 2;
   elTam.innerHTML =
     '<span class="chips-rotulo">Tamanho</span>' +
     `<button class="chip chip-pequeno ${estado.tamanho === null ? "ativo" : ""}" data-tamanho="">Todos</button>` +
@@ -104,14 +136,14 @@ function produtosFiltrados() {
       (p.variacoes || []).some((v) => v.tamanho === estado.tamanho && v.estoque > 0)
     );
   }
-  // disponíveis primeiro, esgotados no fim
-  return [...lista].sort((a, b) => Number(estaEsgotado(a)) - Number(estaEsgotado(b)));
+  return lista;
 }
 
 document.getElementById("filtro-categorias").addEventListener("click", (e) => {
   const botao = e.target.closest("[data-categoria]");
   if (!botao) return;
   estado.categoria = botao.dataset.categoria ? Number(botao.dataset.categoria) : null;
+  estado.tamanho = null;
   renderizarFiltros();
   renderizarGrade();
 });
@@ -126,10 +158,15 @@ document.getElementById("filtro-tamanhos").addEventListener("click", (e) => {
 
 // ---------- Grade ----------
 
-function htmlFoto(p) {
-  return p.foto_url
-    ? `<img src="${esc(p.foto_url)}" alt="${esc(p.nome)}" loading="lazy">`
-    : `<div class="sem-foto" aria-hidden="true">${esc(p.nome.charAt(0).toUpperCase())}</div>`;
+function htmlFoto(url, nome) {
+  return url
+    ? `<img src="${esc(url)}" alt="${esc(nome)}" loading="lazy">`
+    : `<div class="sem-foto" aria-hidden="true">${esc(nome.charAt(0).toUpperCase())}</div>`;
+}
+
+function htmlPreco(p) {
+  const { min, max } = faixaDePreco(p);
+  return min === max ? formatarPreco(min) : `<small>a partir de</small> ${formatarPreco(min)}`;
 }
 
 function renderizarGrade() {
@@ -143,17 +180,16 @@ function renderizarGrade() {
     return;
   }
   grade.innerHTML = lista.map((p) => {
-    const esgotado = estaEsgotado(p);
+    const opcoes = opcoesDoProduto(p).filter((v) => v.estoque > 0);
+    const resumo = opcoes.length > 1 ? `${opcoes.length} opções` : "";
     return `
-      <button class="card ${esgotado ? "esgotado" : ""}" data-produto="${p.id}" type="button">
-        <div class="card-foto">
-          ${htmlFoto(p)}
-          ${esgotado ? '<span class="selo">Esgotado</span>' : ""}
-        </div>
+      <button class="card" data-produto="${p.id}" type="button">
+        <div class="card-foto">${htmlFoto(fotoDe(p), p.nome)}</div>
         <div class="card-info">
           <div class="card-categoria">${esc(p.categorias?.nome || "")}</div>
           <div class="card-nome">${esc(p.nome)}</div>
-          <div class="card-preco">${formatarPreco(p.preco)}</div>
+          <div class="card-preco">${htmlPreco(p)}</div>
+          ${resumo ? `<div class="card-opcoes">${resumo}</div>` : ""}
         </div>
       </button>`;
   }).join("");
@@ -164,36 +200,34 @@ grade.addEventListener("click", (e) => {
   if (card) abrirProduto(Number(card.dataset.produto));
 });
 
-// ---------- Detalhe do produto ----------
+// ---------- Janela do produto ----------
 
 let produtoAberto = null;
 let opcaoEscolhida = null;
+let quantidade = 1;
 
 function abrirProduto(id) {
   const p = estado.produtos.find((x) => x.id === id);
   if (!p) return;
   produtoAberto = p;
   opcaoEscolhida = null;
+  quantidade = 1;
 
   const opcoes = opcoesDoProduto(p);
   const disponiveis = opcoes.filter((v) => v.estoque > 0);
   if (disponiveis.length === 1) opcaoEscolhida = disponiveis[0];
 
-  const temTamanho = opcoes.some((v) => v.tamanho);
-  const temCor = opcoes.some((v) => v.cor);
-  const rotulo = temTamanho && temCor ? "Tamanho · Cor" : temTamanho ? "Tamanho" : "Cor";
-
   conteudoJanela.innerHTML = `
     <div class="produto-detalhe">
-      <div class="card-foto">${htmlFoto(p)}</div>
+      <div class="card-foto" id="detalhe-foto"></div>
       <div class="detalhe-info">
         <div class="card-categoria">${esc(p.categorias?.nome || "")}</div>
         <h2 id="detalhe-nome">${esc(p.nome)}</h2>
-        <div class="detalhe-preco">${formatarPreco(p.preco)}</div>
+        <div class="detalhe-preco" id="detalhe-preco"></div>
         ${p.descricao ? `<p class="detalhe-descricao">${esc(p.descricao)}</p>` : ""}
         ${opcoes.length ? `
           <div>
-            <div class="rotulo-pequeno">${rotulo}</div>
+            <div class="rotulo-pequeno">${esc(rotuloOpcoes(p, opcoes))}</div>
             <div class="opcoes" id="opcoes" style="margin-top:8px">
               ${opcoes.map((v) => `
                 <button type="button" class="opcao ${opcaoEscolhida?.id === v.id ? "ativo" : ""}"
@@ -203,86 +237,89 @@ function abrirProduto(id) {
             </div>
           </div>` : ""}
         <div class="estoque-info" id="estoque-info"></div>
-        <div class="acoes" id="acoes"></div>
+        <div class="linha-quantidade">
+          <span class="rotulo-pequeno">Quantidade</span>
+          <div class="seletor-qtd">
+            <button type="button" data-qtd="-1" aria-label="Diminuir">−</button>
+            <span id="qtd-valor">1</span>
+            <button type="button" data-qtd="1" aria-label="Aumentar">+</button>
+          </div>
+        </div>
+        <div class="acoes">
+          <button type="button" class="botao botao-principal" id="botao-adicionar">Adicionar à sacola</button>
+          ${CFG.whatsapp ? `<button type="button" class="botao botao-contorno" id="botao-pedir-direto">${ICONE_WHATSAPP} Pedir só este pelo WhatsApp</button>` : ""}
+        </div>
       </div>
     </div>`;
 
-  atualizarAcoes();
-  janela.showModal();
+  atualizarDetalhe();
+  if (!janela.open) janela.showModal();
   history.replaceState(null, "", `#produto-${p.id}`);
 }
 
-function atualizarAcoes() {
+function limiteQuantidade() {
+  if (opcaoEscolhida) return opcaoEscolhida.estoque;
+  return (produtoAberto.variacoes || []).length === 0 ? 99 : 0;
+}
+
+function atualizarDetalhe() {
   const p = produtoAberto;
   const opcoes = opcoesDoProduto(p);
-  const esgotado = estaEsgotado(p);
   const precisaEscolher = opcoes.length > 0 && !opcaoEscolhida;
 
+  // foto e preço acompanham a opção escolhida
+  document.getElementById("detalhe-foto").innerHTML = htmlFoto(fotoDe(p, opcaoEscolhida), p.nome);
+  document.getElementById("detalhe-preco").innerHTML = opcaoEscolhida
+    ? formatarPreco(precoDe(p, opcaoEscolhida))
+    : htmlPreco(p);
+
+  const limite = limiteQuantidade();
+  quantidade = Math.max(1, Math.min(quantidade, limite || 1));
+  document.getElementById("qtd-valor").textContent = quantidade;
+
   const info = document.getElementById("estoque-info");
-  if (esgotado) info.textContent = "Esgotado no momento — chame a gente para saber quando volta.";
-  else if (precisaEscolher) info.textContent = "Escolha uma opção acima.";
-  else if (opcaoEscolhida && opcaoEscolhida.estoque <= 2) info.textContent = "Últimas unidades!";
+  if (precisaEscolher) info.textContent = "Escolha uma opção acima.";
+  else if (opcaoEscolhida && opcaoEscolhida.estoque <= 2) info.textContent =
+    opcaoEscolhida.estoque === 1 ? "Última unidade!" : "Últimas unidades!";
   else info.textContent = "";
 
-  const bloqueado = precisaEscolher && !esgotado;
-  const acoes = document.getElementById("acoes");
-  let html = "";
-  if (CFG.whatsapp) {
-    html += `<button type="button" class="botao botao-whatsapp" data-canal="whatsapp" ${bloqueado ? "disabled" : ""}>
-      ${ICONE_WHATSAPP} ${esgotado ? "Perguntar pelo WhatsApp" : "Pedir pelo WhatsApp"}</button>`;
-  }
-  if (CFG.instagram) {
-    html += `<button type="button" class="botao botao-instagram" data-canal="instagram" ${bloqueado ? "disabled" : ""}>
-      ${ICONE_INSTAGRAM} ${esgotado ? "Perguntar pelo Instagram" : "Pedir pelo Instagram"}</button>`;
-  }
-  if (!html) html = '<p class="campo-ajuda">Contato ainda não configurado.</p>';
-  acoes.innerHTML = html;
+  document.getElementById("botao-adicionar").disabled = precisaEscolher;
+  const direto = document.getElementById("botao-pedir-direto");
+  if (direto) direto.disabled = precisaEscolher;
 }
 
-function montarMensagem() {
-  const p = produtoAberto;
-  const linhas = [`Olá! Vi no site da Zeliê e tenho interesse:`, ``, `• ${p.nome}`];
-  if (opcaoEscolhida?.tamanho) linhas.push(`• Tamanho: ${opcaoEscolhida.tamanho}`);
-  if (opcaoEscolhida?.cor) linhas.push(`• Cor: ${opcaoEscolhida.cor}`);
-  linhas.push(`• Preço: ${formatarPreco(p.preco)}`, ``);
-  linhas.push(estaEsgotado(p) ? "Vai voltar ao estoque?" : "Ainda está disponível?");
-  return linhas.join("\n");
-}
-
-conteudoJanela.addEventListener("click", async (e) => {
+conteudoJanela.addEventListener("click", (e) => {
   const opcao = e.target.closest("[data-variacao]");
   if (opcao && !opcao.disabled) {
     opcaoEscolhida = produtoAberto.variacoes.find((v) => v.id === Number(opcao.dataset.variacao));
     document.querySelectorAll("#opcoes .opcao").forEach((b) => b.classList.toggle("ativo", b === opcao));
-    atualizarAcoes();
+    atualizarDetalhe();
     return;
   }
 
-  const canal = e.target.closest("[data-canal]");
-  if (!canal || canal.disabled) return;
-  const mensagem = montarMensagem();
-
-  if (canal.dataset.canal === "whatsapp") {
-    const numero = String(CFG.whatsapp).replace(/\D/g, "");
-    window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`, "_blank", "noopener");
-  } else {
-    // O Instagram não aceita mensagem pronta no link: copiamos o texto para a cliente colar.
-    // A cópia começa antes de abrir a aba (senão o navegador pode bloquear um dos dois).
-    const copia = navigator.clipboard
-      ? navigator.clipboard.writeText(mensagem)
-      : Promise.reject(new Error("sem clipboard"));
-    const usuario = String(CFG.instagram).replace(/^@/, "");
-    window.open(`https://ig.me/m/${encodeURIComponent(usuario)}`, "_blank", "noopener");
-    try {
-      await copia;
-      toast("Mensagem copiada! É só colar na conversa do Instagram.");
-    } catch {
-      toast("Conte pra gente no Instagram qual produto você quer 💕");
+  const botaoQtd = e.target.closest("[data-qtd]");
+  if (botaoQtd) {
+    const limite = limiteQuantidade();
+    quantidade = Math.max(1, Math.min(quantidade + Number(botaoQtd.dataset.qtd), limite || 1));
+    document.getElementById("qtd-valor").textContent = quantidade;
+    if (Number(botaoQtd.dataset.qtd) > 0 && quantidade === limite && limite < 99) {
+      toast(limite === 1 ? "Só temos 1 unidade desta opção." : `Só temos ${limite} unidades desta opção.`);
     }
+    return;
+  }
+
+  if (e.target.closest("#botao-adicionar")) {
+    adicionarNaSacola(produtoAberto, opcaoEscolhida, quantidade);
+    janela.close();
+    return;
+  }
+
+  if (e.target.closest("#botao-pedir-direto")) {
+    const itens = [{ produto: produtoAberto, variacao: opcaoEscolhida, qtd: quantidade }];
+    enviarWhatsApp(montarMensagem(itens));
   }
 });
 
-// fechar a janela
 janela.addEventListener("click", (e) => {
   if (e.target === janela || e.target.closest("[data-fechar]")) janela.close();
 });
@@ -296,20 +333,241 @@ function abrirProdutoDoLink() {
   if (m) abrirProduto(Number(m[1]));
 }
 
+// ---------- Sacola ----------
+// Guardada no navegador da cliente: [{ p: produto_id, v: variacao_id | null, q: quantidade }]
+
+const CHAVE_SACOLA = "zelie-sacola";
+let sacola = lerSacola();
+
+function lerSacola() {
+  try {
+    const dados = JSON.parse(localStorage.getItem(CHAVE_SACOLA) || "[]");
+    return Array.isArray(dados) ? dados : [];
+  } catch {
+    return [];
+  }
+}
+
+function salvarSacola() {
+  try { localStorage.setItem(CHAVE_SACOLA, JSON.stringify(sacola)); } catch { /* modo anônimo */ }
+  atualizarContadorSacola();
+}
+
+// Liga cada item da sacola ao produto atual do catálogo (preço e estoque atualizados).
+function itensDaSacola() {
+  return sacola.map((item) => {
+    const produto = estado.produtos.find((p) => p.id === item.p);
+    const variacao = produto && item.v ? produto.variacoes.find((v) => v.id === item.v) : null;
+    return { item, produto, variacao, qtd: item.q };
+  }).filter((x) => x.produto && (x.item.v === null || x.variacao));
+}
+
+// Tira da sacola o que esgotou ou saiu do catálogo e ajusta quantidades ao estoque.
+function conciliarSacola() {
+  const antes = JSON.stringify(sacola);
+  sacola = itensDaSacola()
+    .map(({ item, variacao }) => ({ ...item, q: variacao ? Math.min(item.q, variacao.estoque) : item.q }))
+    .filter((item) => item.q > 0);
+  if (JSON.stringify(sacola) !== antes) salvarSacola();
+}
+
+function adicionarNaSacola(produto, variacao, qtd) {
+  const vId = variacao ? variacao.id : null;
+  const existente = sacola.find((i) => i.p === produto.id && i.v === vId);
+  const limite = variacao ? variacao.estoque : 99;
+  const atual = existente ? existente.q : 0;
+  const nova = Math.min(atual + qtd, limite);
+  if (existente) existente.q = nova;
+  else sacola.push({ p: produto.id, v: vId, q: nova });
+  salvarSacola();
+  if (nova < atual + qtd) toast(`Adicionado! (limite de ${limite} pelo estoque)`);
+  else toast("Adicionado à sacola 💕");
+  animarBotaoSacola();
+}
+
+function atualizarContadorSacola() {
+  const total = sacola.reduce((s, i) => s + i.q, 0);
+  const el = document.getElementById("contador-sacola");
+  el.textContent = total;
+  el.hidden = total === 0;
+  document.getElementById("botao-sacola").setAttribute("aria-label", `Sacola (${total} ${total === 1 ? "item" : "itens"})`);
+}
+
+function animarBotaoSacola() {
+  const b = document.getElementById("botao-sacola");
+  b.classList.remove("pulsar");
+  void b.offsetWidth;
+  b.classList.add("pulsar");
+}
+
+const janelaSacola = document.getElementById("janela-sacola");
+
+document.getElementById("botao-sacola").addEventListener("click", () => {
+  conciliarSacola();
+  renderizarSacola();
+  janelaSacola.showModal();
+});
+
+janelaSacola.addEventListener("click", (e) => {
+  if (e.target === janelaSacola || e.target.closest("[data-fechar]")) { janelaSacola.close(); return; }
+
+  const linha = e.target.closest("[data-item]");
+  if (linha) {
+    const [p, v] = linha.dataset.item.split(":").map((x) => (x === "" ? null : Number(x)));
+    const item = sacola.find((i) => i.p === p && i.v === v);
+    const dados = itensDaSacola().find((x) => x.item === item);
+    if (item && e.target.closest("[data-mais]")) {
+      const limite = dados?.variacao ? dados.variacao.estoque : 99;
+      if (item.q < limite) item.q++;
+      else toast("Não temos mais unidades desta opção.");
+    }
+    if (item && e.target.closest("[data-menos]")) item.q = Math.max(1, item.q - 1);
+    if (item && e.target.closest("[data-remover]")) sacola = sacola.filter((i) => i !== item);
+    salvarSacola();
+    renderizarSacola();
+    return;
+  }
+
+  const itens = itensDaSacola();
+  if (!itens.length) return;
+  if (e.target.closest("[data-enviar='whatsapp']")) enviarWhatsApp(montarMensagem(itens));
+  if (e.target.closest("[data-enviar='instagram']")) enviarInstagram(montarMensagem(itens));
+});
+
+function renderizarSacola() {
+  const corpo = document.getElementById("sacola-itens");
+  const rodape = document.getElementById("sacola-rodape");
+  const itens = itensDaSacola();
+
+  if (!itens.length) {
+    corpo.innerHTML = `
+      <div class="sacola-vazia">
+        <p class="script">Sua sacola está vazia</p>
+        <p>Escolha seus favoritos no catálogo e eles aparecem aqui.</p>
+        <button type="button" class="botao botao-contorno" data-fechar>Ver o catálogo</button>
+      </div>`;
+    rodape.hidden = true;
+    return;
+  }
+
+  corpo.innerHTML = itens.map(({ produto, variacao, qtd, item }) => {
+    const preco = precoDe(produto, variacao);
+    return `
+      <div class="sacola-item" data-item="${item.p}:${item.v ?? ""}">
+        <div class="miniatura-tabela">${htmlFoto(fotoDe(produto, variacao), produto.nome)}</div>
+        <div class="sacola-item-info">
+          <strong>${esc(produto.nome)}</strong>
+          ${variacao && rotuloVariacao(variacao) ? `<span class="item-meta">${esc(rotuloVariacao(variacao))}</span>` : ""}
+          <span class="item-meta">${formatarPreco(preco)} cada</span>
+          <div class="sacola-item-acoes">
+            <div class="seletor-qtd seletor-qtd-pequeno">
+              <button type="button" data-menos aria-label="Diminuir">−</button>
+              <span>${qtd}</span>
+              <button type="button" data-mais aria-label="Aumentar">+</button>
+            </div>
+            <button type="button" class="link-remover" data-remover>Remover</button>
+          </div>
+        </div>
+        <div class="sacola-item-total">${formatarPreco(preco * qtd)}</div>
+      </div>`;
+  }).join("");
+
+  const total = itens.reduce((s, x) => s + precoDe(x.produto, x.variacao) * x.qtd, 0);
+  document.getElementById("sacola-total").textContent = formatarPreco(total);
+  document.getElementById("sacola-envio").innerHTML =
+    (CFG.whatsapp ? `<button type="button" class="botao botao-whatsapp" data-enviar="whatsapp">${ICONE_WHATSAPP} Enviar pedido pelo WhatsApp</button>` : "") +
+    (CFG.instagram ? `<button type="button" class="botao botao-instagram" data-enviar="instagram">${ICONE_INSTAGRAM} Enviar pedido pelo Instagram</button>` : "");
+  rodape.hidden = false;
+}
+
+// ---------- Mensagem do pedido ----------
+
+function montarMensagem(itens) {
+  const linhas = ["Olá! Vim pelo site da Zeliê e quero fazer este pedido:", ""];
+  let total = 0;
+  itens.forEach(({ produto, variacao, qtd }) => {
+    const preco = precoDe(produto, variacao);
+    const opcao = variacao ? rotuloVariacao(variacao) : "";
+    total += preco * qtd;
+    linhas.push(`• ${qtd}x ${produto.nome}${opcao ? ` (${opcao})` : ""} — ${formatarPreco(preco * qtd)}`);
+  });
+  linhas.push("", `Total: ${formatarPreco(total)}`, "", "Pode confirmar a disponibilidade? 💕");
+  return linhas.join("\n");
+}
+
+function enviarWhatsApp(mensagem) {
+  const numero = String(CFG.whatsapp).replace(/\D/g, "");
+  window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`, "_blank", "noopener");
+}
+
+// O Instagram não permite que sites escrevam a mensagem: copiamos e explicamos como colar.
+const janelaInstagram = document.getElementById("janela-instagram");
+
+async function copiarTexto(texto) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    return true;
+  } catch {
+    // reserva para navegadores sem a API de área de transferência
+    const area = document.getElementById("instagram-texto");
+    area.focus();
+    area.select();
+    try { return document.execCommand("copy"); } catch { return false; }
+  }
+}
+
+async function enviarInstagram(mensagem) {
+  document.getElementById("instagram-texto").value = mensagem;
+  if (janelaSacola.open) janelaSacola.close();
+  janelaInstagram.showModal();
+  const ok = await copiarTexto(mensagem);
+  document.getElementById("instagram-status").textContent = ok
+    ? "✓ Seu pedido foi copiado!"
+    : "Copie o texto abaixo (segure em cima dele e toque em Copiar).";
+}
+
+janelaInstagram.addEventListener("click", async (e) => {
+  if (e.target === janelaInstagram || e.target.closest("[data-fechar]")) { janelaInstagram.close(); return; }
+  if (e.target.closest("#instagram-copiar")) {
+    const ok = await copiarTexto(document.getElementById("instagram-texto").value);
+    toast(ok ? "Copiado!" : "Não consegui copiar; selecione o texto e copie.", ok ? "ok" : "erro");
+  }
+  if (e.target.closest("#instagram-abrir")) {
+    const usuario = String(CFG.instagram).replace(/^@/, "");
+    window.open(`https://ig.me/m/${encodeURIComponent(usuario)}`, "_blank", "noopener");
+  }
+});
+
 // ---------- Rodapé ----------
+
+// 5562993060852 -> (62) 99306-0852
+function formatarTelefone(digitos) {
+  const local = digitos.startsWith("55") && digitos.length >= 12 ? digitos.slice(2) : digitos;
+  const m = local.match(/^(\d{2})(\d{4,5})(\d{4})$/);
+  return m ? `(${m[1]}) ${m[2]}-${m[3]}` : digitos;
+}
 
 function montarContatosRodape() {
   const el = document.getElementById("rodape-contatos");
   const partes = [];
+  const usuario = String(CFG.instagram || "").replace(/^@/, "");
+  if (usuario) {
+    partes.push(`<a class="contato" href="https://instagram.com/${encodeURIComponent(usuario)}" target="_blank" rel="noopener">
+      <span class="contato-icone">${ICONE_INSTAGRAM}</span>@${esc(usuario)}</a>`);
+  }
   if (CFG.whatsapp) {
     const numero = String(CFG.whatsapp).replace(/\D/g, "");
-    partes.push(`<a href="https://wa.me/${numero}" target="_blank" rel="noopener">WhatsApp</a>`);
+    partes.push(`<a class="contato" href="https://wa.me/${numero}" target="_blank" rel="noopener">
+      <span class="contato-icone">${ICONE_WHATSAPP}</span>${esc(formatarTelefone(numero))}</a>`);
   }
-  if (CFG.instagram) {
-    const usuario = String(CFG.instagram).replace(/^@/, "");
-    partes.push(`<a href="https://instagram.com/${encodeURIComponent(usuario)}" target="_blank" rel="noopener">@${esc(usuario)}</a>`);
-  }
+  if (partes.length) partes.push('<p class="tagline">Dúvidas e pedidos</p>');
   el.innerHTML = partes.join("");
+
+  if (usuario) {
+    document.getElementById("rodape-faixa-texto").textContent =
+      `Postou? Marca a @${usuario} que a gente reposta.`;
+    document.getElementById("rodape-faixa").hidden = false;
+  }
 }
 
 iniciar();
