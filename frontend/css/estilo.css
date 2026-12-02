@@ -6,21 +6,21 @@
 :root {
   --creme: #fbf7ee;
   --creme-escuro: #f4ebe1;
-  --nude: #f0ded4;
-  --rose: #c98575;
-  --rose-escuro: #b36759;
-  --rose-claro: #f3e1d8;
+  --nude: #ebcfc3;
+  --rose: #b8675c;
+  --rose-escuro: #964a42;
+  --rose-claro: #f1d9cf;
   --vinho: #861429;
-  --vinho-escuro: #6b0f20;
-  --texto: #4a2c2a;
-  --texto-suave: #8f6b63;
+  --vinho-escuro: #66101f;
+  --texto: #4f1823;
+  --texto-suave: #7a4547;
   --branco: #fffcf7;
-  --linha: #ecd9cf;
+  --linha: #e6c9bd;
   --erro: #b5484b;
   --sucesso: #5f8a6b;
 
   /* rosé metálico do logo */
-  --rose-gold: linear-gradient(135deg, #b36759 0%, #dea493 28%, #f0ded4 45%, #c98575 62%, #e8b4a0 80%, #b36759 100%);
+  --rose-gold: linear-gradient(135deg, #8e463f 0%, #b8675c 28%, #dba494 45%, #a85a50 62%, #c98575 80%, #8e463f 100%);
 
   --serif: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
   --sans: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -89,6 +89,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .logo img { height: 46px; width: auto; }
 
+/* logo e folhas um tom mais escuro, como no material da loja */
+.logo img, .destaque-logo, .rodape-marca img, .folha {
+  filter: brightness(0.74) saturate(1.35) contrast(1.12);
+}
+
 .logo small {
   font-family: var(--sans);
   font-size: 0.66rem;
@@ -118,7 +123,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-size: 0.78rem;
   letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: var(--rose-escuro);
+  color: var(--vinho);
   margin: 0;
 }
 
@@ -194,7 +199,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 .destaque p.chamada {
-  color: var(--texto-suave);
+  color: var(--texto);
   max-width: 32rem;
   margin: 6px auto 24px;
 }
@@ -245,7 +250,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 .chip {
-  border: 1px solid var(--linha);
+  border: 1px solid var(--rose);
   background: var(--branco);
   padding: 7px 18px;
   border-radius: 999px;
@@ -381,6 +386,7 @@ dialog {
   background: var(--branco);
   color: var(--texto);
   box-shadow: var(--sombra-forte);
+  overflow-y: auto;
 }
 
 dialog::backdrop { background: rgba(74, 58, 55, 0.45); backdrop-filter: blur(3px); }
@@ -406,7 +412,12 @@ dialog::backdrop { background: rgba(74, 58, 55, 0.45); backdrop-filter: blur(3px
   grid-template-columns: 1fr 1fr;
 }
 
-.produto-detalhe .card-foto { aspect-ratio: auto; min-height: 100%; }
+.produto-detalhe {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  max-height: calc(100dvh - 36px);
+}
+.produto-detalhe .detalhe-info { max-height: calc(100dvh - 36px); overflow-y: auto; }
 
 .detalhe-info {
   padding: 36px 32px;
@@ -487,7 +498,7 @@ dialog { border: 2px solid var(--rose); }
 .botao-whatsapp:hover:not(:disabled) { background: var(--vinho-escuro); }
 
 .botao-instagram {
-  background: linear-gradient(135deg, #a85e51 0%, #c98575 35%, #dea493 50%, #c98575 65%, #a85e51 100%);
+  background: linear-gradient(135deg, #8e463f 0%, #b0645a 35%, #c98575 50%, #b0645a 65%, #8e463f 100%);
   background-size: 160% 160%;
   background-position: 0% 50%;
   color: #fff;
@@ -990,16 +1001,25 @@ dialog.gaveta:not([open]) { display: none; }
 
 /* ---------- Galeria de fotos do produto ---------- */
 
-.galeria { position: relative; background: var(--creme-escuro); min-width: 0; }
-.galeria > .card-foto { height: 100%; }
+.galeria {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: calc(100dvh - 36px);
+  overflow: hidden;
+  background: var(--creme-escuro);
+}
+.galeria > .card-foto { width: 100%; height: 100%; aspect-ratio: auto; }
+.galeria img { display: block; }
 
 .galeria-trilho {
   display: flex;
+  width: 100%;
+  height: 100%;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  aspect-ratio: 4 / 5;
-  height: 100%;
 }
 .galeria-trilho::-webkit-scrollbar { display: none; }
 .galeria-trilho img {
@@ -1258,7 +1278,9 @@ td.margem-baixa { color: var(--erro); }
 
 @media (max-width: 720px) {
   .produto-detalhe { grid-template-columns: 1fr; }
-  .produto-detalhe .card-foto, .galeria-trilho { aspect-ratio: 4 / 5; max-height: 55vh; }
+  .produto-detalhe { grid-template-columns: minmax(0, 1fr); max-height: none; }
+  .produto-detalhe .detalhe-info { max-height: none; overflow: visible; }
+  .galeria { max-height: 55vh; }
   .detalhe-info { padding: 24px 20px 28px; }
   .grade { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 14px; }
   .card-info { padding: 12px 12px 14px; }
