@@ -1,0 +1,7 @@
+# Lido pela Netlify a partir da pasta base (frontend/).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"

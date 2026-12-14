@@ -71,7 +71,7 @@ async function iniciar() {
   atualizarContadorSacola();
 
   if (!db) {
-    grade.innerHTML = '<p class="aviso">O site ainda não foi configurado.<br>Preencha <code>frontend/js/config.js</code> com os dados do Supabase.</p>';
+    grade.innerHTML = '<p class="aviso">O site ainda não foi configurado.<br>Preencha <code>frontend/public/js/config.js</code> com os dados do Supabase.</p>';
     return;
   }
 

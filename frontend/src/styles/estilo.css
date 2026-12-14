@@ -295,13 +295,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 .card-foto {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   background: var(--creme-escuro);
   position: relative;
   overflow: hidden;
 }
 
-.card-foto img { width: 100%; height: 100%; object-fit: cover; }
+/* foto inteira, sem cortar (o espaço que sobra fica com o fundo claro) */
+.card-foto img { width: 100%; height: 100%; object-fit: contain; background: var(--branco); }
 
 .sem-foto {
   width: 100%;
@@ -734,7 +735,7 @@ dialog { border: 2px solid var(--rose); }
   background: var(--creme-escuro);
   margin-top: 8px;
 }
-.foto-preview img { width: 100%; height: 100%; object-fit: cover; }
+.foto-preview img { width: 100%; height: 100%; object-fit: contain; background: var(--branco); }
 
 .variacoes-cabecalho {
   display: flex;
@@ -1001,7 +1002,7 @@ dialog.gaveta:not([open]) { display: none; }
   position: relative;
   min-width: 0;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   max-height: calc(100dvh - 36px);
   overflow: hidden;
   background: var(--creme-escuro);
@@ -1022,7 +1023,8 @@ dialog.gaveta:not([open]) { display: none; }
   flex: 0 0 100%;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: var(--branco);
   scroll-snap-align: start;
 }
 
@@ -1079,7 +1081,7 @@ dialog.gaveta:not([open]) { display: none; }
   border: 2px solid transparent;
 }
 .foto-item.principal { border-color: var(--vinho); }
-.foto-item img { width: 100%; height: 100%; object-fit: cover; }
+.foto-item img { width: 100%; height: 100%; object-fit: contain; background: var(--branco); }
 .foto-acao {
   position: absolute;
   top: 4px;
