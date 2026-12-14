@@ -24,7 +24,11 @@ frontend/
 │       ├── componentes/    botões, chips, campos, janelas, miudezas (avisos, quantidade, toast)
 │       ├── loja/           topo, destaque, catálogo, produto, sacola, rodapé
 │       └── painel/         layout, formulário, estoque, vendas
-└── public/img/             logo, folhas e ícone
+└── public/img/             imagens servidas como estão:
+    ├── logo-240/480/880.webp   logo em 3 tamanhos (o navegador escolhe pelo tamanho da tela)
+    ├── logo.png, folha.png     reservas para navegadores sem WebP (e prévia de link)
+    ├── folha.webp              folha decorativa
+    └── favicon-32.png, apple-touch-icon.png   ícone da aba e da tela inicial do celular
 ```
 
 As telas nunca falam com o Supabase diretamente: pedem os dados às funções de `src/api/`.
