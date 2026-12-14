@@ -1,0 +1,139 @@
+/* Janela do produto: galeria de fotos + informações, opções, quantidade e botões. */
+
+/* foto à esquerda, informações à direita (no celular, uma embaixo da outra) */
+.produto-detalhe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  max-height: calc(100dvh - 36px);
+}
+
+.detalhe-info {
+  padding: 36px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* descrição longa rola só do lado do texto */
+.produto-detalhe .detalhe-info { max-height: calc(100dvh - 36px); overflow-y: auto; }
+
+.detalhe-info h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 2rem;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.detalhe-preco { font-size: 1.3rem; font-weight: 500; color: var(--vinho); }
+.detalhe-preco small { font-size: 0.8rem; font-weight: 400; color: var(--texto-suave); }
+
+.detalhe-descricao { color: var(--texto-suave); margin: 0; white-space: pre-line; }
+
+/* opções (tamanho / cor) */
+.opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.opcao {
+  min-width: 48px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--linha);
+  background: var(--branco);
+  cursor: pointer;
+}
+
+.opcao:hover:not(:disabled) { border-color: var(--rose); }
+
+.opcao.ativo { background: var(--vinho); border-color: var(--vinho); color: var(--branco); }
+
+.opcao:disabled {
+  color: var(--desativado);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* "Últimas unidades!" */
+.estoque-info { font-size: 0.85rem; color: var(--rose-escuro); min-height: 1.3em; }
+
+.linha-quantidade { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.acoes { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+
+/* caixa "🎁 Quero embalagem para presente" (aqui e na sacola) */
+.opcao-presente {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px dashed var(--rose);
+  border-radius: 12px;
+  background: var(--creme);
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.opcao-presente input { width: 18px; height: 18px; accent-color: var(--vinho); flex-shrink: 0; }
+
+/* ---------- Galeria (deslizar no celular, miniaturas embaixo) ---------- */
+
+.galeria {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: calc(100dvh - 36px);
+  overflow: hidden;
+  background: var(--creme-escuro);
+}
+.galeria > .card-foto { width: 100%; height: 100%; aspect-ratio: auto; }
+.galeria img { display: block; }
+
+.galeria-trilho {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.galeria-trilho::-webkit-scrollbar { display: none; }
+.galeria-trilho img {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--branco);
+  scroll-snap-align: start;
+}
+
+.galeria-pontos {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+}
+.galeria-pontos button {
+  width: 42px;
+  height: 52px;
+  padding: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 252, 247, 0.7);
+  background: var(--creme-escuro);
+  cursor: pointer;
+  opacity: 0.75;
+  box-shadow: 0 2px 8px rgba(74, 44, 42, 0.2);
+}
+.galeria-pontos button.ativo { border-color: var(--vinho); opacity: 1; }
+.galeria-pontos img { width: 100%; height: 100%; object-fit: cover; }
+
+@media (max-width: 720px) {
+  .produto-detalhe { grid-template-columns: minmax(0, 1fr); max-height: none; }
+  .produto-detalhe .detalhe-info { max-height: none; overflow: visible; }
+  .detalhe-info { padding: 24px 20px 28px; }
+  .galeria { max-height: 55vh; }
+}

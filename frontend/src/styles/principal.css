@@ -1,0 +1,31 @@
+/* =====================================================================
+   Zeliê — visual do site (loja e painel).
+   Este arquivo só junta as partes, NESTA ORDEM (a ordem importa:
+   quando duas regras empatam, vale a que vem depois).
+   ===================================================================== */
+
+/* base: variáveis (cores, fontes), regras gerais, elementos da marca */
+@import "./base/tokens.css";
+@import "./base/reset.css";
+@import "./base/marca.css";
+
+/* componentes reaproveitados nas duas páginas */
+@import "./componentes/botoes.css";
+@import "./componentes/chips.css";
+@import "./componentes/campos.css";
+@import "./componentes/janelas.css";
+@import "./componentes/miudezas.css";
+
+/* loja */
+@import "./loja/topo.css";
+@import "./loja/destaque.css";
+@import "./loja/catalogo.css";
+@import "./loja/produto.css";
+@import "./loja/sacola.css";
+@import "./loja/rodape.css";
+
+/* painel */
+@import "./painel/layout.css";
+@import "./painel/formulario.css";
+@import "./painel/estoque.css";
+@import "./painel/vendas.css";

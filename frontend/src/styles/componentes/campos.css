@@ -1,0 +1,45 @@
+/* Campos de formulário: rótulo + campo, ajuda, erro, duas colunas, caixa de marcar. */
+
+.campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+
+.campo label { font-size: 0.85rem; font-weight: 500; }
+
+.campo input, .campo select, .campo textarea, .linha-variacao input {
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--creme);
+  width: 100%;
+}
+
+.campo input:focus, .campo select:focus, .campo textarea:focus, .linha-variacao input:focus {
+  outline: 2px solid var(--rose-claro);
+  border-color: var(--rose);
+}
+
+.campo textarea { min-height: 80px; resize: vertical; }
+
+.campo-ajuda { font-size: 0.8rem; color: var(--texto-suave); }
+
+.duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+
+.erro-texto { color: var(--erro); font-size: 0.9rem; min-height: 1.3em; margin: 0 0 10px; }
+
+/* caixa de marcar com texto ("Mostrar na loja") */
+.interruptor {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.interruptor input { width: 18px; height: 18px; accent-color: var(--vinho); }
+
+/* campo + botão na mesma linha (nova categoria) */
+.form-inline { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.form-inline input { flex: 1; min-width: 180px; border: 1px solid var(--linha); border-radius: 10px; padding: 10px 12px; background: var(--creme); }
+
+@media (max-width: 720px) {
+  .duas-colunas { grid-template-columns: 1fr; }
+}

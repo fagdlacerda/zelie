@@ -1,0 +1,25 @@
+/* Aba Vendas e janela "Registrar venda". */
+
+/* período personalizado: "de [data] até [data]" */
+.planilha-controles .datas { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.planilha-controles input[type="date"] { flex: none; min-width: 0; }
+
+.tabela-vendas { min-width: 760px; }
+/* a linha da venda não é clicável (na tabela de estoque é) */
+.tabela-vendas tbody tr { cursor: default; }
+.tabela-vendas .col-itens { min-width: 240px; }
+.tabela-vendas tr.venda-cancelada td { color: var(--texto-suave); text-decoration: line-through; }
+.tabela-vendas tr.venda-cancelada td:last-child { text-decoration: none; }
+
+/* item da venda: mesmo visual das linhas de opção (formulario.css), com outras colunas */
+.item-venda { grid-template-columns: 2fr 1.4fr 64px 100px 96px 32px; }
+.item-venda .iv-opcao[hidden] + .iv-qtd { grid-column: 3; }
+.iv-subtotal strong { font-weight: 500; padding: 8px 0; white-space: nowrap; }
+.venda-total { margin: 4px 0 16px; padding: 0 4px; }
+
+@media (max-width: 720px) {
+  .item-venda { grid-template-columns: 1fr 1fr; }
+  .item-venda .iv-produto, .item-venda .iv-opcao { grid-column: 1 / -1; }
+  .item-venda .iv-opcao[hidden] + .iv-qtd { grid-column: auto; }
+  .item-venda .remover-linha { grid-column: 2; justify-self: end; }
+}

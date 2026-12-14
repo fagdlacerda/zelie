@@ -19,7 +19,11 @@ frontend/
 │   ├── comum/              utilidades da loja e do painel (formatação, regras de produto, avisos)
 │   ├── loja/               a vitrine: catálogo, janela do produto, sacola, pedido, rodapé
 │   ├── painel/             o painel: uma pasta por aba (produtos, formulário, estoque, vendas, categorias)
-│   └── styles/estilo.css   visual (paleta oficial no topo)
+│   └── styles/             visual: principal.css junta as partes, nesta ordem
+│       ├── base/           tokens.css (paleta, fontes), reset.css, marca.css (slogan, coração, moldura)
+│       ├── componentes/    botões, chips, campos, janelas, miudezas (avisos, quantidade, toast)
+│       ├── loja/           topo, destaque, catálogo, produto, sacola, rodapé
+│       └── painel/         layout, formulário, estoque, vendas
 └── public/img/             logo, folhas e ícone
 ```
 

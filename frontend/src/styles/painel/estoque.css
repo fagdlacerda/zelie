@@ -1,0 +1,115 @@
+/* Aba Estoque (e partes reaproveitadas pela aba Vendas): resumo, controles e tabela. */
+
+/* cartões de resumo ("Peças em estoque", "Faturamento"...) */
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.resumo-item {
+  background: var(--branco);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--sombra);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resumo-item span {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.resumo-item strong { font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.resumo-aviso { grid-column: 1 / -1; margin: 0; }
+
+/* busca, filtros e botões acima da tabela */
+.planilha-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+
+.planilha-controles input,
+.planilha-controles select {
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: var(--branco);
+}
+
+.planilha-controles input { flex: 1; min-width: 180px; }
+
+/* ---------- Tabela ---------- */
+
+.tabela-wrap {
+  overflow-x: auto;
+  background: var(--branco);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+
+table.planilha {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 920px;
+}
+
+.planilha th {
+  position: sticky;
+  top: 0;
+  background: var(--creme-escuro);
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+  padding: 10px 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.planilha th:hover { color: var(--texto); }
+.planilha th.col-foto { cursor: default; }
+
+.planilha td {
+  padding: 8px 12px;
+  border-top: 1px solid var(--linha);
+  vertical-align: middle;
+}
+
+.planilha .num { text-align: right; white-space: nowrap; }
+
+.planilha tbody tr { cursor: pointer; transition: background 0.15s; }
+.planilha tbody tr:hover, .planilha tbody tr:focus-visible { background: var(--creme); outline: none; }
+.planilha tr.linha-oculta td { color: var(--texto-suave); }
+
+.planilha .col-foto { width: 56px; padding-right: 0; }
+.planilha .col-nome { font-weight: 500; min-width: 160px; }
+
+.zerado { color: var(--erro); }
+.sem-valor { color: var(--sem-valor); }
+
+/* margem colorida: verde (boa), amarela (média), vermelha (baixa) */
+.etiqueta-margem {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+.etiqueta-margem.margem-boa { background: var(--ok-fundo); color: var(--ok-texto); }
+.etiqueta-margem.margem-media { background: var(--atencao-fundo); color: var(--atencao-texto); }
+.etiqueta-margem.margem-baixa { background: var(--erro-fundo); color: var(--erro); }
+td.margem-baixa { color: var(--erro); }

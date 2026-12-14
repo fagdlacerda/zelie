@@ -1,0 +1,105 @@
+/* Peças pequenas usadas em vários lugares: mensagens, fotos sem imagem, miniaturas,
+   seletor de quantidade, totais, texto auxiliar e o aviso rápido (toast). */
+
+/* mensagem de lista vazia / aviso / carregando (ocupam a linha inteira da grade) */
+.vazio, .aviso {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--texto-suave);
+  padding: 48px 16px;
+}
+
+.aviso {
+  background: var(--branco);
+  border: 1px dashed var(--rose);
+  border-radius: var(--raio);
+}
+
+.carregando {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--texto-suave);
+  padding: 48px 0;
+}
+
+/* produto sem foto: mostra a inicial do nome */
+.sem-foto {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-size: 3.4rem;
+  color: var(--nude);
+  background: linear-gradient(160deg, var(--creme-escuro), var(--rose-claro));
+}
+
+/* miniatura pequena (sacola, tabela de estoque) */
+.miniatura-tabela {
+  width: 40px;
+  height: 50px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--creme-escuro);
+}
+.miniatura-tabela img { width: 100%; height: 100%; object-fit: cover; }
+.miniatura-tabela .sem-foto { font-size: 1.1rem; }
+
+/* texto auxiliar cinza ("R$ 9,90 cada", "Maquiagem · R$ 9,90") */
+.item-meta { color: var(--texto-suave); font-size: 0.85rem; }
+
+/* rótulo pequeno em maiúsculas ("TAMANHO", "QUANTIDADE") */
+.rotulo-pequeno {
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+/* − 1 + */
+.seletor-qtd {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.seletor-qtd button {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: var(--branco);
+  cursor: pointer;
+  font-size: 1.1rem;
+  color: var(--vinho);
+}
+.seletor-qtd button:hover { background: var(--rose-claro); }
+.seletor-qtd span { min-width: 30px; text-align: center; font-weight: 500; }
+.seletor-qtd-pequeno button { width: 28px; height: 28px; font-size: 0.95rem; }
+.seletor-qtd-pequeno span { min-width: 24px; font-size: 0.9rem; }
+
+/* "Total ........ R$ 43,70" (sacola e venda) */
+.sacola-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.1rem; }
+.sacola-total strong { color: var(--vinho); font-size: 1.35rem; font-weight: 500; }
+
+/* aviso rápido no pé da tela */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--texto);
+  color: var(--branco);
+  padding: 12px 22px;
+  border-radius: 999px;
+  box-shadow: var(--sombra-forte);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 100;
+  max-width: calc(100% - 32px);
+  text-align: center;
+}
+
+.toast.visivel { opacity: 1; transform: translate(-50%, 0); }
+.toast-erro { background: var(--erro); }

@@ -1,0 +1,30 @@
+/* Chips: botões arredondados de filtro (categorias, tamanhos) e abas do painel. */
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+.chips-rotulo {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+  align-self: center;
+  margin-right: 4px;
+}
+
+.chip {
+  border: 1px solid var(--rose);
+  background: var(--branco);
+  padding: 7px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.chip.ativo {
+  background: var(--vinho);
+  border-color: var(--vinho);
+  color: var(--branco);
+}
+
+.chip-pequeno { padding: 4px 14px; font-size: 0.82rem; }

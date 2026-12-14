@@ -1,0 +1,92 @@
+/* Cabeçalho fixo: logo, links e botão da sacola (o painel usa o mesmo cabeçalho). */
+
+.topo {
+  background: var(--branco);
+  border-bottom: 1px solid var(--linha);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topo .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--texto);
+  line-height: 1;
+}
+
+.logo img { height: 46px; width: auto; }
+
+/* "PAINEL" ao lado do logo */
+.logo small {
+  font-family: var(--sans);
+  font-size: 0.66rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--rose-escuro);
+  padding-left: 10px;
+  border-left: 1px solid var(--linha);
+}
+
+.topo-links { display: flex; gap: 22px; align-items: center; }
+
+.topo-links a {
+  color: var(--texto-suave);
+  text-decoration: none;
+  font-size: 0.74rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.topo-links a:hover { color: var(--vinho); }
+
+/* sacola com contador */
+.botao-sacola {
+  position: relative;
+  border: none;
+  background: transparent;
+  color: var(--vinho);
+  cursor: pointer;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.botao-sacola:hover { background: var(--rose-claro); }
+.botao-sacola svg { width: 26px; height: 26px; }
+
+.botao-sacola .contador {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--vinho);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 500;
+  display: grid;
+  place-items: center;
+}
+
+.botao-sacola.pulsar { animation: pulsar 0.5s ease; }
+@keyframes pulsar { 40% { transform: scale(1.18); } }
+
+@media (max-width: 720px) {
+  .topo-links a.esconder-celular { display: none; }
+  .logo img { height: 38px; }
+  .logo small { display: none; }
+}

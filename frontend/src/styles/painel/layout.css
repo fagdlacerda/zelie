@@ -1,0 +1,99 @@
+/* Estrutura do painel: login, cabeçalho, abas e listas (produtos, categorias). */
+
+.painel { padding: 32px 0 64px; }
+
+.cartao {
+  background: var(--branco);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 28px;
+}
+
+.login {
+  max-width: 400px;
+  margin: 64px auto;
+}
+
+.login h1, .painel h1 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 2rem;
+  margin: 0 0 6px;
+}
+
+.subtitulo { color: var(--texto-suave); margin: 0 0 22px; }
+
+/* comando SQL para copiar (tela "Sem permissão") */
+code.bloco {
+  display: block;
+  background: var(--creme-escuro);
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  overflow-x: auto;
+  white-space: pre;
+  margin: 10px 0;
+}
+
+.painel-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.abas { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+
+/* ---------- Listas (produtos, categorias) ---------- */
+
+.lista-admin { display: flex; flex-direction: column; gap: 12px; }
+
+.item-admin {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  background: var(--branco);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: var(--sombra);
+}
+
+.item-admin .miniatura {
+  width: 64px;
+  height: 80px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--creme-escuro);
+}
+
+.item-admin .miniatura img { width: 100%; height: 100%; object-fit: cover; }
+.item-admin .miniatura .sem-foto { font-size: 1.6rem; }
+
+.item-admin h3 { margin: 0; font-size: 1.05rem; font-weight: 500; }
+
+.item-acoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.item-oculto { opacity: 0.72; }
+
+/* etiquetas "Escondido", "Sem preço", "Esgotado", "Cancelada" */
+.selo-admin {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.selo-admin.oculto { background: var(--creme-escuro); color: var(--texto-suave); }
+.selo-admin.alerta { background: var(--erro-fundo); color: var(--erro); }
+
+@media (max-width: 720px) {
+  .item-admin { grid-template-columns: 56px 1fr; }
+  .item-admin .miniatura { width: 56px; height: 70px; }
+  .item-acoes { grid-column: 1 / -1; justify-content: flex-start; }
+}
