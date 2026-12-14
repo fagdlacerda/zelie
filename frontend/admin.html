@@ -27,7 +27,7 @@
     <!-- Aviso de configuração -->
     <section id="tela-config" class="cartao login" hidden>
       <h1>Falta configurar</h1>
-      <p class="subtitulo">Preencha <code>frontend/public/js/config.js</code> com a URL e a chave do Supabase.</p>
+      <p class="subtitulo">Preencha <code>frontend/src/config.js</code> com a URL e a chave do Supabase.</p>
     </section>
 
     <!-- Login -->
@@ -280,10 +280,6 @@
       </div>
     </form>
   </dialog>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="/js/config.js"></script>
-  <script src="/js/comum.js"></script>
-  <script src="/js/admin.js"></script>
+  <script type="module" src="/src/painel/main.js"></script>
 </body>
 </html>

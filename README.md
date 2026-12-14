@@ -3,12 +3,28 @@
 Site vitrine da Zeliê: catálogo de roupas e maquiagens com pedido pelo WhatsApp ou Instagram,
 e um painel administrativo para cadastrar, editar e remover produtos.
 
-- `frontend/index.html`: a loja (o que as clientes veem)
-- `frontend/admin.html`: o painel (login da administração)
-- `backend/schema.sql`: as tabelas do banco
-- `backend/supabase_setup.sql`: permissões, fotos e admins no Supabase
+O backend é o [Supabase](https://supabase.com): banco PostgreSQL, API REST gerada automaticamente,
+login, armazenamento das fotos e funções no banco (registrar e cancelar venda). O frontend é um site
+estático montado com [Vite](https://vite.dev).
 
-O site é estático (HTML/CSS/JS) e fala direto com o Supabase. Não precisa de servidor próprio.
+```
+backend/
+├── schema.sql              tabelas do banco
+└── supabase_setup.sql      permissões (RLS), fotos, admins, vendas, funções
+frontend/
+├── index.html, admin.html  a loja e o painel
+├── src/
+│   ├── config.js           URL/chave do Supabase, WhatsApp, Instagram
+│   ├── api/                ÚNICO lugar que fala com o backend (catálogo, produtos, vendas, fotos, login)
+│   ├── comum/              utilidades da loja e do painel (formatação, regras de produto, avisos)
+│   ├── loja/               a vitrine: catálogo, janela do produto, sacola, pedido, rodapé
+│   ├── painel/             o painel: uma pasta por aba (produtos, formulário, estoque, vendas, categorias)
+│   └── styles/estilo.css   visual (paleta oficial no topo)
+└── public/img/             logo, folhas e ícone
+```
+
+As telas nunca falam com o Supabase diretamente: pedem os dados às funções de `src/api/`.
+Para trocar de backend no futuro (por exemplo, uma API própria em FastAPI), só `src/api/` muda.
 
 ## Como colocar no ar
 
@@ -27,7 +43,7 @@ O site é estático (HTML/CSS/JS) e fala direto com o Supabase. Não precisa de 
    Mesmo ligado, só quem está na tabela `admins` consegue alterar a loja.
 
 ### 3. Configurar o site
-Edite `frontend/js/config.js`:
+Edite `frontend/src/config.js`:
 - `supabaseUrl` e `supabaseAnonKey`: em **Project Settings → API** (use a chave *anon public*)
 - `whatsapp`: número só com dígitos, com DDI e DDD (ex.: `5511987654321`)
 - `instagram`: o @ da loja, sem o @
@@ -36,13 +52,16 @@ A chave *anon* pode ficar pública, porque as regras do banco só deixam visitan
 Nunca coloque no site a chave *service_role/secret* nem a senha do banco.
 
 ### 4. Testar no computador
+Precisa do [Node.js](https://nodejs.org) (versão 24 ou mais nova).
 ```bash
 cd frontend
-python3 -m http.server 8000
+npm install      # só na primeira vez
+npm run dev
 ```
-Abra http://localhost:8000 (loja) e http://localhost:8000/admin.html (painel).
+Abra http://localhost:5173 (loja) e http://localhost:5173/admin.html (painel).
+O site recarrega sozinho quando um arquivo muda. `npm run build` gera a versão final em `frontend/dist/`.
 
 ### 5. Publicar
 Qualquer hospedagem de site estático serve. A mais simples é a [Netlify](https://netlify.com):
-conecte o repositório do GitHub e configure **Base directory** = `frontend` (sem build command).
-Cloudflare Pages e Vercel funcionam do mesmo jeito.
+conecte o repositório do GitHub e configure **Base directory** = `frontend`. O comando de build
+(`npm run build`) e a pasta publicada (`dist`) já estão em `frontend/netlify.toml`.
