@@ -4,23 +4,27 @@
    ===================================================================== */
 
 :root {
-  --creme: #fbf7ee;
-  --creme-escuro: #f4ebe1;
-  --nude: #e8c8bb;
-  --rose: #a9564d;
-  --rose-escuro: #8a3b35;
-  --rose-claro: #f0d3c8;
-  --vinho: #861429;
-  --vinho-escuro: #66101f;
-  --texto: #4f1823;
-  --texto-suave: #73393b;
-  --branco: #fffcf7;
-  --linha: #e0bfb2;
+  /* Paleta oficial da Zeliê (dez/2026) */
+  --creme: #fbf3ec;          /* Creme: fundo */
+  --rose: #cc745d;           /* Rosé acobreado: bordas, molduras, folhas */
+  --vinho: #81252d;          /* Bordô: slogan, coração, botões, preços */
+  --rose-escuro: #903d29;    /* Cobre escuro: sombras do metálico */
+  --pessego: #ffc6aa;        /* Pêssego claro: áreas iluminadas */
+  --rose-claro: #ffd9d6;     /* Rosa suave: reflexos e fundos claros */
+  --branco: #fffdfe;         /* Branco perolado: cards e janelas */
+
+  /* tons derivados da paleta */
+  --creme-escuro: #f5e6dc;
+  --nude: #f2cdbd;
+  --vinho-escuro: #631b22;
+  --texto: #4f1d22;
+  --texto-suave: #6e4440;
+  --linha: #eccbbd;
   --erro: #b5484b;
   --sucesso: #5f8a6b;
 
   /* rosé metálico do logo */
-  --rose-gold: linear-gradient(135deg, #7f3530 0%, #a9564d 28%, #d8968a 45%, #9b4b43 62%, #bd7368 80%, #7f3530 100%);
+  --rose-gold: linear-gradient(135deg, #903d29 0%, #cc745d 30%, #ffc6aa 48%, #cc745d 66%, #e09a80 82%, #903d29 100%);
 
   --serif: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
   --sans: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -184,7 +188,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   text-align: center;
   padding: 52px 24px 44px;
   background:
-    radial-gradient(ellipse at top, rgba(243, 225, 216, 0.75) 0%, transparent 70%),
+    radial-gradient(ellipse at top, rgba(255, 217, 214, 0.6) 0%, transparent 70%),
     var(--creme);
   overflow: hidden;
 }
@@ -495,7 +499,7 @@ dialog { border: 2px solid var(--rose); }
 .botao-whatsapp:hover:not(:disabled) { background: var(--vinho-escuro); }
 
 .botao-instagram {
-  background: linear-gradient(135deg, #7f3530 0%, #a3544b 35%, #bd7368 50%, #a3544b 65%, #7f3530 100%);
+  background: linear-gradient(135deg, #903d29 0%, #b45d45 35%, #cc745d 50%, #b45d45 65%, #903d29 100%);
   background-size: 160% 160%;
   background-position: 0% 50%;
   color: #fff;
@@ -572,7 +576,7 @@ dialog { border: 2px solid var(--rose); }
   border-radius: 11px;
   display: grid;
   place-items: center;
-  background: linear-gradient(145deg, #a8344a, var(--vinho) 55%, var(--vinho-escuro));
+  background: linear-gradient(145deg, #9c3a40, var(--vinho) 55%, var(--vinho-escuro));
   color: #fff;
   flex-shrink: 0;
 }
