@@ -299,7 +299,25 @@ update produtos set fotos = array[foto_url]
  where foto_url is not null and cardinality(fotos) = 0;
 
 
--- 11) Tornar-se admin (rode SÓ esta parte, depois de criar seu usuário) --
+-- 11) Segurança extra -----------------------------------------------------
+
+-- Opções (tamanho/cor/estoque) de produtos escondidos também ficam escondidas
+-- para visitantes. (Fica aqui no fim porque depende da coluna "visivel".)
+drop policy if exists "leitura publica" on variacoes;
+create policy "leitura publica" on variacoes for select
+  using (
+    public.is_admin()
+    or exists (select 1 from produtos p where p.id = produto_id and p.visivel)
+  );
+
+-- Fotos: só imagens, de no máximo 5 MB (o painel já reduz antes de enviar).
+update storage.buckets
+   set file_size_limit = 5242880,
+       allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+ where id = 'produtos';
+
+
+-- 12) Tornar-se admin (rode SÓ esta parte, depois de criar seu usuário) --
 -- No Supabase: Authentication > Users > Add user (e-mail + senha).
 -- Depois troque o e-mail abaixo pelo seu e rode:
 --
