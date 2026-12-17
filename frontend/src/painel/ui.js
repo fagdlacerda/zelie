@@ -2,7 +2,7 @@
 
 import { esc } from "../comum/formato.js";
 
-const TELAS = ["config", "login", "2fa-codigo", "2fa-cadastro", "sem-permissao", "painel"];
+const TELAS = ["config", "login", "sem-permissao", "painel"];
 
 export function mostrarTela(nome) {
   TELAS.forEach((t) => { document.getElementById(`tela-${t}`).hidden = t !== nome; });

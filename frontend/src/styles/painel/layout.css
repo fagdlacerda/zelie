@@ -35,25 +35,6 @@ code.bloco {
   margin: 10px 0;
 }
 
-/* verificação em duas etapas */
-.passos-2fa { padding-left: 1.2em; margin: 0 0 16px; }
-.passos-2fa li { margin-bottom: 6px; }
-.qr-2fa {
-  display: block;
-  margin: 0 auto 12px;
-  background: var(--branco);  /* QR precisa de fundo claro para o celular ler */
-  padding: 8px;
-  border-radius: 8px;
-}
-.segredo-2fa { margin-bottom: 16px; }
-.segredo-2fa summary { cursor: pointer; }
-.segredo-2fa code.bloco { white-space: pre-wrap; word-break: break-all; user-select: all; }
-.campo-codigo {
-  font-size: 1.4rem;
-  letter-spacing: 0.35em;
-  text-align: center;
-}
-
 .painel-topo {
   display: flex;
   flex-wrap: wrap;

@@ -48,49 +48,6 @@
       </form>
     </section>
 
-    <!-- 2FA: digitar o código do app autenticador -->
-    <section id="tela-2fa-codigo" class="cartao login" hidden>
-      <h1>Código de verificação</h1>
-      <p class="subtitulo">Abra o app autenticador no celular e digite o código de 6 dígitos da Zeliê.</p>
-      <form id="form-2fa-codigo">
-        <div class="campo">
-          <label for="codigo-2fa">Código</label>
-          <input id="codigo-2fa" class="campo-codigo" inputmode="numeric" autocomplete="one-time-code"
-            pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
-        </div>
-        <p class="erro-texto" id="erro-2fa-codigo"></p>
-        <button class="botao botao-principal" type="submit" style="width:100%">Confirmar</button>
-      </form>
-      <button class="botao botao-contorno" type="button" data-sair style="width:100%;margin-top:10px">Sair</button>
-    </section>
-
-    <!-- 2FA: primeiro cadastro do app autenticador -->
-    <section id="tela-2fa-cadastro" class="cartao login" hidden>
-      <h1>Proteja sua conta</h1>
-      <p class="subtitulo">Além da senha, o painel agora pede um código do seu celular. Este cadastro é feito uma vez só.</p>
-      <ol class="passos-2fa">
-        <li>Instale um app autenticador no celular (Google Authenticator ou Microsoft Authenticator).</li>
-        <li>No app, toque em <strong>+</strong> e escaneie o código abaixo.</li>
-        <li>Digite o código de 6 dígitos que aparecer no app.</li>
-      </ol>
-      <img id="qr-2fa" class="qr-2fa" alt="QR code para o app autenticador" width="200" height="200" hidden>
-      <details class="campo-ajuda segredo-2fa">
-        <summary>Não consegue escanear?</summary>
-        <p>No app, escolha “Inserir chave de configuração” e digite:</p>
-        <code class="bloco" id="segredo-2fa"></code>
-      </details>
-      <form id="form-2fa-cadastro">
-        <div class="campo">
-          <label for="codigo-2fa-cadastro">Código do app</label>
-          <input id="codigo-2fa-cadastro" class="campo-codigo" inputmode="numeric" autocomplete="one-time-code"
-            pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
-        </div>
-        <p class="erro-texto" id="erro-2fa-cadastro"></p>
-        <button class="botao botao-principal" type="submit" style="width:100%">Ativar e entrar</button>
-      </form>
-      <button class="botao botao-contorno" type="button" data-sair style="width:100%;margin-top:10px">Sair</button>
-    </section>
-
     <!-- Logado, mas não é admin -->
     <section id="tela-sem-permissao" class="cartao login" hidden>
       <h1>Sem permissão</h1>
