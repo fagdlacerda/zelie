@@ -2,7 +2,7 @@
 
 import { esc, formatarPreco, formatarPct, dataLocal } from "../comum/formato.js";
 import { ordenarVariacoes, rotuloVariacao, precoDe } from "../comum/produto.js";
-import { dados } from "./estado.js";
+import { dados, podeEditar } from "./estado.js";
 import { custoDe, calcularLucro, classeMargem, fotoDoProduto } from "./calculos.js";
 import { miniatura, baixarCSV, numCSV } from "./ui.js";
 import { abrirFormulario } from "./formulario.js";
@@ -121,8 +121,9 @@ export function renderizarEstoque() {
   }
 
   const vazio = '<span class="sem-valor">—</span>';
+  const editavel = podeEditar();
   const corpo = linhas.map((l) => `
-    <tr data-editar-linha="${l.p.id}" tabindex="0" class="${l.p.visivel ? "" : "linha-oculta"}">
+    <tr ${editavel ? `data-editar-linha="${l.p.id}" tabindex="0"` : ""} class="${l.p.visivel ? "" : "linha-oculta"}">
       <td class="col-foto"><div class="miniatura-tabela">${miniatura(l.foto, l.nome)}</div></td>
       <td class="col-nome">${esc(l.nome)}${l.p.visivel ? "" : ' <span class="selo-admin oculto">Escondido</span>'}</td>
       <td>${esc(l.opcao) || vazio}</td>

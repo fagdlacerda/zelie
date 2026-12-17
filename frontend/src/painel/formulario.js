@@ -4,7 +4,7 @@ import { salvarProduto } from "../api/produtos.js";
 import { esc, formatarPreco, formatarPct } from "../comum/formato.js";
 import { ordenarVariacoes, fotosDoProduto } from "../comum/produto.js";
 import { toast } from "../comum/toast.js";
-import { dados, carregar } from "./estado.js";
+import { dados, carregar, podeEditar } from "./estado.js";
 import { calcularLucro, classeMargem } from "./calculos.js";
 import { lerNumero } from "./ui.js";
 
@@ -19,6 +19,7 @@ let editando = null;  // produto sendo editado (null = novo)
 let fotosForm = [];   // fotos no formulário: { url } (já enviada) ou { arquivo, previa } (nova)
 
 export function abrirFormulario(produto) {
+  if (!podeEditar()) return;
   if (dados.categorias.length === 0) {
     toast("Cadastre uma categoria antes (aba Categorias).", "erro");
     return;

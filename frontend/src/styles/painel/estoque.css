@@ -113,3 +113,6 @@ table.planilha {
 .etiqueta-margem.margem-media { background: var(--atencao-fundo); color: var(--atencao-texto); }
 .etiqueta-margem.margem-baixa { background: var(--erro-fundo); color: var(--erro); }
 td.margem-baixa { color: var(--erro); }
+
+/* visualizador: a linha não abre o formulário */
+.somente-leitura .planilha tbody tr { cursor: default; }

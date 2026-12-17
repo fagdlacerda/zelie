@@ -3,7 +3,7 @@
 import { criarCategoria, excluirCategoria } from "../api/categorias.js";
 import { esc } from "../comum/formato.js";
 import { toast } from "../comum/toast.js";
-import { dados, carregar } from "./estado.js";
+import { dados, carregar, podeEditar } from "./estado.js";
 
 const lista = document.getElementById("lista-categorias");
 
@@ -20,9 +20,9 @@ export function renderizarCategorias() {
           <h3>${esc(c.nome)}</h3>
           <div class="item-meta">${qtd} produto${qtd === 1 ? "" : "s"}</div>
         </div>
-        <div class="item-acoes">
+        <div class="item-acoes">${podeEditar() ? `
           <button class="botao botao-perigo botao-pequeno" type="button" data-excluir-categoria="${c.id}"
-            ${qtd > 0 ? 'disabled title="Mova ou exclua os produtos desta categoria antes"' : ""}>Excluir</button>
+            ${qtd > 0 ? 'disabled title="Mova ou exclua os produtos desta categoria antes"' : ""}>Excluir</button>` : ""}
         </div>
       </div>`;
   }).join("");

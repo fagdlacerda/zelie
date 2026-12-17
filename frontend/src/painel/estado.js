@@ -10,6 +10,17 @@ export const dados = {
   custosVariacao: new Map(),  // variacao_id -> custo (sobrepõe o do produto)
 };
 
+// Visualizador vê tudo, mas o painel não mostra nenhum botão de alterar.
+// (A proteção de verdade é do banco: as regras de escrita exigem admin.)
+let edicaoLiberada = false;
+export function podeEditar() {
+  return edicaoLiberada;
+}
+export function definirPapel(papel) {
+  edicaoLiberada = papel === "admin";
+  document.body.classList.toggle("somente-leitura", !edicaoLiberada);
+}
+
 // Cada aba se inscreve aqui para se redesenhar quando os dados mudam.
 const ouvintes = [];
 export function aoAtualizarDados(callback) {

@@ -66,8 +66,8 @@
           <div class="item-meta" id="email-logado"></div>
         </div>
         <div class="item-acoes">
-          <button class="botao botao-principal" type="button" id="botao-registrar-venda">+ Registrar venda</button>
-          <button class="botao botao-contorno" type="button" id="botao-novo">+ Novo produto</button>
+          <button class="botao botao-principal so-admin" type="button" id="botao-registrar-venda">+ Registrar venda</button>
+          <button class="botao botao-contorno so-admin" type="button" id="botao-novo">+ Novo produto</button>
           <button class="botao botao-contorno" type="button" data-sair>Sair</button>
         </div>
       </div>
@@ -105,7 +105,7 @@
         <div class="tabela-wrap">
           <table class="planilha" id="tabela-planilha"></table>
         </div>
-        <p class="campo-ajuda" style="margin-top:10px">Uma linha por tamanho/cor. Clique numa linha para editar o produto e no título de uma coluna para ordenar.
+        <p class="campo-ajuda" style="margin-top:10px">Uma linha por tamanho/cor. <span class="so-admin">Clique numa linha para editar o produto. </span>Clique no título de uma coluna para ordenar.
           Margem = lucro ÷ preço de venda.</p>
       </div>
 
@@ -130,12 +130,12 @@
         <div class="tabela-wrap">
           <table class="planilha tabela-vendas" id="tabela-vendas"></table>
         </div>
-        <p class="campo-ajuda" style="margin-top:10px">Cancelar uma venda devolve os itens ao estoque. O lucro usa o custo do produto no dia da venda.</p>
+        <p class="campo-ajuda" style="margin-top:10px"><span class="so-admin">Cancelar uma venda devolve os itens ao estoque. </span>O lucro usa o custo do produto no dia da venda.</p>
       </div>
 
       <!-- Categorias -->
       <div id="aba-categorias" hidden>
-        <form class="form-inline" id="form-categoria">
+        <form class="form-inline so-admin" id="form-categoria">
           <input id="nova-categoria" placeholder="Nome da nova categoria (ex.: Acessórios)" required>
           <button class="botao botao-principal" type="submit">Adicionar</button>
         </form>

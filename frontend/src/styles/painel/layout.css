@@ -97,3 +97,6 @@ code.bloco {
   .item-admin .miniatura { width: 56px; height: 70px; }
   .item-acoes { grid-column: 1 / -1; justify-content: flex-start; }
 }
+
+/* Visualizador (só leitura): some tudo que altera dados. */
+.somente-leitura .so-admin { display: none !important; }

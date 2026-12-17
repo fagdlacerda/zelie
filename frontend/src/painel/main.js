@@ -1,8 +1,8 @@
 // Ponto de entrada do painel (admin.html): login, permissão e abas.
 
 import { siteConfigurado } from "../api/cliente.js";
-import { usuarioLogado, entrarComSenha, verificarAdmin, sair, aoSair } from "../api/auth.js";
-import { aoAtualizarDados, carregar } from "./estado.js";
+import { usuarioLogado, entrarComSenha, meuPapel, sair, aoSair } from "../api/auth.js";
+import { aoAtualizarDados, carregar, definirPapel } from "./estado.js";
 import { mostrarTela } from "./ui.js";
 import { configurarProdutos, renderizarProdutos } from "./produtos.js";
 import { configurarFormulario } from "./formulario.js";
@@ -14,21 +14,23 @@ import { configurarCategorias, renderizarCategorias } from "./categorias.js";
 // ---------- Login e permissão ----------
 
 async function entrar(usuario) {
-  let ehAdmin = false, erro = null;
+  let papel = null, erro = null;
   try {
-    ehAdmin = await verificarAdmin();
+    papel = await meuPapel();
   } catch (falha) {
     erro = falha;
     console.error(falha);
   }
-  if (erro || !ehAdmin) {
+  if (erro || !papel) {
     document.getElementById("email-sem-permissao").textContent = usuario.email;
     document.getElementById("sql-admin").textContent = erro
       ? "-- A função is_admin() não foi encontrada.\n-- Rode primeiro o arquivo supabase/02_seguranca_e_funcoes.sql inteiro."
-      : `insert into admins (user_id) values ('${usuario.id}');`;
+      : `-- para ADMIN (vê e altera tudo):\ninsert into admins (user_id) values ('${usuario.id}');\n\n` +
+        `-- ou para VISUALIZADOR (só vê; precisa do 03_visualizadores.sql):\ninsert into visualizadores (user_id) values ('${usuario.id}');`;
     mostrarTela("sem-permissao");
     return;
   }
+  definirPapel(papel);
   document.getElementById("email-logado").textContent = usuario.email;
   mostrarTela("painel");
   await carregar();

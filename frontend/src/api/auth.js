@@ -13,11 +13,16 @@ export async function entrarComSenha(email, senha) {
   return data.user;
 }
 
-// Lança erro se a função is_admin() não existir no banco.
-export async function verificarAdmin() {
+// Papel de quem está logado: "admin", "visualizador" ou null (sem acesso).
+// Se o 03_visualizadores.sql ainda não foi rodado, cai para a checagem antiga
+// de admin. Lança erro se nem a função is_admin() existir no banco.
+export async function meuPapel() {
+  const papel = await db.rpc("meu_papel");
+  if (!papel.error) return papel.data || null;
+
   const { data, error } = await db.rpc("is_admin");
   if (error) throw error;
-  return Boolean(data);
+  return data ? "admin" : null;
 }
 
 export async function sair() {

@@ -4,7 +4,7 @@ import { registrarVenda } from "../api/vendas.js";
 import { esc, formatarPreco, dataLocal } from "../comum/formato.js";
 import { ordenarVariacoes, rotuloVariacao, precoDe } from "../comum/produto.js";
 import { toast } from "../comum/toast.js";
-import { dados, carregar } from "./estado.js";
+import { dados, carregar, podeEditar } from "./estado.js";
 import { estoqueTotal } from "./calculos.js";
 import { lerNumero } from "./ui.js";
 import { carregarVendas, abaVendasVisivel } from "./vendas.js";
@@ -13,6 +13,7 @@ const janelaVenda = document.getElementById("janela-venda");
 const itensVenda = document.getElementById("itens-venda");
 
 function abrir() {
+  if (!podeEditar()) return;
   document.getElementById("form-venda").reset();
   document.getElementById("v-data").value = dataLocal();
   document.getElementById("venda-erro").textContent = "";

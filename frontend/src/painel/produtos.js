@@ -3,7 +3,7 @@
 import { alterarVisibilidade, excluirProduto } from "../api/produtos.js";
 import { esc } from "../comum/formato.js";
 import { toast } from "../comum/toast.js";
-import { dados, carregar } from "./estado.js";
+import { dados, carregar, podeEditar } from "./estado.js";
 import { estoqueTotal, faixaPreco, resumoEstoque, fotoDoProduto } from "./calculos.js";
 import { miniatura, confirmarComSegundoClique } from "./ui.js";
 import { abrirFormulario } from "./formulario.js";
@@ -37,7 +37,9 @@ export function renderizarProdutos() {
   });
 
   if (dados.produtos.length === 0) {
-    lista.innerHTML = '<p class="vazio">Nenhum produto ainda. Clique em <strong>+ Novo produto</strong>.</p>';
+    lista.innerHTML = podeEditar()
+      ? '<p class="vazio">Nenhum produto ainda. Clique em <strong>+ Novo produto</strong>.</p>'
+      : '<p class="vazio">Nenhum produto ainda.</p>';
     return;
   }
   if (filtrados.length === 0) {
@@ -59,10 +61,10 @@ export function renderizarProdutos() {
           <div class="item-meta">${esc(p.categorias?.nome || "Sem categoria")} · ${faixaPreco(p)}</div>
           <div class="item-meta">${esc(resumoEstoque(p))}</div>
         </div>
-        <div class="item-acoes">
+        <div class="item-acoes">${podeEditar() ? `
           <button class="botao botao-contorno botao-pequeno" type="button" data-editar="${p.id}">Editar</button>
           <button class="botao botao-contorno botao-pequeno" type="button" data-visivel="${p.id}">${p.visivel ? "Esconder" : "Mostrar na loja"}</button>
-          <button class="botao botao-perigo botao-pequeno" type="button" data-excluir="${p.id}">Excluir</button>
+          <button class="botao botao-perigo botao-pequeno" type="button" data-excluir="${p.id}">Excluir</button>` : ""}
         </div>
       </div>`;
   }).join("");

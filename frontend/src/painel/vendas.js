@@ -3,7 +3,7 @@
 import { listarVendas, cancelarVenda } from "../api/vendas.js";
 import { esc, formatarPreco, formatarPct, formatarData, dataLocal } from "../comum/formato.js";
 import { toast } from "../comum/toast.js";
-import { carregar } from "./estado.js";
+import { carregar, podeEditar } from "./estado.js";
 import { confirmarComSegundoClique, baixarCSV, numCSV } from "./ui.js";
 
 let vendas = [];
@@ -90,7 +90,7 @@ function renderizarVendas() {
     <th class="num">Total</th><th class="num">Lucro</th><th></th></tr></thead>`;
   if (!vendas.length) {
     tabela.innerHTML = `${cab}<tbody><tr><td colspan="7" class="vazio">Nenhuma venda neste período.
-      Use <strong>+ Registrar venda</strong> quando vender algo.</td></tr></tbody>`;
+      ${podeEditar() ? "Use <strong>+ Registrar venda</strong> quando vender algo." : ""}</td></tr></tbody>`;
     return;
   }
   tabela.innerHTML = cab + "<tbody>" + vendas.map((v) => {
@@ -107,7 +107,7 @@ function renderizarVendas() {
         <td class="num">${formatarPreco(t.lucro)}${t.semCusto ? ' <span class="item-meta" title="Algum item sem custo cadastrado">*</span>' : ""}</td>
         <td class="num">${v.cancelada
           ? '<span class="selo-admin alerta">Cancelada</span>'
-          : `<button type="button" class="botao botao-perigo botao-pequeno" data-cancelar-venda="${v.id}">Cancelar</button>`}</td>
+          : podeEditar() ? `<button type="button" class="botao botao-perigo botao-pequeno" data-cancelar-venda="${v.id}">Cancelar</button>` : ""}</td>
       </tr>`;
   }).join("") + "</tbody>";
 }
