@@ -37,7 +37,11 @@ export const numCSV = (v) => (v === null || v === undefined || isNaN(v) ? "" : N
 
 export function baixarCSV(nomeArquivo, cabecalho, linhas) {
   const campo = (t) => {
-    const s = String(t ?? "");
+    let s = String(t ?? "");
+    // Texto começando com = + - @ vira fórmula no Excel (ex.: nome de cliente
+    // "=HYPERLINK(...)"). O ' na frente faz o Excel tratar como texto.
+    // Números negativos (-12,50) continuam números.
+    if (/^[=+\-@\t\r]/.test(s) && !/^-\d+(,\d+)?$/.test(s)) s = "'" + s;
     return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   // ";" e vírgula decimal: abre direto no Excel em português

@@ -14,10 +14,16 @@ const CHAVE_SACOLA = "zelie-sacola";
 const janelaSacola = document.getElementById("janela-sacola");
 let sacola = lerSacola();
 
+// O localStorage pode ter sido editado à mão: só aceita ids e quantidades inteiros.
+const idValido = (x) => Number.isInteger(x) && x > 0;
+
 function lerSacola() {
   try {
     const dados = JSON.parse(localStorage.getItem(CHAVE_SACOLA) || "[]");
-    return Array.isArray(dados) ? dados : [];
+    if (!Array.isArray(dados)) return [];
+    return dados
+      .filter((i) => i && idValido(i.p) && (i.v === null || idValido(i.v)) && idValido(i.q))
+      .map((i) => ({ p: i.p, v: i.v, q: Math.min(i.q, 99) }));
   } catch {
     return [];
   }
