@@ -28,3 +28,7 @@
 }
 
 .chip-pequeno { padding: 4px 14px; font-size: 0.82rem; }
+
+/* no painel: alinhados à esquerda, com a quantidade de produtos */
+.chips-painel { justify-content: flex-start; margin-bottom: 14px; }
+.chip .chip-qtd { opacity: 0.6; font-size: 0.8em; margin-left: 4px; }

@@ -1,4 +1,4 @@
-// Aba Produtos: lista com busca e filtros; editar, mostrar/esconder e excluir.
+// Aba Produtos: lista com filtro por categoria, busca e situação; editar, mostrar/esconder e excluir.
 
 import { alterarVisibilidade, excluirProduto } from "../api/produtos.js";
 import { esc } from "../comum/formato.js";
@@ -9,13 +9,27 @@ import { miniatura, confirmarComSegundoClique } from "./ui.js";
 import { abrirFormulario } from "./formulario.js";
 
 const lista = document.getElementById("lista-produtos");
+const chipsCategorias = document.getElementById("categorias-produtos");
+let categoriaEscolhida = null;   // id da categoria (null = todas)
+
+// Fileira "Tudo · Maquiagem (12) · Acessórios (3)…", como na loja.
+function renderizarCategorias() {
+  const qtd = (id) => dados.produtos.filter((p) => p.categoria_id === id).length;
+  if (categoriaEscolhida !== null && !dados.categorias.some((c) => c.id === categoriaEscolhida)) categoriaEscolhida = null;
+  const chip = (id, nome, n) =>
+    `<button type="button" class="chip chip-pequeno ${categoriaEscolhida === id ? "ativo" : ""}" data-categoria="${id ?? ""}">${esc(nome)}<span class="chip-qtd">${n}</span></button>`;
+  chipsCategorias.innerHTML = chip(null, "Tudo", dados.produtos.length) +
+    dados.categorias.map((c) => chip(c.id, c.nome, qtd(c.id))).join("");
+}
 
 export function renderizarProdutos() {
+  renderizarCategorias();
   const busca = document.getElementById("busca-produtos").value.trim().toLowerCase();
   const filtro = document.getElementById("filtro-produtos").value;
 
   const filtrados = dados.produtos.filter((p) => {
     if (busca && !p.nome.toLowerCase().includes(busca)) return false;
+    if (categoriaEscolhida !== null && p.categoria_id !== categoriaEscolhida) return false;
     if (filtro === "visiveis") return p.visivel;
     if (filtro === "ocultos") return !p.visivel;
     if (filtro === "esgotados") return estoqueTotal(p) === 0;
@@ -91,6 +105,12 @@ async function excluir(botao) {
 export function configurarProdutos() {
   document.getElementById("busca-produtos").addEventListener("input", renderizarProdutos);
   document.getElementById("filtro-produtos").addEventListener("change", renderizarProdutos);
+  chipsCategorias.addEventListener("click", (e) => {
+    const botao = e.target.closest("[data-categoria]");
+    if (!botao) return;
+    categoriaEscolhida = botao.dataset.categoria ? Number(botao.dataset.categoria) : null;
+    renderizarProdutos();
+  });
   document.getElementById("botao-novo").addEventListener("click", () => abrirFormulario(null));
 
   lista.addEventListener("click", async (e) => {
