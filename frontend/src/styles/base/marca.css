@@ -1,4 +1,4 @@
-/* Elementos da identidade da Zeliê: slogan, coração, letra manuscrita e moldura dupla. */
+/* Elementos da identidade da Zeliê: slogan, letra manuscrita e moldura dupla. */
 
 /* "SUA ESSÊNCIA EM CADA DETALHE." */
 .tagline {
@@ -10,28 +10,7 @@
   margin: 0;
 }
 
-/* ——— ♥ ——— */
-.divisor-coracao {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin: 14px auto;
-  color: var(--rose);
-}
-
-.divisor-coracao::before,
-.divisor-coracao::after {
-  content: "";
-  width: 72px;
-  height: 1.5px;
-  background: var(--rose);
-  opacity: 0.8;
-}
-
-.divisor-coracao svg { width: 20px; height: 20px; }
-
-/* letra manuscrita ("Obrigada", "Nossa coleção") */
+/* letra manuscrita ("Obrigada", "Sua sacola") */
 .script {
   font-family: var(--script);
   font-weight: 400;

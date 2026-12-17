@@ -17,17 +17,18 @@ frontend/
 │   ├── config.js           URL/chave do Supabase, WhatsApp, Instagram
 │   ├── api/                ÚNICO lugar que fala com o backend (catálogo, produtos, vendas, fotos, login)
 │   ├── comum/              utilidades da loja e do painel (formatação, regras de produto, avisos)
-│   ├── loja/               a vitrine: catálogo, janela do produto, sacola, pedido, rodapé
+│   ├── loja/               a vitrine: cabeçalho/menu, catálogo, janela do produto, sacola, pedido, rodapé
 │   ├── painel/             o painel: uma pasta por aba (produtos, formulário, estoque, vendas, categorias)
 │   └── styles/             visual: principal.css junta as partes, nesta ordem
-│       ├── base/           tokens.css (paleta, fontes), reset.css, marca.css (slogan, coração, moldura)
+│       ├── base/           tokens.css (paleta, fontes), reset.css, marca.css (slogan, moldura)
 │       ├── componentes/    botões, chips, campos, janelas, miudezas (avisos, quantidade, toast)
-│       ├── loja/           topo, destaque, catálogo, produto, sacola, rodapé
+│       ├── loja/           topo, hero (destaque de cetim), catálogo, produto, sacola, rodapé
 │       └── painel/         layout, formulário, estoque, vendas
 └── public/img/             imagens servidas como estão:
-    ├── logo-240/480/880.webp   logo em 3 tamanhos (o navegador escolhe pelo tamanho da tela)
-    ├── logo.png, folha.png     reservas para navegadores sem WebP (e prévia de link)
-    ├── folha.webp              folha decorativa
+    ├── logo-prata-480/783.webp logo prata perolado (o navegador escolhe pelo tamanho da tela)
+    ├── logo-prata.png          reserva para navegadores sem WebP
+    ├── cetim-cel/pc.webp       fundo de cetim do destaque e do rodapé (celular / computador)
+    ├── logo.png                logo rosé, usado só na prévia do link (WhatsApp, redes)
     └── favicon-32.png, apple-touch-icon.png   ícone da aba e da tela inicial do celular
 ```
 

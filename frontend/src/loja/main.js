@@ -9,6 +9,7 @@ import { configurarJanelaProduto, abrirProdutoDoLink } from "./produto.js";
 import { configurarSacola, conciliarSacola, atualizarContadorSacola } from "./sacola.js";
 import { configurarPedido } from "./pedido.js";
 import { montarContatosRodape } from "./rodape.js";
+import { configurarTopo } from "./topo.js";
 
 async function iniciar() {
   montarContatosRodape();
@@ -37,6 +38,7 @@ async function iniciar() {
   abrirProdutoDoLink();
 }
 
+configurarTopo();
 configurarCatalogo();
 configurarJanelaProduto();
 configurarSacola();

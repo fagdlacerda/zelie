@@ -22,9 +22,9 @@ img { max-width: 100%; height: auto; display: block; }
 picture { display: contents; }
 picture > source { display: none; }
 
-/* o logo tem vários tamanhos de arquivo (240/480/880 px); fixa a proporção do original
+/* o logo prata tem dois tamanhos de arquivo (480/783 px); fixa a proporção do original
    para o layout não variar com o arredondamento de cada um */
-img[src="/img/logo.png"] { aspect-ratio: 1028 / 461; }
+img[src="/img/logo-prata.png"] { aspect-ratio: 783 / 373; }
 
 a { color: var(--rose-escuro); }
 

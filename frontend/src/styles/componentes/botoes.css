@@ -25,11 +25,11 @@
 
 /* metálico, mas escuro o bastante para o texto branco */
 .botao-instagram {
-  background: linear-gradient(135deg, var(--rose-escuro) 0%, #b45d45 35%, var(--rose) 50%, #b45d45 65%, var(--rose-escuro) 100%);
+  background: linear-gradient(135deg, var(--rose-escuro) 0%, #b0215e 35%, var(--fucsia) 50%, #b0215e 65%, var(--rose-escuro) 100%);
   background-size: 160% 160%;
   background-position: 0% 50%;
   color: #fff;
-  text-shadow: 0 1px 2px rgba(107, 15, 32, 0.35);
+  text-shadow: 0 1px 2px rgba(74, 1, 30, 0.35);
   transition: background-position 0.5s;
 }
 .botao-instagram:hover:not(:disabled) { background-position: 100% 50%; }

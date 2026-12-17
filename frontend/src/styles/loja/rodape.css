@@ -1,12 +1,40 @@
-/* Rodapé, inspirado no cartão de agradecimento: marca + "Obrigada" | contatos, e a faixa. */
+/* Rodapé no mesmo cetim do destaque: logo prata + "Obrigada" | contatos, e a faixa "Postou?".
+   Começa num degradê que sai da vitrine clara (espelho do fim do destaque). */
 
-.rodape { padding: 8px 0 40px; }
+.rodape {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--texto-sobre-cetim);
+  background: var(--cetim-escuro) url("/img/cetim-cel.webp") center bottom / cover no-repeat;
+  padding: 150px 0 40px;
+}
 
+/* entrada: a vitrine clara se dissolve no cetim */
+.rodape::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 150px;
+  background: linear-gradient(to top,
+    rgba(74, 1, 22, 0) 0%,
+    rgba(216, 27, 110, 0.45) 38%,
+    rgba(250, 205, 222, 0.85) 66%,
+    var(--fundo-vitrine) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* moldura dupla em branco perolado, transparente sobre o cetim */
 .rodape .moldura {
-  background: var(--branco);
+  background: rgba(40, 0, 14, 0.18);
+  border-color: rgba(255, 240, 246, 0.55);
   padding: 40px 28px 28px;
   overflow: hidden;
 }
+.rodape .moldura::before { border-color: rgba(255, 240, 246, 0.4); }
 
 .rodape-grade {
   display: grid;
@@ -15,17 +43,22 @@
   align-items: center;
 }
 
-.rodape-separador { background: var(--rose); opacity: 0.6; align-self: stretch; }
+.rodape-separador { background: rgba(255, 240, 246, 0.45); align-self: stretch; }
 
 .rodape-marca { text-align: center; }
-.rodape-marca img { width: min(240px, 70%); margin: 0 auto 12px; }
-.rodape-marca .script { font-size: 3.2rem; margin: 18px 0 6px; }
+.rodape-marca img {
+  width: min(260px, 70%);
+  margin: 0 auto 14px;
+  filter: drop-shadow(0 0 10px rgba(255, 214, 234, 0.35));
+}
+.rodape-marca .tagline { color: var(--texto-sobre-cetim); }
+.rodape-marca .script { font-size: 3.2rem; margin: 18px 0 6px; color: #fff8fb; text-shadow: 0 2px 12px rgba(40, 0, 14, 0.4); }
 
 .rodape-agradece {
   font-size: 0.85rem;
   letter-spacing: 0.4em;
   text-transform: uppercase;
-  color: var(--vinho);
+  color: var(--texto-sobre-cetim);
   margin: 0;
 }
 
@@ -43,32 +76,34 @@
   align-items: center;
   gap: 14px;
   text-decoration: none;
-  color: var(--vinho);
+  color: #fff8fb;
   font-size: 1.2rem;
   font-weight: 500;
 }
 
-.contato:hover { color: var(--vinho-escuro); }
+.contato:hover { color: var(--rose-claro); }
 
+/* ícone num "botão" branco perolado */
 .contato-icone {
   width: 44px;
   height: 44px;
   border-radius: 11px;
   display: grid;
   place-items: center;
-  background: linear-gradient(145deg, #9c3a40, var(--vinho) 55%, var(--vinho-escuro));
-  color: #fff;
+  background: linear-gradient(180deg, #ffffff 0%, #f7eff1 55%, #eadde0 100%);
+  color: var(--vinho);
+  box-shadow: 0 6px 16px rgba(40, 0, 14, 0.35);
   flex-shrink: 0;
 }
 
 .contato-icone svg { width: 24px; height: 24px; }
 
-.rodape-contatos .tagline { align-self: center; font-size: 0.7rem; }
+.rodape-contatos .tagline { align-self: center; font-size: 0.7rem; color: var(--texto-sobre-cetim); }
 
 /* "♥ Postou? Marca a @zelie.oficial que a gente reposta. ♥" */
 .rodape-faixa {
   margin-top: 30px;
-  border: 1.5px solid var(--rose);
+  border: 1.5px solid rgba(255, 240, 246, 0.6);
   border-radius: 999px;
   padding: 12px 22px;
   display: flex;
@@ -79,10 +114,14 @@
   font-family: var(--serif);
   font-style: italic;
   font-size: 1.2rem;
-  color: var(--vinho);
+  color: #fff8fb;
 }
 
-.rodape-faixa svg { width: 18px; height: 18px; color: var(--rose); flex-shrink: 0; }
+.rodape-faixa svg { width: 18px; height: 18px; color: var(--rose-claro); flex-shrink: 0; }
+
+@media (min-width: 721px) {
+  .rodape { background-image: url("/img/cetim-pc.webp"); }
+}
 
 @media (max-width: 720px) {
   .rodape-grade { grid-template-columns: 1fr; gap: 26px; }

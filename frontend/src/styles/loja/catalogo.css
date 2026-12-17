@@ -1,4 +1,18 @@
-/* Catálogo: filtros e grade de cards de produto. */
+/* Catálogo: título, filtros e grade de cards de produto. */
+
+.titulo-secao {
+  text-align: center;
+  padding: 8px 0 6px;
+}
+
+.titulo-secao h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(2.3rem, 7vw, 3.2rem);
+  color: var(--vinho);
+  margin: 0;
+  line-height: 1.1;
+}
 
 .filtros {
   display: flex;

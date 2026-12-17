@@ -4,24 +4,30 @@
    ===================================================================== */
 
 :root {
-  /* Paleta oficial da Zeliê (dez/2026) */
-  --creme: #fbf3ec;          /* Creme: fundo */
-  --rose: #cc745d;           /* Rosé acobreado: bordas, molduras, folhas */
-  --vinho: #81252d;          /* Bordô: slogan, coração, botões, preços */
-  --rose-escuro: #903d29;    /* Cobre escuro: sombras do metálico */
-  --pessego: #ffc6aa;        /* Pêssego claro: áreas iluminadas */
-  --rose-claro: #ffd9d6;     /* Rosa suave: reflexos e fundos claros */
-  --branco: #fffdfe;         /* Branco perolado: cards e janelas */
+  /* Paleta da Zeliê — visual de cetim (dez/2026): bordô arroxeado, fúcsia e prata perolada.
+     Os nomes das variáveis ficaram os mesmos de antes, só os tons mudaram. */
+  --cetim-escuro: #4a0116;   /* bordô arroxeado profundo: fundo do destaque, rodapé e cabeçalho */
+  --vinho: #6e0a33;          /* vinho arroxeado: botões, preços, títulos */
+  --vinho-escuro: #4a0116;   /* passar o mouse nos botões */
+  --fucsia: #d81b6e;         /* fúcsia das dobras do cetim */
+  --rose: #c2306e;           /* fúcsia suave: bordas, linhas, filtros */
+  --rose-escuro: #8c0f45;    /* nome da categoria, detalhes */
+  --rose-claro: #fde3ee;     /* rosa bem claro: fundos de destaque e "passar o mouse" */
+  --pessego: #ffb3d1;        /* rosa luminoso (brilhos) */
+  --branco: #fffdfe;         /* branco perolado: cards e janelas */
+  --texto-sobre-cetim: #fff7fa;
+  --fundo-vitrine: #fdf4f5;  /* fundo claro da vitrine, levemente rosado */
+  --altura-topo: 64px;
 
-  /* tons derivados da paleta */
-  --creme-escuro: #f5e6dc;
-  --nude: #f2cdbd;
-  --vinho-escuro: #631b22;
-  --texto: #4f1d22;
-  --texto-suave: #6e4440;
-  --linha: #eccbbd;
-  --desativado: #c4b5b0;
-  --sem-valor: #c9b8b2;
+  /* tons derivados */
+  --creme: #fdf4f5;
+  --creme-escuro: #f9e6ee;
+  --nude: #f6c9dc;
+  --texto: #4a0f24;
+  --texto-suave: #7b4a5c;
+  --linha: #f0cfdd;
+  --desativado: #c9b3bd;
+  --sem-valor: #ccb7c0;
 
   /* estados: erro, sucesso, atenção (margens de lucro, avisos) */
   --erro: #b5484b;
@@ -41,6 +47,6 @@
 
   /* formas */
   --raio: 14px;
-  --sombra: 0 6px 24px rgba(120, 80, 70, 0.08);
-  --sombra-forte: 0 18px 50px rgba(90, 55, 50, 0.18);
+  --sombra: 0 6px 24px rgba(90, 10, 45, 0.08);
+  --sombra-forte: 0 18px 50px rgba(74, 1, 30, 0.2);
 }
