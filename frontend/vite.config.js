@@ -1,8 +1,59 @@
 import { resolve } from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
+
+// ---------------------------------------------------------------------
+// Cabeçalhos de segurança da Netlify (arquivo dist/_headers), gerados no build
+// a partir das variáveis de ambiente — assim o endereço do Supabase fica num só lugar.
+// ---------------------------------------------------------------------
+function cabecalhosDeSeguranca(env) {
+  return {
+    name: "zelie-cabecalhos-de-seguranca",
+    apply: "build",
+    generateBundle() {
+      const supabase = (env.VITE_SUPABASE_URL || "").trim().replace(/\/(rest|auth)\/v1\/?$/, "").replace(/\/+$/, "");
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(supabase)) {
+        this.error(
+          "VITE_SUPABASE_URL ausente ou inválida (esperado: https://SEU-PROJETO.supabase.co). " +
+          "No computador, crie frontend/.env a partir de .env.example; na Netlify, cadastre em " +
+          "Site configuration > Environment variables."
+        );
+      }
+      // Content-Security-Policy: o navegador só carrega o que está listado aqui.
+      const csp = [
+        "default-src 'self'",
+        "script-src 'self'",                                                  // nada de scripts de terceiros
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",      // Google Fonts
+        "font-src 'self' https://fonts.gstatic.com",
+        `img-src 'self' data: blob: ${supabase}`,                             // fotos do Storage + prévias locais
+        `connect-src 'self' ${supabase}`,                                     // só o Supabase da loja
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+        "upgrade-insecure-requests",
+      ].join("; ");
+      const regras = {
+        "/*": {
+          "Content-Security-Policy": csp,
+          "X-Frame-Options": "DENY",                                          // não abre dentro de outro site
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "strict-origin-when-cross-origin",
+          "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        },
+        "/admin.html": { "X-Robots-Tag": "noindex, nofollow" },              // painel fora do Google
+        "/assets/*": { "Cache-Control": "public, max-age=31536000, immutable" }, // arquivos com hash no nome
+      };
+      const texto = Object.entries(regras)
+        .map(([caminho, valores]) => [caminho, ...Object.entries(valores).map(([k, v]) => `  ${k}: ${v}`)].join("\n"))
+        .join("\n");
+      this.emitFile({ type: "asset", fileName: "_headers", source: texto + "\n" });
+    },
+  };
+}
 
 // Duas páginas: a loja (index.html) e o painel (admin.html).
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  plugins: [cabecalhosDeSeguranca(loadEnv(mode, import.meta.dirname, "VITE_"))],
   build: {
     rollupOptions: {
       input: {
@@ -23,4 +74,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

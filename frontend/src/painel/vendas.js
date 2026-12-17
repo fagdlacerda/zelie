@@ -40,7 +40,7 @@ export async function carregarVendas() {
     vendas = await listarVendas(de, ate);
   } catch (erro) {
     console.error(erro);
-    toast("Erro ao carregar as vendas. Rode o supabase_setup.sql atualizado.", "erro");
+    toast("Erro ao carregar as vendas. Rode o supabase/02_seguranca_e_funcoes.sql atualizado.", "erro");
     return;
   }
   renderizarVendas();

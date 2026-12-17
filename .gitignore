@@ -6,3 +6,8 @@ dados/
 *.csv
 node_modules/
 frontend/dist/
+
+# variáveis de ambiente (o modelo .env.example vai para o Git)
+.env
+.env.*
+!.env.example

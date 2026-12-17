@@ -1,19 +1,14 @@
-// =====================================================================
-// Configuração da loja.
-// =====================================================================
-// supabaseUrl e supabaseAnonKey: no painel do Supabase, em
-//   Project Settings > API (ou "Connect"). Use a "Project URL" e a chave
-//   "anon public" (ou "publishable"). Essa chave PODE ficar no site: ela só
-//   permite o que as regras do supabase_setup.sql deixam (ler o catálogo).
-//   NUNCA coloque aqui a "service_role" / "secret" key nem a senha do banco.
+// Configuração da loja, lida das variáveis de ambiente (arquivo .env no computador,
+// "Environment variables" na Netlify). Modelo com explicações em .env.example.
 //
-// whatsapp: número com DDI + DDD, só dígitos. Ex.: 5511987654321
-// instagram: o @ da loja, sem o @. Ex.: zelie.loja
-// Deixe "" para esconder o botão daquele canal.
+// O Vite só expõe ao navegador variáveis que começam com VITE_. Tudo aqui é público
+// por natureza (aparece no site): nunca coloque segredos em variáveis VITE_.
+
+const env = import.meta.env;
 
 export const CONFIG = {
-  supabaseUrl: "https://kaakfumyckotqdxiknyg.supabase.co",
-  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImthYWtmdW15Y2tvdHFkeGlrbnlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2MTcxMTksImV4cCI6MjExMDE5MzExOX0.8Fen9orpGa0q6Smz_r3DTFNFGK04hti942Evija-9ck",
-  whatsapp: "5562993060852",
-  instagram: "zelie.oficial",
+  supabaseUrl: env.VITE_SUPABASE_URL ?? "",
+  supabaseAnonKey: env.VITE_SUPABASE_ANON_KEY ?? "",
+  whatsapp: env.VITE_WHATSAPP ?? "",      // DDI + DDD + número, só dígitos
+  instagram: env.VITE_INSTAGRAM ?? "",    // @ da loja, sem o @
 };

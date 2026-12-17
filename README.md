@@ -8,13 +8,13 @@ login, armazenamento das fotos e funções no banco (registrar e cancelar venda)
 estático montado com [Vite](https://vite.dev).
 
 ```
-backend/
-├── schema.sql              tabelas do banco
-└── supabase_setup.sql      permissões (RLS), fotos, admins, vendas, funções
+supabase/                   o backend: banco PostgreSQL no Supabase, em SQL
+├── 01_tabelas.sql          tabelas
+└── 02_seguranca_e_funcoes.sql  regras de acesso (RLS), admins, fotos, vendas, funções
 frontend/
 ├── index.html, admin.html  a loja e o painel
 ├── src/
-│   ├── config.js           URL/chave do Supabase, WhatsApp, Instagram
+│   ├── config.js           lê as variáveis de ambiente (Supabase, WhatsApp, Instagram)
 │   ├── api/                ÚNICO lugar que fala com o backend (catálogo, produtos, vendas, fotos, login)
 │   ├── comum/              utilidades da loja e do painel (formatação, regras de produto, avisos)
 │   ├── loja/               a vitrine: cabeçalho/menu, catálogo, janela do produto, sacola, pedido, rodapé
@@ -38,8 +38,8 @@ Para trocar de backend no futuro (por exemplo, uma API própria em FastAPI), só
 ## Como colocar no ar
 
 ### 1. Banco (Supabase → SQL Editor)
-1. Rode `backend/schema.sql`, se as tabelas ainda não existirem.
-2. Rode `backend/supabase_setup.sql` inteiro.
+1. Rode `supabase/01_tabelas.sql`, se as tabelas ainda não existirem.
+2. Rode `supabase/02_seguranca_e_funcoes.sql` inteiro. Ele pode ser rodado de novo sem duplicar nada.
 
 ### 2. Criar a conta de administrador
 1. No Supabase, vá em **Authentication → Users → Add user → Create new user**, informe e-mail e senha
@@ -52,13 +52,21 @@ Para trocar de backend no futuro (por exemplo, uma API própria em FastAPI), só
    Mesmo ligado, só quem está na tabela `admins` consegue alterar a loja.
 
 ### 3. Configurar o site
-Edite `frontend/src/config.js`:
-- `supabaseUrl` e `supabaseAnonKey`: em **Project Settings → API** (use a chave *anon public*)
-- `whatsapp`: número só com dígitos, com DDI e DDD (ex.: `5511987654321`)
-- `instagram`: o @ da loja, sem o @
+A configuração vem de variáveis de ambiente (modelo comentado em `frontend/.env.example`):
 
-A chave *anon* pode ficar pública, porque as regras do banco só deixam visitantes **lerem** o catálogo.
-Nunca coloque no site a chave *service_role/secret* nem a senha do banco.
+| Variável | O que é |
+|---|---|
+| `VITE_SUPABASE_URL` | Project URL do Supabase (**Project Settings → API**) |
+| `VITE_SUPABASE_ANON_KEY` | chave *anon public* do Supabase |
+| `VITE_WHATSAPP` | número com DDI e DDD, só dígitos (ex.: `5511987654321`) |
+| `VITE_INSTAGRAM` | o @ da loja, sem o @ |
+
+- **No computador:** copie `frontend/.env.example` para `frontend/.env` e preencha. O `.env` fica fora do Git.
+- **Na Netlify:** cadastre as mesmas variáveis em **Site configuration → Environment variables**.
+
+Sem `VITE_SUPABASE_URL` o build falha de propósito, com uma mensagem explicando o que falta.
+A chave *anon* pode ser pública: as regras do banco (RLS) só deixam visitantes **lerem** o catálogo.
+Nunca use a chave *service_role/secret* nem a senha do banco em variáveis `VITE_`, porque elas vão para o navegador.
 
 ### 4. Testar no computador
 Precisa do [Node.js](https://nodejs.org) (versão 24 ou mais nova).
@@ -72,5 +80,6 @@ O site recarrega sozinho quando um arquivo muda. `npm run build` gera a versão 
 
 ### 5. Publicar
 Qualquer hospedagem de site estático serve. A mais simples é a [Netlify](https://netlify.com):
-conecte o repositório do GitHub e configure **Base directory** = `frontend`. O comando de build
-(`npm run build`) e a pasta publicada (`dist`) já estão em `frontend/netlify.toml`.
+conecte o repositório do GitHub, configure **Base directory** = `frontend` e cadastre as variáveis de
+ambiente (passo 3). O comando de build (`npm run build`) e a pasta publicada (`dist`) estão em
+`frontend/netlify.toml`; os cabeçalhos de segurança (CSP etc.) são gerados no build em `dist/_headers`.

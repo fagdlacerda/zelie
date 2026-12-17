@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Zeliê — configuração do Supabase
--- Rode este arquivo no SQL Editor do Supabase DEPOIS do schema.sql.
+-- Rode este arquivo no SQL Editor do Supabase DEPOIS do 01_tabelas.sql.
 -- Pode rodar de novo sem problema: ele não duplica nada.
 -- =====================================================================
 

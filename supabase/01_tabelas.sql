@@ -1,3 +1,5 @@
+-- Zeliê — tabelas do banco (rode primeiro; depois, 02_seguranca_e_funcoes.sql)
+
 create table categorias(
     id serial primary key,
     nome text not null

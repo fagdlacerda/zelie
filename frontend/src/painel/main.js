@@ -24,7 +24,7 @@ async function entrar(usuario) {
   if (erro || !ehAdmin) {
     document.getElementById("email-sem-permissao").textContent = usuario.email;
     document.getElementById("sql-admin").textContent = erro
-      ? "-- A função is_admin() não foi encontrada.\n-- Rode primeiro o arquivo backend/supabase_setup.sql inteiro."
+      ? "-- A função is_admin() não foi encontrada.\n-- Rode primeiro o arquivo supabase/02_seguranca_e_funcoes.sql inteiro."
       : `insert into admins (user_id) values ('${usuario.id}');`;
     mostrarTela("sem-permissao");
     return;

@@ -1,41 +1,14 @@
 # Lido pela Netlify a partir da pasta base (frontend/).
+#
+# Variáveis de ambiente necessárias (Site configuration > Environment variables):
+#   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_WHATSAPP, VITE_INSTAGRAM
+# (explicadas em .env.example). Sem VITE_SUPABASE_URL o build falha de propósito.
+#
+# Os cabeçalhos de segurança (CSP etc.) são gerados no build, em dist/_headers,
+# pelo vite.config.js — a partir de VITE_SUPABASE_URL.
 [build]
   command = "npm run build"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "24"
-
-# ---------------------------------------------------------------------
-# Cabeçalhos de segurança (valem para todas as páginas)
-# ---------------------------------------------------------------------
-# Content-Security-Policy: o navegador só carrega o que está listado aqui.
-#   - scripts: só os do próprio site (nada de scripts de terceiros)
-#   - estilos/fontes: o site + Google Fonts
-#   - imagens: o site + fotos do Supabase Storage + prévias locais (blob:)
-#   - conexões: só o Supabase da loja
-# ATENÇÃO: se trocar o projeto do Supabase (src/config.js), troque o endereço abaixo também.
-[[headers]]
-  for = "/*"
-  [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://kaakfumyckotqdxiknyg.supabase.co; connect-src 'self' https://kaakfumyckotqdxiknyg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
-    # não deixa o site ser aberto dentro de outro site (golpe de clique)
-    X-Frame-Options = "DENY"
-    # o navegador não "adivinha" o tipo dos arquivos
-    X-Content-Type-Options = "nosniff"
-    # ao sair do site, outros sites só ficam sabendo o domínio, não a página
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    # o site não usa câmera, microfone nem localização
-    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
-
-# O painel não deve aparecer no Google.
-[[headers]]
-  for = "/admin.html"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
-
-# Arquivos gerados pelo build têm o conteúdo no nome (hash): podem ficar em cache por 1 ano.
-[[headers]]
-  for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"

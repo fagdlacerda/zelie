@@ -27,7 +27,7 @@ export async function carregar() {
     dados.custosVariacao = custos.porVariacao;
   } catch (erro) {
     console.error(erro);
-    toast("Erro ao carregar. Rode o supabase_setup.sql atualizado no Supabase.", "erro");
+    toast("Erro ao carregar. Rode o supabase/02_seguranca_e_funcoes.sql atualizado no Supabase.", "erro");
     return;
   }
   for (const callback of ouvintes) await callback();
