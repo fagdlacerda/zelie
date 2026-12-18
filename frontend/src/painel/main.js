@@ -10,6 +10,7 @@ import { configurarEstoque, renderizarEstoque } from "./estoque.js";
 import { configurarVendas, carregarVendas, abaVendasVisivel } from "./vendas.js";
 import { configurarRegistrarVenda } from "./registrar-venda.js";
 import { configurarCategorias, renderizarCategorias } from "./categorias.js";
+import { configurarPaginaInicial, carregarPaginaInicialDoPainel } from "./pagina-inicial.js";
 import { configurarRelatorios, carregarRelatorios, abaRelatoriosVisivel, subtituloRelatorio } from "./relatorios.js";
 import { configurarPedidos, carregarPedidos, abaPedidosVisivel, atualizarContadorPedidos } from "./pedidos.js";
 
@@ -72,6 +73,7 @@ const ABAS = {
   vendas: ["Vendas", "Vendas registradas e pagas pelo site"],
   relatorios: ["Relatórios", () => subtituloRelatorio()],
   categorias: ["Categorias", "Clique numa categoria para ver os produtos dela"],
+  inicio: ["Página inicial", "O que aparece na primeira página da loja. Mudou, salvou: a loja já mostra."],
 };
 const menuMais = document.getElementById("menu-mais");
 const botaoMais = document.getElementById("botao-mais");
@@ -89,7 +91,7 @@ async function irParaAba(aba) {
     if (ativa) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
   // no celular, Estoque e Categorias ficam dentro do "Mais"
-  botaoMais.classList.toggle("ativo", ["planilha", "relatorios", "categorias"].includes(aba));
+  botaoMais.classList.toggle("ativo", ["planilha", "relatorios", "categorias", "inicio"].includes(aba));
   const [titulo, subtitulo] = ABAS[aba];
   document.getElementById("titulo-aba").textContent = titulo;
   document.getElementById("subtitulo-aba").textContent = typeof subtitulo === "function" ? subtitulo() : subtitulo;
@@ -99,11 +101,13 @@ async function irParaAba(aba) {
   if (aba === "vendas") await carregarVendas();
   if (aba === "pedidos") await carregarPedidos();
   if (aba === "relatorios") await carregarRelatorios();
+  if (aba === "inicio") await carregarPaginaInicialDoPainel();
 }
 
 function configurarAbas() {
   document.addEventListener("click", (e) => {
-    const botao = e.target.closest("[data-aba]");
+    // só os botões do menu: a própria seção #tela-painel também tem data-aba (a aba aberta)
+    const botao = e.target.closest("button[data-aba]");
     if (botao) { irParaAba(botao.dataset.aba); return; }
     if (e.target.closest("#botao-mais")) { abrirMenuMais(menuMais.hidden); return; }
     if (!menuMais.hidden && !e.target.closest("#menu-mais")) abrirMenuMais(false);
@@ -164,6 +168,7 @@ configurarEstoque();
 configurarVendas();
 configurarRegistrarVenda();
 configurarCategorias();
+configurarPaginaInicial();
 configurarRelatorios();
 configurarPedidos();
 

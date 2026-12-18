@@ -1,0 +1,148 @@
+/* =====================================================================
+   Zeliê — PÁGINA DO PRODUTO (produto.html), no visual novo (desenho 3 em
+   docs/design). Topo, rodapé e cartões vêm de novo/vitrine.css.
+   ===================================================================== */
+
+@import "./novo/vitrine.css";
+
+/* ---------- Produto: fotos à esquerda (57%), compra à direita ---------- */
+
+.pp-produto { display: flex; align-items: flex-start; min-height: 60vh; }
+
+.pp-carregando, .pp-aviso { width: 100%; padding: 96px 32px; text-align: center; color: var(--texto-suave); }
+
+.pp-aviso { display: flex; flex-direction: column; align-items: center; gap: 24px; color: var(--texto); font-size: 1.1rem; }
+
+.pp-galeria { flex: 0 0 57%; min-width: 0; }
+
+.pp-galeria-trilho { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+/* as fotos acompanham a largura da página (até o máximo de 1440px) */
+
+.pp-galeria-trilho > * { display: block; min-width: 0; max-width: 100%; }
+
+.pp-foto-principal {
+  grid-column: 1 / -1; width: 100%; height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain; background: var(--branco);
+}
+
+.pp-foto-extra { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: var(--creme-escuro); }
+
+.pp-tracinhos { display: none; }
+
+.pp-compra {
+  flex: 1 1 0; min-width: 0; padding: 88px 64px 64px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 28px;
+}
+
+.pp-cabeca { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+
+.pp-cabeca h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 3rem; line-height: 1.1; }
+
+.pp-subtitulo { margin: 0; font-size: 1.05rem; color: var(--texto-suave); }
+
+.pp-preco { margin: 4px 0 0; font-size: 1.2rem; color: var(--vinho); }
+
+.pp-opcoes-bloco { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+
+.pp-opcoes-titulo { margin: 0; font-size: 1rem; color: var(--texto-medio); }
+
+.pp-opcoes { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+.pp-opcao {
+  min-width: 64px; min-height: 48px; padding: 0 16px; border-radius: 6px;
+  border: 1px solid var(--linha-forte); background: var(--branco); color: var(--texto);
+  font: inherit; font-size: 0.95rem; font-weight: 300; cursor: pointer;
+}
+
+.pp-opcao:hover:not(:disabled) { border-color: var(--preto); }
+
+.pp-opcao[aria-checked="true"] { border: 1.5px solid var(--preto); font-weight: 400; }
+
+.pp-opcao:disabled { color: var(--desativado); border-color: #ededed; text-decoration: line-through; cursor: not-allowed; }
+
+.pp-ultimas { font-size: 0.85rem; color: var(--vinho); }
+
+.pp-botoes { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 12px; }
+
+.pp-botao-sacola {
+  width: 100%; min-height: 60px; padding: 0 24px; border: none;
+  background: var(--vinho); color: var(--branco);
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  font: inherit; font-size: 1rem; font-weight: 400; cursor: pointer;
+}
+
+.pp-botao-sacola:hover:not(:disabled) { background: var(--vinho-escuro); }
+
+.pp-botao-sacola:disabled { background: #8c6a78; cursor: not-allowed; }
+
+.pp-aviso .pp-botao-contorno { width: auto; }
+
+.pp-adicionado { margin: 0; font-size: 0.95rem; }
+
+.pp-adicionado a { color: var(--vinho); }
+
+.opcao-presente { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; cursor: pointer; }
+
+.opcao-presente input { width: 18px; height: 18px; accent-color: var(--preto); }
+
+.pp-infos {
+  width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 8px;
+  font-size: 0.88rem; color: var(--texto-suave); border-top: 1px solid var(--linha); padding-top: 20px;
+}
+
+.pp-abas { width: 100%; max-width: 520px; text-align: left; display: flex; flex-direction: column; gap: 20px; margin-top: 8px; }
+
+.pp-abas-botoes { display: flex; gap: 32px; border-bottom: 1px solid var(--linha); }
+
+.pp-abas-botoes button {
+  border: none; border-bottom: 1.5px solid transparent; background: none; padding: 0 0 12px; margin-bottom: -1px;
+  font: inherit; font-size: 1rem; color: #8a8a8a; cursor: pointer;
+}
+
+.pp-abas-botoes button[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--preto); }
+
+.pp-aba-painel p { margin: 0; font-size: 1rem; line-height: 1.75; color: #333; white-space: pre-line; }
+
+.pp-aba-titulo { display: none; }
+
+.pp-barra { display: none; }
+
+/* ---------- Telas médias ---------- */
+
+@media (max-width: 1100px) {
+  .pp-compra { padding: 56px 32px 48px; }
+  .pp-cabeca h1 { font-size: 2.4rem; }
+}
+
+/* ---------- Celular (até 860px): uma coluna, fotos deslizando, barra fixa ---------- */
+
+@media (max-width: 860px) {
+  .pp-produto { flex-direction: column; align-items: stretch; }
+  .pp-galeria { flex: none; position: relative; }
+  .pp-galeria-trilho {
+    display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .pp-galeria-trilho::-webkit-scrollbar { display: none; }
+  .pp-galeria-trilho img { flex: 0 0 100%; width: 100%; scroll-snap-align: start; aspect-ratio: 4 / 5; max-height: 75vh; max-height: 75dvh; }
+  .pp-foto-principal { object-fit: contain; }
+  .pp-tracinhos { display: flex; gap: 6px; justify-content: center; padding: 12px 0 0; }
+  .pp-tracinhos span { width: 18px; height: 2px; background: var(--linha-forte); }
+  .pp-tracinhos span.ativo { background: var(--preto); }
+  .pp-compra { position: static; padding: 28px 16px 40px; gap: 24px; }
+  .pp-cabeca h1 { font-size: 2.1rem; }
+  .pp-botoes .pp-botao-sacola { display: none; }
+  /* fica na barra fixa */
+  /* abas viram seções empilhadas */
+  .pp-abas-botoes { display: none; }
+  .pp-aba-painel[hidden] { display: block; }
+  .pp-aba-painel { border-top: 1px solid var(--linha); padding-top: 16px; }
+  .pp-aba-titulo { display: block; margin: 0 0 8px; font-weight: 400; font-size: 1rem; }
+  .pp-barra:not([hidden]) {
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--branco); border-top: 1px solid var(--linha);
+  }
+  .pp-barra .pp-botao-sacola { min-height: 54px; }
+}

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — painel: página inicial</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+.rot{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#4A4A4A;font-weight:400}
+.campo{display:flex;flex-direction:column;gap:8px}
+.campo input{min-height:48px;padding:0 14px;border:1px solid #D6D6D6;background:#fff;font-family:'Jost',sans-serif;font-size:15px;font-weight:300;color:#111;box-sizing:border-box;width:100%}
+.ajuda{font-size:13px;color:#6B6B6B;line-height:1.5}
+.cartao{cursor:pointer;text-decoration:none;color:#111}
+.cartao:hover .nome{text-decoration:underline;text-underline-offset:4px}
+.campo textarea{min-height:84px;padding:12px 14px;border:1px solid #D6D6D6;font-family:'Jost',sans-serif;font-size:15px;font-weight:300;color:#111;resize:vertical;box-sizing:border-box;width:100%}
+.mini{border:none;background:none;width:36px;height:36px;cursor:pointer;color:#6B6B6B;font-size:16px}
+.mini:hover{background:#F5F4F2;color:#111}
+.res:hover{background:#F5F4F2}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1900px; box-sizing: border-box; display: flex; background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300">
+
+<aside style="flex: 0 0 248px; border-right: 1px solid #E8E8E8; padding: 32px 20px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 0 12px">
+<img src="{{logo}}" alt="Zeliê" style="width: 104px; height: auto">
+<span style="font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #6B6B6B">Painel</span>
+</div>
+<nav aria-label="Seções do painel" style="display: flex; flex-direction: column; gap: 2px; font-size: 15px">
+<a href="#pedidos" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; color: #4A4A4A; text-decoration: none">Pedidos do site <span style="min-width: 22px; height: 22px; border-radius: 11px; background: {{accent}}; color: #FFFFFF; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">2</span></a>
+<a href="#produtos" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Produtos</a>
+<a href="#estoque" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Estoque</a>
+<a href="#vendas" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Vendas</a>
+<a href="#relatorios" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Relatórios</a>
+<a href="#categorias" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Categorias</a>
+<a href="#inicio" aria-current="page" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; background: #F5F4F2; color: #111111; font-weight: 400; text-decoration: none">Página inicial</a>
+</nav>
+</aside>
+
+<main style="flex: 1 1 0; min-width: 0; padding: 40px 56px 64px; display: flex; flex-direction: column; gap: 32px">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 44px; line-height: 1.1">Página inicial</h1>
+<p style="margin: 0; font-size: 15px; color: #6B6B6B">O que aparece na primeira página da loja. Mudou, salvou: a loja já mostra.</p>
+</div>
+
+</div>
+
+<div style="display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: start">
+
+<!-- Blocos da home, na ordem em que aparecem -->
+<div style="display: flex; flex-direction: column; gap: 14px">
+<span class="rot">Blocos, de cima para baixo</span>
+<div role="listbox" aria-label="Blocos da página inicial" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{blocos}}" as="b" hint-placeholder-count="3">
+<button type="button" role="option" aria-selected="{{b.marcado}}" onClick="{{b.escolher}}" style="{{b.estilo}}">
+<span style="{{b.desenho}}"><span style="flex: 1; background: #6E0A33; opacity: 0.85"></span><span style="flex: 1.6; background: repeating-linear-gradient(90deg, #E8E8E8 0 9px, #FFFFFF 9px 12px); border: 1px solid #E8E8E8"></span></span>
+<span style="display: flex; flex-direction: column; gap: 2px; text-align: left; min-width: 0">
+<span style="font-size: 15px; font-weight: 400; color: #111111">{{b.titulo}}</span>
+<span style="font-size: 13px; color: #6B6B6B">{{b.resumo}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+<p class="ajuda" style="margin: 4px 0 0">A foto fica de um lado e os produtos do outro, alternando. Bloco sem produto disponível não aparece na loja.</p>
+</div>
+
+<!-- Editar o bloco escolhido -->
+<section style="display: flex; flex-direction: column; gap: 32px; min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid #E8E8E8; padding-bottom: 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 36px; line-height: 1.1">{{atual.titulo}}</h2>
+<span style="font-size: 15px; color: #6B6B6B">{{atual.lado}}</span>
+</div>
+<div style="display: flex; gap: 12px; flex: 0 0 auto">
+<a href="#loja" style="min-height: 48px; padding: 0 22px; display: inline-flex; align-items: center; border: 1px solid #111111; color: #111111; text-decoration: none; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase">Ver a loja ↗</a>
+<button type="button" style="min-height: 48px; padding: 0 28px; border: none; background: {{accent}}; color: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer">Salvar</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 40px; align-items: start">
+<!-- Foto: uma moldura para o computador e outra para o celular, cada uma arrastada separado -->
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span class="rot">Foto · arraste cada uma para escolher o que aparece</span>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 6px">
+<div data-picture-slot style="aspect-ratio: 533 / 860; background: linear-gradient(170deg, #3A0A1C, #6E0A33 60%, #2A0612); position: relative; cursor: grab"><span style="position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); padding: 3px 8px; background: rgba(17,17,17,0.7); color: #FFFFFF; font-size: 11px; white-space: nowrap">↔ arraste</span></div>
+<figcaption style="font-size: 12px; color: #6B6B6B; text-align: center">Computador</figcaption>
+</figure>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 6px">
+<div data-picture-slot style="aspect-ratio: {{atual.celProporcao}}; background: linear-gradient(170deg, #3A0A1C, #6E0A33 60%, #2A0612); cursor: grab"></div>
+<figcaption style="font-size: 12px; color: #6B6B6B; text-align: center">Celular</figcaption>
+</figure>
+</div>
+<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+<button type="button" style="flex: 1; min-height: 44px; border: 1px solid #111111; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer">Trocar foto</button>
+<button type="button" style="min-height: 44px; border: none; background: none; font-family: 'Jost', sans-serif; font-size: 14px; color: #111111; text-decoration: underline; text-underline-offset: 5px; cursor: pointer">Centralizar</button>
+<button type="button" style="min-height: 44px; border: none; background: none; font-family: 'Jost', sans-serif; font-size: 14px; color: #111111; text-decoration: underline; text-underline-offset: 5px; cursor: pointer">Tirar</button>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6B6B6B"><span style="color: #111111">Tamanho da foto:</span> em pé, 1200 × 1600 px ou maior (proporção 3:4). O site corta as bordas, mais dos lados no computador e mais em cima e embaixo no celular. Deixe o principal no meio da foto, com uma folga em volta.</p>
+</div>
+<!-- Textos -->
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div class="campo"><label class="rot" for="sobre">Texto pequeno (em cima do título)</label><input id="sobre" value="{{atual.sobre}}"></div>
+<div class="campo"><label class="rot" for="tit">Título</label><input id="tit" value="{{atual.titulo}}" style="font-family: 'Cormorant Garamond', serif; font-size: 22px"></div>
+<sc-if value="{{atual.temFrase}}" hint-placeholder-val="true">
+<div class="campo"><label class="rot" for="frase">Frase</label><textarea id="frase">{{atual.frase}}</textarea></div>
+</sc-if>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+<div class="campo"><label class="rot" for="bt">{{atual.rotuloBotao}}</label><input id="bt" value="{{atual.botao}}"></div>
+<div class="campo"><label class="rot" for="cat">Leva para</label><input id="cat" value="{{atual.destino}}"></div>
+</div>
+</div>
+</div>
+
+<!-- Abas (só no bloco 1): pílulas, nome, categoria, ordem e tirar -->
+<sc-if value="{{atual.temAbas}}" hint-placeholder-val="false">
+<div style="display: flex; flex-direction: column; gap: 16px; border-top: 1px solid #E8E8E8; padding-top: 24px">
+<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+<sc-for list="{{abas}}" as="a" hint-placeholder-count="3">
+<button type="button" onClick="{{a.escolher}}" style="{{a.estilo}}">{{a.nome}}</button>
+</sc-for>
+<button type="button" style="min-height: 40px; padding: 0 16px; border: 1px dashed #B5B5B5; border-radius: 20px; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 14px; color: #4A4A4A; cursor: pointer">+ Aba</button>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; align-items: end">
+<div class="campo"><label class="rot" for="aba-nome">Nome da aba</label><input id="aba-nome" value="{{abaNome}}"></div>
+<div class="campo"><label class="rot" for="aba-cat">"Descubra a seleção" leva para</label><input id="aba-cat" value="{{abaNome}}"></div>
+<div style="display: flex; align-items: center; gap: 12px; padding-bottom: 4px">
+<span style="display: flex"><button type="button" aria-label="Mover a aba para a esquerda" style="width: 40px; height: 40px; border: 1px solid #E8E8E8; background: #FFFFFF; cursor: pointer; font-size: 17px; color: #6B6B6B">‹</button><button type="button" aria-label="Mover a aba para a direita" style="width: 40px; height: 40px; border: 1px solid #E8E8E8; border-left: none; background: #FFFFFF; cursor: pointer; font-size: 17px; color: #6B6B6B">›</button></span>
+<button type="button" style="border: none; background: none; font-family: 'Jost', sans-serif; font-size: 14px; color: {{accent}}; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; white-space: nowrap">Tirar esta aba</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<!-- Produtos escolhidos -->
+<div style="display: flex; flex-direction: column; gap: 16px">
+<span class="rot">{{tituloProdutos}}</span>
+<span class="ajuda">A home mostra os {{limite}} primeiros. Se um esgotar ou for escondido, entra o próximo da lista, e depois os mais novos da categoria.</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{escolhidos}}" as="p" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 8px; border: 1px solid #E8E8E8; padding: 10px">
+<div style="position: relative">
+<div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1; background: #F5F4F2"></div>
+<span style="position: absolute; top: 6px; left: 6px; background: #111111; color: #FFFFFF; font-size: 12px; min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center">{{p.pos}}</span>
+<span style="{{p.estiloSelo}}">Esgotado</span>
+</div>
+<span style="font-size: 14px; line-height: 1.35; min-height: 38px">{{p.nome}}</span>
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 14px; color: {{accent}}">{{p.preco}}</span>
+<span style="display: flex">
+<button type="button" class="mini" aria-label="Mover para a esquerda">‹</button>
+<button type="button" class="mini" aria-label="Mover para a direita">›</button>
+<button type="button" class="mini" aria-label="Tirar da página inicial">×</button>
+</span>
+</div>
+</div>
+</sc-for>
+</div>
+
+<!-- Adicionar: catálogo com pílulas de categoria + busca -->
+<div style="display: flex; flex-direction: column; gap: 14px; border-top: 1px solid #E8E8E8; padding-top: 24px; margin-top: 8px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
+<span class="rot">Adicionar: clique no produto</span>
+<label style="display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 46px; width: 360px; border: 1px solid #D6D6D6; color: #6B6B6B; box-sizing: border-box">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<input placeholder="Buscar pelo nome" aria-label="Buscar produto pelo nome" style="flex: 1; border: none; outline: none; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 300">
+</label>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{filtros}}" as="f" hint-placeholder-count="8">
+<button type="button" onClick="{{f.escolher}}" style="{{f.estilo}}">{{f.nome}}</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 12px">
+<sc-for list="{{catalogo}}" as="r" hint-placeholder-count="12">
+<button type="button" class="res" style="display: flex; flex-direction: column; gap: 6px; padding: 0; border: none; background: none; text-align: left; cursor: pointer; font-family: 'Jost', sans-serif; color: #111111">
+<span style="position: relative; display: block; aspect-ratio: 1; background: #F5F4F2">
+<span data-picture-slot style="position: absolute; inset: 0; opacity: {{r.opacidade}}"></span>
+<span style="position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; background: #111111; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 17px">+</span>
+<span style="{{r.estiloSelo}}">{{r.selo}}</span>
+</span>
+<span style="font-size: 13px; line-height: 1.3">{{r.nome}}</span>
+<span style="font-size: 13px; color: {{accent}}">{{r.preco}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { bloco: 0, aba: 0, filtro: null }; }
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent ?? '#6E0A33';
+    const dados = [
+      { titulo: 'Coleção de Natal', sobre: 'Natal Zeliê', frase: '', botao: 'Descubra', destino: 'Kits', lado: 'Foto à esquerda · produtos à direita, em abas ("Queridinhos da Zeliê")', foto: 'esq', temAbas: true, limite: 4, cel: '390 / 560' },
+      { titulo: 'Presentes prontos', sobre: 'Edição de fim de ano', frase: 'Kits montados com carinho, já com embalagem para presente. É só escolher: a gente embala e entrega.', botao: 'Descubra os kits', destino: 'Kits', lado: 'Produtos à esquerda · foto à direita', foto: 'dir', temAbas: false, limite: 3, cel: '390 / 480', cat: 'Kits',
+        produtos: [['Kit Autocuidado Cereja', 'R$ 55,00', 1], ['Kit Autocuidado Mirtilo', 'R$ 55,00', 1], ['Kit Autocuidado Romã', 'R$ 55,00', 1]] },
+      { titulo: 'Maquiagem da estação', sobre: 'Para as festas', frase: 'Brilho, cor e cuidado para as noites de fim de ano.', botao: 'Ver toda a maquiagem', destino: 'Maquiagem', lado: 'Foto à esquerda · produtos à direita', foto: 'esq', temAbas: false, limite: 3, cel: '390 / 480', cat: 'Maquiagem',
+        produtos: [['Lip Gloss Panda – Brilho Labial', 'R$ 7,90', 1], ['Gloss Stick - Pink 21', 'R$ 10,00', 1], ['Batom Glass - Ruby Rose', 'R$ 5,00', 1]] },
+    ];
+    const abasDados = [
+      ['Pijamas', [['Pijama Feminino Oncinha Pink', 'R$ 79,90', 1], ['Pijama Poá', 'R$ 79,90', 1], ['Pijama Feminino Rosa Elegance', 'R$ 79,90', 1]]],
+      ['Cuidados', [['Hidratante Hidramais POP', 'R$ 10,90', 1], ['Sabonete Líquido Cereja', 'R$ 29,90', 1], ['Óleo Corporal', 'R$ 44,90', 1]]],
+      ['Maquiagem', [['Lip Gloss Panda – Brilho Labial', 'R$ 7,90', 1], ['Batom Glass - Ruby Rose', 'R$ 5,00', 1]]],
+      ['Body Splash', [['Body Splash Cereja', 'R$ 39,90', 1]]],
+    ];
+    const pilula = (ativo) => 'min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid ' + (ativo ? '#111111' : '#D6D6D6') + '; background: ' + (ativo ? '#111111' : '#FFFFFF') + '; color: ' + (ativo ? '#FFFFFF' : '#111111') + '; font-family: Jost, sans-serif; font-size: 14px; cursor: pointer;';
+    const blocos = dados.map((b, i) => {
+      const m = s.bloco === i;
+      const qtd = b.temAbas ? abasDados.length + ' abas · ' + abasDados.reduce((n, a) => n + a[1].length, 0) + ' produtos' : b.produtos.length + ' produtos';
+      return { titulo: (i + 1) + ' · ' + b.titulo, resumo: qtd, marcado: m ? 'true' : 'false',
+        estilo: 'display: flex; gap: 14px; align-items: center; padding: 12px; border: 1px solid ' + (m ? '#111111' : '#E8E8E8') + '; background: ' + (m ? '#FAFAF9' : '#FFFFFF') + '; cursor: pointer; font-family: Jost, sans-serif;',
+        desenho: 'flex: 0 0 64px; height: 44px; display: flex; gap: 3px; flex-direction: ' + (b.foto === 'esq' ? 'row' : 'row-reverse') + ';',
+        escolher: () => this.setState({ bloco: i, aba: 0, filtro: null }) };
+    });
+    const atual = dados[s.bloco];
+    const lista = atual.temAbas ? abasDados[s.aba][1] : atual.produtos;
+    const escolhidos = lista.map(([nome, preco, tem], i) => ({ pos: i + 1, nome, preco,
+      estiloSelo: tem ? 'display: none;' : 'position: absolute; bottom: 6px; left: 6px; background: ' + accent + '; color: #FFFFFF; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px;' }));
+    const abas = abasDados.map(([nome], i) => ({ nome, estilo: pilula(s.aba === i), escolher: () => this.setState({ aba: i, filtro: null }) }));
+    // catálogo para adicionar: começa na categoria da aba/bloco
+    const catPadrao = atual.temAbas ? abasDados[s.aba][0] : atual.cat;
+    const filtroAtual = s.filtro ?? catPadrao;
+    const nomesFiltros = ['Todas', 'Acessórios', 'Body Splash', 'Cuidados', 'Fitness', 'Kits', 'Maquiagem', 'Perfumes', 'Pijamas'];
+    const filtros = nomesFiltros.map((nome) => ({ nome, estilo: pilula(filtroAtual === nome), escolher: () => this.setState({ filtro: nome }) }));
+    const porCat = {
+      'Pijamas': ['Pijama Poá Verde Menta', 'Pijama Cetim Lírio', 'Pijama Short Doll', 'Pijama Longo Xadrez', 'Camisola Renda', 'Robe de Cetim', 'Pijama Americano', 'Baby Doll Floral'],
+      'Kits': ['Kit Spa em Casa', 'Kit Presente Rosa', 'Kit Banho Baunilha', 'Kit Autocuidado Coco'],
+      'Maquiagem': ['Máscara de Cílios 2 em 1', 'Gloss Rosé', 'Paleta de Sombras', 'Blush Pêssego', 'Base Líquida', 'Batom Matte Nude'],
+      'Cuidados': ['Hidratante Baunilha', 'Esfoliante Coco', 'Creme de Mãos', 'Sabonete Líquido Flor'],
+      'Body Splash': ['Body Splash Baunilha', 'Body Splash Coco', 'Body Splash Flor'],
+    };
+    const nomes = filtroAtual === 'Todas' ? Object.values(porCat).flat() : (porCat[filtroAtual] || ['Produto 1', 'Produto 2']);
+    const catalogo = nomes.slice(0, 12).map((nome, i) => {
+      const fora = i === nomes.length - 1 && nomes.length > 3;
+      return { nome, preco: ['R$ 79,90', 'R$ 55,00', 'R$ 12,90', 'R$ 39,90'][i % 4], opacidade: fora ? '0.5' : '1', selo: fora ? 'Esgotado' : '',
+        estiloSelo: fora ? 'position: absolute; bottom: 6px; left: 6px; background: ' + accent + '; color: #FFFFFF; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px;' : 'display: none;' };
+    });
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    return {
+      accent, blocos, abas, escolhidos, filtros, catalogo, limite: atual.limite,
+      abaNome: atual.temAbas ? abasDados[s.aba][0] : '',
+      tituloProdutos: 'Produtos que aparecem' + (atual.temAbas ? ' na aba "' + abasDados[s.aba][0] + '"' : ''),
+      atual: { ...atual, temFrase: s.bloco > 0, celProporcao: atual.cel, rotuloBotao: s.bloco === 0 ? 'Texto do link na foto' : 'Texto do botão' },
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+    };
+  }
+}
+</script>
+</body>
+</html>

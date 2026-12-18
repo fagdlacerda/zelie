@@ -34,13 +34,14 @@ async function reduzirFoto(arquivo, ladoMaximo = 1400, qualidade = 0.82) {
 }
 
 // Envia a foto (já reduzida) e devolve a URL pública.
-export async function enviarFoto(original) {
-  const arquivo = await reduzirFoto(original);
+// pasta: "" para produtos; "inicio/" para as fotos da página inicial (maiores).
+export async function enviarFoto(original, { pasta = "", ladoMaximo = 1400 } = {}) {
+  const arquivo = await reduzirFoto(original, ladoMaximo);
   if (arquivo.size > 5 * 1024 * 1024) {
     throw new Error("a foto ficou maior que 5 MB mesmo depois de reduzida; tente outra foto");
   }
   const extensao = (arquivo.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const caminho = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`;
+  const caminho = `${pasta}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensao}`;
   const { error } = await db.storage.from(BUCKET_FOTOS)
     .upload(caminho, arquivo, { cacheControl: "31536000", contentType: arquivo.type });
   if (error) throw new Error(`falha ao enviar a foto (${error.message})`);

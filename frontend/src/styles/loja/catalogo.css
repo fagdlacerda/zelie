@@ -41,6 +41,8 @@
   text-align: left;
   display: flex;
   flex-direction: column;
+  color: inherit;
+  text-decoration: none;   /* o cartão é um link para a página do produto */
 }
 
 .card:hover, .card:focus-visible {

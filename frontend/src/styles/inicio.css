@@ -1,0 +1,134 @@
+/* =====================================================================
+   Zeliê — HOME (index.html), no visual novo (desenho 2 em docs/design):
+   fundo branco, blocos divididos com a imagem de um lado e produtos do
+   outro, alternando. Topo, rodapé e cartões vêm de novo/vitrine.css.
+   ===================================================================== */
+
+@import "./novo/vitrine.css";
+
+/* ---------- Blocos divididos ---------- */
+
+.bloco { display: grid; min-height: 860px; }
+
+.bloco[hidden] { display: none; }
+
+.bloco-imagem-esq { grid-template-columns: 37% minmax(0, 1fr); }
+
+.bloco-imagem-dir { grid-template-columns: minmax(0, 1fr) 37%; }
+
+/* a foto ocupa a altura toda do bloco; sem foto, um fundo bordô */
+.bloco-foto { position: relative; overflow: hidden; background: var(--creme-escuro); }
+
+.bloco-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos-pc, 50% 50%); }
+
+.bloco-foto.sem-foto { background: linear-gradient(170deg, #3a0a1c, var(--vinho) 60%, #2a0612); }
+
+#foto-2.sem-foto { background: linear-gradient(170deg, #5a1a2c, #8c2a45); }
+
+#foto-3.sem-foto { background: linear-gradient(170deg, #4a0116, #7a2a3f); }
+
+/* texto por cima da 1ª foto, embaixo */
+#foto-1::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.4) 100%); }
+
+.bloco-foto-texto {
+  position: absolute; z-index: 1; left: 32px; right: 32px; bottom: 140px;
+  display: flex; flex-direction: column; align-items: center; gap: 16px; color: var(--branco); text-align: center;
+}
+
+.bloco-foto-texto span { font-size: 0.9rem; font-weight: 400; }
+
+.bloco-foto-texto h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 3.75rem; line-height: 1.05; }
+
+.bloco-foto-texto a {
+  margin-top: 10px; color: var(--branco); font-size: 1rem; font-weight: 400; text-decoration: none;
+  border-bottom: 1px solid var(--branco); padding-bottom: 4px;
+}
+
+.bloco-foto-texto a:hover { opacity: 0.8; }
+
+/* lado dos produtos */
+.bloco-conteudo { min-width: 0; padding: 72px 64px 64px; display: flex; flex-direction: column; align-items: center; gap: 40px; }
+
+.bloco-conteudo h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 3rem; line-height: 1.1; text-align: center; }
+
+.bloco-centro { padding-top: 88px; gap: 22px; text-align: center; }
+
+.bloco-sobre { font-size: 0.9rem; color: var(--texto-suave); }
+
+.bloco-frase { margin: 0; font-size: 1rem; line-height: 1.7; color: var(--texto-suave); max-width: 560px; }
+
+.bloco-centro .bloco-frase { margin: 8px 0 32px; }
+
+/* abas dos queridinhos */
+.abas-inicio { display: flex; gap: 48px; }
+
+.abas-inicio[hidden] { display: none; }
+
+.abas-inicio button {
+  border: none; background: none; padding: 0 0 12px; cursor: pointer; font: inherit; font-size: 1.05rem; color: var(--texto);
+  border-bottom: 1px solid var(--linha-forte);
+}
+
+.abas-inicio button[aria-selected="true"] { border-bottom: 2px solid var(--preto); }
+
+.abas-inicio button:hover { border-bottom-color: var(--preto); }
+
+/* grades de produtos */
+.grade-inicio { width: 100%; display: grid; gap: 10px; }
+
+.grade-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.grade-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+
+.grade-inicio .pp-card-foto { aspect-ratio: 1 / 1.08; }
+
+.pagina-inicio .pp-card:hover .pp-card-nome { text-decoration: underline; text-underline-offset: 4px; }
+
+/* "Descubra a seleção de ..." — botão branco com sombra suave */
+.botao-flutuante {
+  margin-top: 16px; min-height: 60px; padding: 0 26px; display: inline-flex; align-items: center;
+  background: var(--branco); color: var(--texto); text-decoration: none; font-size: 0.95rem; border-radius: 4px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+}
+
+.botao-flutuante[hidden] { display: none; }
+
+.botao-flutuante:hover { background: var(--creme-escuro); }
+
+.bloco-centro .botao-flutuante { margin-top: 24px; }
+
+.pagina-inicio .pp-vantagens { margin-top: 72px; }
+
+/* ---------- Telas médias ---------- */
+
+@media (max-width: 1100px) {
+  .bloco-conteudo { padding: 56px 32px; }
+  .grade-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- Celular (até 860px): imagem em cima, conteúdo embaixo ---------- */
+
+@media (max-width: 860px) {
+  .bloco, .bloco-imagem-esq, .bloco-imagem-dir { grid-template-columns: 1fr; min-height: 0; }
+  .bloco-foto { height: 480px; }
+  .bloco-foto img { object-position: var(--pos-cel, var(--pos-pc, 50% 50%)); }
+  #foto-1 { height: 560px; }
+  .bloco-imagem-dir .bloco-foto { order: -1; }
+  .bloco-foto-texto { left: 20px; right: 20px; bottom: 48px; gap: 12px; }
+  .bloco-foto-texto h1 { font-size: 2.75rem; }
+  .bloco-conteudo, .bloco-centro { padding: 40px 0 48px; gap: 24px; }
+  .bloco-conteudo h2 { font-size: 2.1rem; }
+  .bloco-centro { gap: 16px; }
+  .bloco-centro .bloco-frase { margin: 0 24px 12px; font-size: 0.9rem; }
+  .abas-inicio { gap: 24px; }
+  .abas-inicio button { font-size: 0.95rem; }
+  /* produtos deslizando para o lado */
+  .grade-inicio, .grade-4, .grade-3 {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; padding: 0 16px; scrollbar-width: none;
+  }
+  .grade-inicio::-webkit-scrollbar { display: none; }
+  .grade-inicio .pp-card { flex: 0 0 62%; }
+  .grade-inicio .pp-card-foto { aspect-ratio: 1 / 1.1; }
+  .pagina-inicio .pp-vantagens { margin-top: 0; }
+  .pagina-inicio .pp-rodape { padding-bottom: 48px; }
+}

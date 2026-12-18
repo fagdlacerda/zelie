@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — painel: página inicial (celular)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+.rot{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#4A4A4A;font-weight:400}
+.campo{display:flex;flex-direction:column;gap:8px}
+.campo input{min-height:48px;padding:0 14px;border:1px solid #D6D6D6;background:#fff;font-family:'Jost',sans-serif;font-size:15px;font-weight:300;color:#111;box-sizing:border-box;width:100%}
+.ajuda{font-size:13px;color:#6B6B6B;line-height:1.5}
+.cartao{cursor:pointer;text-decoration:none;color:#111}
+.cartao:hover .nome{text-decoration:underline;text-underline-offset:4px}
+.campo textarea{min-height:84px;padding:12px 14px;border:1px solid #D6D6D6;font-family:'Jost',sans-serif;font-size:15px;font-weight:300;color:#111;resize:vertical;box-sizing:border-box;width:100%}
+.mini{border:none;background:none;width:36px;height:36px;cursor:pointer;color:#6B6B6B;font-size:16px}
+.mini:hover{background:#F5F4F2;color:#111}
+.res:hover{background:#F5F4F2}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 2600px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300; position: relative">
+<header style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid #E8E8E8">
+<img src="{{logo}}" alt="Zeliê" style="width: 72px; height: auto">
+<span class="rot">Painel</span>
+</header>
+<main style="flex: 1; padding: 20px 16px 170px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 34px; line-height: 1.1">Página inicial</h1>
+<p style="margin: 0; font-size: 14px; color: #6B6B6B">O que aparece na primeira página da loja.</p>
+</div>
+<div style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+<sc-for list="{{blocos}}" as="b" hint-placeholder-count="3">
+<button type="button" onClick="{{b.escolher}}" style="{{b.estilo}}">{{b.curto}}</button>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: #6B6B6B; margin-top: -10px">{{atual.lado}}</span>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="rot">Foto · arraste cada uma</span>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 6px"><div data-picture-slot style="aspect-ratio: 533 / 860; background: linear-gradient(170deg, #3A0A1C, #6E0A33 60%, #2A0612)"></div><figcaption style="font-size: 12px; color: #6B6B6B; text-align: center">Computador</figcaption></figure>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 6px"><div data-picture-slot style="aspect-ratio: {{atual.celProporcao}}; background: linear-gradient(170deg, #3A0A1C, #6E0A33 60%, #2A0612)"></div><figcaption style="font-size: 12px; color: #6B6B6B; text-align: center">Celular</figcaption></figure>
+</div>
+<div style="display: flex; gap: 14px; align-items: center">
+<button type="button" style="flex: 1; min-height: 44px; border: 1px solid #111111; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase">Trocar foto</button>
+<button type="button" style="border: none; background: none; font-family: 'Jost', sans-serif; font-size: 14px; text-decoration: underline">Centralizar</button>
+<button type="button" style="border: none; background: none; font-family: 'Jost', sans-serif; font-size: 14px; text-decoration: underline">Tirar</button>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6B6B6B"><span style="color: #111111">Tamanho da foto:</span> em pé, 1200 × 1600 px ou maior (3:4). Deixe o principal no meio, com folga em volta.</p>
+</div>
+
+<div class="campo"><label class="rot" for="c-sobre">Texto pequeno</label><input id="c-sobre" value="{{atual.sobre}}"></div>
+<div class="campo"><label class="rot" for="c-tit">Título</label><input id="c-tit" value="{{atual.titulo}}" style="font-family: 'Cormorant Garamond', serif; font-size: 21px"></div>
+<sc-if value="{{atual.temFrase}}" hint-placeholder-val="true">
+<div class="campo"><label class="rot" for="c-frase">Frase</label><textarea id="c-frase">{{atual.frase}}</textarea></div>
+</sc-if>
+<div class="campo"><label class="rot" for="c-bt">{{atual.rotuloBotao}}</label><input id="c-bt" value="{{atual.botao}}"></div>
+<div class="campo"><label class="rot" for="c-dest">Leva para</label><input id="c-dest" value="{{atual.destino}}"></div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #E8E8E8; padding-top: 20px">
+<span class="rot">{{tituloProdutos}}</span>
+<span class="ajuda" style="margin-top: -6px">A home mostra os {{limite}} primeiros. Se um esgotar, entra o próximo.</span>
+<sc-if value="{{atual.temAbas}}" hint-placeholder-val="false">
+<div style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+<sc-for list="{{abas}}" as="a" hint-placeholder-count="3">
+<button type="button" onClick="{{a.escolher}}" style="{{a.estilo}}; flex: 0 0 auto">{{a.nome}}</button>
+</sc-for>
+<button type="button" style="flex: 0 0 auto; min-height: 40px; padding: 0 16px; border: 1px dashed #B5B5B5; border-radius: 20px; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 14px">+ Aba</button>
+</div>
+<div class="campo"><label class="rot" for="c-aba">Nome da aba</label><input id="c-aba" value="{{abaNome}}"></div>
+<div class="campo"><label class="rot" for="c-aba-cat">"Descubra a seleção" leva para</label><input id="c-aba-cat" value="{{abaNome}}"></div>
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="display: flex"><button type="button" aria-label="Mover a aba para a esquerda" style="width: 44px; height: 44px; border: 1px solid #E8E8E8; background: #FFFFFF; font-size: 17px">‹</button><button type="button" aria-label="Mover a aba para a direita" style="width: 44px; height: 44px; border: 1px solid #E8E8E8; border-left: none; background: #FFFFFF; font-size: 17px">›</button></span>
+<button type="button" style="border: none; background: none; font-family: 'Jost', sans-serif; font-size: 14px; color: {{accent}}; text-decoration: underline">Tirar esta aba</button>
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #E8E8E8">
+<sc-for list="{{escolhidos}}" as="p" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 22px 52px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #E8E8E8">
+<span style="font-size: 13px; color: #6B6B6B; text-align: center">{{p.pos}}</span>
+<div style="position: relative"><div data-picture-slot style="width: 52px; height: 52px; background: #F5F4F2"></div></div>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; line-height: 1.3">{{p.nome}}</span><span style="font-size: 13px; color: {{accent}}">{{p.preco}}</span></span>
+<span style="display: flex"><button type="button" class="mini" aria-label="Subir">↑</button><button type="button" class="mini" aria-label="Descer">↓</button><button type="button" class="mini" aria-label="Tirar">×</button></span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #E8E8E8; padding-top: 20px; margin-top: 8px">
+<span class="rot">Adicionar: toque no produto</span>
+<label style="display: flex; align-items: center; gap: 10px; padding: 0 14px; min-height: 46px; border: 1px solid #D6D6D6; color: #6B6B6B">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<input placeholder="Buscar pelo nome" aria-label="Buscar produto pelo nome" style="flex: 1; min-width: 0; border: none; outline: none; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 300">
+</label>
+<div style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+<sc-for list="{{filtros}}" as="f" hint-placeholder-count="6">
+<button type="button" onClick="{{f.escolher}}" style="{{f.estilo}}; flex: 0 0 auto">{{f.nome}}</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px">
+<sc-for list="{{catalogoCel}}" as="r" hint-placeholder-count="6">
+<button type="button" style="display: flex; flex-direction: column; gap: 6px; padding: 0; border: none; background: none; text-align: left; font-family: 'Jost', sans-serif; color: #111111">
+<span style="position: relative; display: block; aspect-ratio: 1; background: #F5F4F2">
+<span data-picture-slot style="position: absolute; inset: 0; opacity: {{r.opacidade}}"></span>
+<span style="position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; background: #111111; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 17px">+</span>
+<span style="{{r.estiloSelo}}">{{r.selo}}</span>
+</span>
+<span style="font-size: 13px; line-height: 1.3">{{r.nome}}</span>
+<span style="font-size: 13px; color: {{accent}}">{{r.preco}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</div>
+</main>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 64px; padding: 12px 16px; background: #FFFFFF; border-top: 1px solid #E8E8E8">
+<button type="button" style="width: 100%; min-height: 52px; border: none; background: {{accent}}; color: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase">Salvar</button>
+</div>
+<nav aria-label="Seções do painel" style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid #E8E8E8; background: #FFFFFF; font-size: 11px; color: #6B6B6B">
+<span style="display: flex; align-items: center; justify-content: center">Pedidos</span>
+<span style="display: flex; align-items: center; justify-content: center">Produtos</span>
+<span style="display: flex; align-items: center; justify-content: center"><span style="width: 46px; height: 46px; border-radius: 50%; background: #111111; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 22px">+</span></span>
+<span style="display: flex; align-items: center; justify-content: center">Vendas</span>
+<span style="display: flex; align-items: center; justify-content: center; color: #111111; font-weight: 400; box-shadow: inset 0 2px 0 #111111">Mais</span>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"$preview":{"width":390,"height":2600}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { bloco: 0, aba: 0, filtro: null }; }
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent ?? '#6E0A33';
+    const dados = [
+      { titulo: 'Coleção de Natal', sobre: 'Natal Zeliê', frase: '', botao: 'Descubra', destino: 'Kits', lado: 'Foto à esquerda · produtos à direita, em abas ("Queridinhos da Zeliê")', foto: 'esq', temAbas: true, limite: 4, cel: '390 / 560' },
+      { titulo: 'Presentes prontos', sobre: 'Edição de fim de ano', frase: 'Kits montados com carinho, já com embalagem para presente. É só escolher: a gente embala e entrega.', botao: 'Descubra os kits', destino: 'Kits', lado: 'Produtos à esquerda · foto à direita', foto: 'dir', temAbas: false, limite: 3, cel: '390 / 480', cat: 'Kits',
+        produtos: [['Kit Autocuidado Cereja', 'R$ 55,00', 1], ['Kit Autocuidado Mirtilo', 'R$ 55,00', 1], ['Kit Autocuidado Romã', 'R$ 55,00', 1]] },
+      { titulo: 'Maquiagem da estação', sobre: 'Para as festas', frase: 'Brilho, cor e cuidado para as noites de fim de ano.', botao: 'Ver toda a maquiagem', destino: 'Maquiagem', lado: 'Foto à esquerda · produtos à direita', foto: 'esq', temAbas: false, limite: 3, cel: '390 / 480', cat: 'Maquiagem',
+        produtos: [['Lip Gloss Panda – Brilho Labial', 'R$ 7,90', 1], ['Gloss Stick - Pink 21', 'R$ 10,00', 1], ['Batom Glass - Ruby Rose', 'R$ 5,00', 1]] },
+    ];
+    const abasDados = [
+      ['Pijamas', [['Pijama Feminino Oncinha Pink', 'R$ 79,90', 1], ['Pijama Poá', 'R$ 79,90', 1], ['Pijama Feminino Rosa Elegance', 'R$ 79,90', 1]]],
+      ['Cuidados', [['Hidratante Hidramais POP', 'R$ 10,90', 1], ['Sabonete Líquido Cereja', 'R$ 29,90', 1], ['Óleo Corporal', 'R$ 44,90', 1]]],
+      ['Maquiagem', [['Lip Gloss Panda – Brilho Labial', 'R$ 7,90', 1], ['Batom Glass - Ruby Rose', 'R$ 5,00', 1]]],
+      ['Body Splash', [['Body Splash Cereja', 'R$ 39,90', 1]]],
+    ];
+    const pilula = (ativo) => 'min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid ' + (ativo ? '#111111' : '#D6D6D6') + '; background: ' + (ativo ? '#111111' : '#FFFFFF') + '; color: ' + (ativo ? '#FFFFFF' : '#111111') + '; font-family: Jost, sans-serif; font-size: 14px; cursor: pointer;';
+    const blocos = dados.map((b, i) => {
+      const m = s.bloco === i;
+      const qtd = b.temAbas ? abasDados.length + ' abas · ' + abasDados.reduce((n, a) => n + a[1].length, 0) + ' produtos' : b.produtos.length + ' produtos';
+      return { titulo: (i + 1) + ' · ' + b.titulo, resumo: qtd, marcado: m ? 'true' : 'false',
+        estilo: 'flex: 0 0 auto; ' + pilula(m) + ' white-space: nowrap;', curto: (i + 1) + ' · ' + b.titulo.split(' ')[0],
+        desenho: 'flex: 0 0 64px; height: 44px; display: flex; gap: 3px; flex-direction: ' + (b.foto === 'esq' ? 'row' : 'row-reverse') + ';',
+        escolher: () => this.setState({ bloco: i, aba: 0, filtro: null }) };
+    });
+    const atual = dados[s.bloco];
+    const lista = atual.temAbas ? abasDados[s.aba][1] : atual.produtos;
+    const escolhidos = lista.map(([nome, preco, tem], i) => ({ pos: i + 1, nome, preco,
+      estiloSelo: tem ? 'display: none;' : 'position: absolute; bottom: 6px; left: 6px; background: ' + accent + '; color: #FFFFFF; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px;' }));
+    const abas = abasDados.map(([nome], i) => ({ nome, estilo: pilula(s.aba === i), escolher: () => this.setState({ aba: i, filtro: null }) }));
+    // catálogo para adicionar: começa na categoria da aba/bloco
+    const catPadrao = atual.temAbas ? abasDados[s.aba][0] : atual.cat;
+    const filtroAtual = s.filtro ?? catPadrao;
+    const nomesFiltros = ['Todas', 'Acessórios', 'Body Splash', 'Cuidados', 'Fitness', 'Kits', 'Maquiagem', 'Perfumes', 'Pijamas'];
+    const filtros = nomesFiltros.map((nome) => ({ nome, estilo: pilula(filtroAtual === nome), escolher: () => this.setState({ filtro: nome }) }));
+    const porCat = {
+      'Pijamas': ['Pijama Poá Verde Menta', 'Pijama Cetim Lírio', 'Pijama Short Doll', 'Pijama Longo Xadrez', 'Camisola Renda', 'Robe de Cetim', 'Pijama Americano', 'Baby Doll Floral'],
+      'Kits': ['Kit Spa em Casa', 'Kit Presente Rosa', 'Kit Banho Baunilha', 'Kit Autocuidado Coco'],
+      'Maquiagem': ['Máscara de Cílios 2 em 1', 'Gloss Rosé', 'Paleta de Sombras', 'Blush Pêssego', 'Base Líquida', 'Batom Matte Nude'],
+      'Cuidados': ['Hidratante Baunilha', 'Esfoliante Coco', 'Creme de Mãos', 'Sabonete Líquido Flor'],
+      'Body Splash': ['Body Splash Baunilha', 'Body Splash Coco', 'Body Splash Flor'],
+    };
+    const nomes = filtroAtual === 'Todas' ? Object.values(porCat).flat() : (porCat[filtroAtual] || ['Produto 1', 'Produto 2']);
+    const catalogo = nomes.slice(0, 12).map((nome, i) => {
+      const fora = i === nomes.length - 1 && nomes.length > 3;
+      return { nome, preco: ['R$ 79,90', 'R$ 55,00', 'R$ 12,90', 'R$ 39,90'][i % 4], opacidade: fora ? '0.5' : '1', selo: fora ? 'Esgotado' : '',
+        estiloSelo: fora ? 'position: absolute; bottom: 6px; left: 6px; background: ' + accent + '; color: #FFFFFF; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px;' : 'display: none;' };
+    });
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    return {
+      accent, blocos, abas, escolhidos, filtros, catalogo, catalogoCel: catalogo.slice(0, 6), limite: atual.limite,
+      abaNome: atual.temAbas ? abasDados[s.aba][0] : '',
+      tituloProdutos: 'Produtos que aparecem' + (atual.temAbas ? ' na aba "' + abasDados[s.aba][0] + '"' : ''),
+      atual: { ...atual, temFrase: s.bloco > 0, celProporcao: atual.cel, rotuloBotao: s.bloco === 0 ? 'Texto do link na foto' : 'Texto do botão' },
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+    };
+  }
+}
+</script>
+</body>
+</html>

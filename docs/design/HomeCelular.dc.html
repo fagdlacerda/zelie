@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — início (celular)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#111}
+.card:hover .nome{text-decoration:underline;text-underline-offset:4px}
+.botao-sel{box-shadow:0 10px 40px rgba(0,0,0,0.08)}
+.botao-sel:hover{background:#F5F4F2 !important}
+.trilho{scrollbar-width:none}.trilho::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; box-sizing: border-box; background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300">
+<div style="background: #111111; color: #FFFFFF; text-align: center; padding: 10px 16px; font-size: 13px; font-weight: 400">Goiânia e Aparecida: entrega no mesmo dia até 16h</div>
+<header style="position: sticky; top: 0; z-index: 2; background: #FFFFFF; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 6px 8px; border-bottom: 1px solid #E8E8E8">
+<div style="display: flex">
+<button type="button" aria-label="Menu" style="width: 44px; height: 44px; border: none; background: none; color: #111111"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+<button type="button" aria-label="Buscar" style="width: 44px; height: 44px; border: none; background: none; color: #111111"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+</div>
+<img src="{{logo}}" alt="Zeliê — início" style="width: 84px; height: auto">
+<button type="button" aria-label="Sacola" style="justify-self: end; height: 44px; padding: 0 10px; border: none; background: none; color: #111111; display: flex; align-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></button>
+</header>
+
+<!-- BLOCO 1: imagem com título | queridinhos -->
+<section style="position: relative">
+<div data-picture-slot style="height: 560px; background: {{fundo1}}; display: flex; align-items: flex-start; justify-content: center; padding: 28px 20px 0; text-align: center; color: rgba(255,255,255,0.6); font-size: 12px; letter-spacing: 0.06em">FOTO 1 DA COLEÇÃO (em pé)</div>
+<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.45) 100%)"></div>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 48px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: #FFFFFF; text-align: center">
+<span style="font-size: 13px; font-weight: 400">{{sobre1}}</span>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 44px; line-height: 1.05">{{titulo1}}</h1>
+<a href="#colecao" style="margin-top: 6px; color: #FFFFFF; font-size: 15px; font-weight: 400; text-decoration: none; border-bottom: 1px solid #FFFFFF; padding-bottom: 3px">Descubra</a>
+</div>
+</section>
+<section style="padding: 40px 0 48px; display: flex; flex-direction: column; gap: 24px">
+<h2 style="margin: 0; text-align: center; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 34px">Queridinhos da Zeliê</h2>
+<div role="tablist" style="display: flex; justify-content: center; gap: 24px">
+<sc-for list="{{abas}}" as="a" hint-placeholder-count="3">
+<button type="button" role="tab" aria-selected="{{a.marcada}}" onClick="{{a.escolher}}" style="{{a.estilo}}">{{a.nome}}</button>
+</sc-for>
+</div>
+<div class="trilho" style="display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 16px">
+<sc-for list="{{queridinhos}}" as="p" hint-placeholder-count="4">
+<div style="flex: 0 0 62%; scroll-snap-align: start">
+<a class="card" href="#produto" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #111111; text-align: center">
+<div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1.1; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #8A8A8A; font-size: 12px">Foto do produto</div>
+<span class="nome" style="font-size: 14px; font-weight: 400; line-height: 1.3">{{p.nome}}</span>
+<span style="font-size: 14px; color: {{accent}}; margin-top: -6px">{{p.preco}}</span>
+</a>
+</div>
+</sc-for>
+</div>
+<a class="botao-sel" href="#catalogo" style="align-self: center; min-height: 52px; padding: 0 22px; display: inline-flex; align-items: center; background: #FFFFFF; color: #111111; text-decoration: none; font-size: 14px; border-radius: 4px">Descubra a seleção de {{abaAtual}}</a>
+</section>
+<!-- BLOCO 2: imagem | presentes -->
+<div data-picture-slot style="height: 480px; background: {{fundo2}}; display: flex; align-items: flex-start; justify-content: center; padding: 28px 20px 0; text-align: center; color: rgba(255,255,255,0.6); font-size: 12px; letter-spacing: 0.06em">FOTO 2 DA COLEÇÃO (em pé)</div>
+<section style="padding: 36px 0 48px; display: flex; flex-direction: column; gap: 16px; text-align: center">
+<span style="font-size: 13px; color: #6B6B6B">{{sobre2}}</span>
+<h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 34px">{{titulo2}}</h2>
+<p style="margin: 0 24px 12px; font-size: 14px; line-height: 1.7; color: #6B6B6B">{{frase2}}</p>
+<div class="trilho" style="display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 16px">
+<sc-for list="{{kits}}" as="p" hint-placeholder-count="4">
+<div style="flex: 0 0 62%; scroll-snap-align: start">
+<a class="card" href="#produto" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #111111; text-align: center">
+<div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1.1; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #8A8A8A; font-size: 12px">Foto do produto</div>
+<span class="nome" style="font-size: 14px; font-weight: 400; line-height: 1.3">{{p.nome}}</span>
+<span style="font-size: 14px; color: {{accent}}; margin-top: -6px">{{p.preco}}</span>
+</a>
+</div>
+</sc-for>
+</div>
+<a class="botao-sel" href="#kits" style="align-self: center; min-height: 52px; padding: 0 22px; display: inline-flex; align-items: center; background: #FFFFFF; color: #111111; text-decoration: none; font-size: 14px; border-radius: 4px">Descubra os kits</a>
+</section>
+<!-- BLOCO 3: imagem | maquiagem (igual ao bloco 2) -->
+<div data-picture-slot style="height: 480px; background: {{fundo3}}; display: flex; align-items: flex-start; justify-content: center; padding: 28px 20px 0; text-align: center; color: rgba(255,255,255,0.6); font-size: 12px; letter-spacing: 0.06em">FOTO 3 (em pé)</div>
+<section style="padding: 36px 0 48px; display: flex; flex-direction: column; gap: 16px; text-align: center">
+<span style="font-size: 13px; color: #6B6B6B">{{sobre3}}</span>
+<h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 34px">{{titulo3}}</h2>
+<p style="margin: 0 24px 12px; font-size: 14px; line-height: 1.7; color: #6B6B6B">{{frase3}}</p>
+<div class="trilho" style="display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 16px">
+<sc-for list="{{destaques}}" as="p" hint-placeholder-count="4">
+<div style="flex: 0 0 62%; scroll-snap-align: start">
+<a class="card" href="#produto" style="display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #111111; text-align: center">
+<div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1.1; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #8A8A8A; font-size: 12px">Foto do produto</div>
+<span class="nome" style="font-size: 14px; font-weight: 400; line-height: 1.3">{{p.nome}}</span>
+<span style="font-size: 14px; color: {{accent}}; margin-top: -6px">{{p.preco}}</span>
+</a>
+</div>
+</sc-for>
+</div>
+<a class="botao-sel" href="#maquiagem" style="align-self: center; min-height: 52px; padding: 0 22px; display: inline-flex; align-items: center; background: #FFFFFF; color: #111111; text-decoration: none; font-size: 14px; border-radius: 4px">{{botao3}}</a>
+</section>
+<section style="margin: 0 16px; border-top: 1px solid #E8E8E8; border-bottom: 1px solid #E8E8E8">
+<div style="padding: 18px 4px; font-size: 15px; font-weight: 400">Embalagem para presente</div>
+<div style="padding: 18px 4px; font-size: 15px; font-weight: 400; border-top: 1px solid #E8E8E8">Pix ou cartão</div>
+<div style="padding: 18px 4px; font-size: 15px; font-weight: 400; border-top: 1px solid #E8E8E8">Entrega no mesmo dia em Goiânia e Aparecida</div>
+</section>
+<footer style="padding: 40px 16px 40px; display: flex; flex-direction: column; gap: 28px">
+<p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 26px">Sua essência em cada detalhe.</p>
+<div style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
+<span style="font-family: 'Cormorant Garamond', serif; font-size: 21px">Atendimento</span>
+<a href="#whatsapp" style="color: #6B6B6B; text-decoration: none">WhatsApp</a>
+<a href="#instagram" style="color: #6B6B6B; text-decoration: none">Instagram</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; font-size: 15px">
+<span style="font-family: 'Cormorant Garamond', serif; font-size: 21px">Informações</span>
+<a href="#catalogo" style="color: #6B6B6B; text-decoration: none">Catálogo</a>
+<a href="#privacidade" style="color: #6B6B6B; text-decoration: none">Política de privacidade</a>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 14px; border-top: 1px solid #E8E8E8; padding-top: 24px; font-size: 13px; color: #6B6B6B">
+<img src="{{logo}}" alt="Zeliê" style="width: 88px; height: auto">
+<span>© 2026 Zeliê</span>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"colecao":{"editor":"enum","options":["Natal","Dia das Mães","Dia dos Namorados"],"default":"Natal"},"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"$preview":{"width":390,"height":3900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { aba: 'Pijamas' }; }
+  renderVals() {
+    const s = this.state;
+    const temas = {
+      'Natal': { sobre1: 'Natal Zeliê', titulo1: 'Coleção de Natal', sobre2: 'Edição de fim de ano', titulo2: 'Presentes prontos',
+        frase2: 'Kits montados com carinho, já com embalagem para presente. É só escolher: a gente embala e entrega.',
+        sobre3: 'Para as festas', titulo3: 'Maquiagem da estação', frase3: 'Brilho, cor e cuidado para as noites de fim de ano.',
+        fundo1: 'linear-gradient(170deg, #3A0A1C, #6E0A33 60%, #2A0612)', fundo2: 'linear-gradient(170deg, #5A1A2C, #8C2A45)', fundo3: 'linear-gradient(170deg, #6B3A2A, #A9674F)' },
+      'Dia das Mães': { sobre1: 'Maio', titulo1: 'Para quem cuida de você', sobre2: 'Dia das Mães', titulo2: 'Presentes prontos',
+        frase2: 'Autocuidado e carinho numa caixa só, com embalagem para presente.',
+        sobre3: 'Autocuidado', titulo3: 'Cuidados para ela', frase3: 'Hidratantes, body splash e pequenos mimos.',
+        fundo1: 'linear-gradient(170deg, #7A4F45, #B98B7A)', fundo2: 'linear-gradient(170deg, #9C6B5E, #C9A090)', fundo3: 'linear-gradient(170deg, #6B4A3A, #A98A70)' },
+      'Dia dos Namorados': { sobre1: '12 de junho', titulo1: 'Dia dos Namorados', sobre2: 'Para dois', titulo2: 'Presentes prontos',
+        frase2: 'Escolha o kit, a gente embala e entrega.',
+        sobre3: 'Perfumaria', titulo3: 'Perfumes e body splash', frase3: 'Para ficar na memória.',
+        fundo1: 'linear-gradient(170deg, #1A0A10, #4A0116 55%, #6E0A33)', fundo2: 'linear-gradient(170deg, #4A0116, #8C1A45)', fundo3: 'linear-gradient(170deg, #2A0A14, #6E0A33)' },
+    };
+    const t = temas[this.props.colecao ?? 'Natal'] || temas['Natal'];
+    const listas = {
+      'Pijamas': [['Pijama Feminino Oncinha Pink', '', 'R$ 79,90'], ['Pijama Poá', '', 'R$ 79,90'], ['Pijama Feminino Rosa Elegance', '', 'R$ 79,90'], ['Pijama Poá Verde Menta', '', 'R$ 79,90']],
+      'Cuidados': [['Hidratante Hidramais POP', '', 'R$ 10,90'], ['Hidratante Baunilha', '200 ml', 'R$ 39,90'], ['Sabonete Líquido Cereja', '250 ml', 'R$ 29,90'], ['Óleo Corporal', 'Pele macia e perfumada', 'R$ 44,90']],
+      'Maquiagem': [['Lip Gloss Panda – Brilho Labial', '', 'R$ 7,90'], ['Gloss Stick - Pink 21', '', 'R$ 10,00'], ['Batom Glass - Ruby Rose', '', 'R$ 5,00'], ['Máscara de Cílios 2 em 1', '', 'R$ 12,90']],
+    };
+    const abas = Object.keys(listas).map((nome) => ({ nome, marcada: s.aba === nome,
+      estilo: 'border: none; background: none; padding: 0 0 12px; cursor: pointer; font-family: Jost, sans-serif; font-size: 15px; color: #111111; border-bottom: ' + (s.aba === nome ? '2px solid #111111' : '1px solid #D6D6D6') + ';',
+      escolher: () => this.setState({ aba: nome }) }));
+    const card = ([nome, sub, preco]) => ({ nome, sub, preco });
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    return {
+      ...t, abas, abaAtual: s.aba.toLowerCase(),
+      accent: this.props.accent ?? '#6E0A33',
+      queridinhos: listas[s.aba].map(card),
+      kits: [['Kit Autocuidado Cereja', '', 'R$ 55,00'], ['Kit Autocuidado Mirtilo', '', 'R$ 55,00'], ['Kit Autocuidado Romã', '', 'R$ 55,00']].map(card),
+      destaques: [['Lip Gloss Panda – Brilho Labial', '', 'R$ 7,90'], ['Gloss Stick - Pink 21', '', 'R$ 10,00'], ['Batom Glass - Ruby Rose', '', 'R$ 5,00']].map(card),
+      botao2: 'Descubra os kits', botao3: 'Ver toda a maquiagem',
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -4,7 +4,6 @@ import { esc } from "../comum/formato.js";
 import { compararTamanhos } from "../comum/produto.js";
 import { estado } from "./estado.js";
 import { opcoesDoProduto, fotoDe, htmlFoto, htmlPreco } from "./regras.js";
-import { abrirProduto } from "./produto.js";
 
 const grade = document.getElementById("grade");
 
@@ -73,7 +72,7 @@ export function renderizarGrade() {
     const opcoes = opcoesDoProduto(p).filter((v) => v.estoque > 0);
     const resumo = opcoes.length > 1 ? `${opcoes.length} opções` : "";
     return `
-      <button class="card" data-produto="${p.id}" type="button">
+      <a class="card" href="produto.html?id=${p.id}">
         <div class="card-foto">${htmlFoto(fotoDe(p), p.nome)}</div>
         <div class="card-info">
           <div class="card-categoria">${esc(p.categorias?.nome || "")}</div>
@@ -81,7 +80,7 @@ export function renderizarGrade() {
           <div class="card-preco">${htmlPreco(p)}</div>
           ${resumo ? `<div class="card-opcoes">${resumo}</div>` : ""}
         </div>
-      </button>`;
+      </a>`;
   }).join("");
 }
 
@@ -103,8 +102,4 @@ export function configurarCatalogo() {
     renderizarGrade();
   });
 
-  grade.addEventListener("click", (e) => {
-    const card = e.target.closest("[data-produto]");
-    if (card) abrirProduto(Number(card.dataset.produto));
-  });
 }

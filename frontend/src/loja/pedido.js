@@ -13,6 +13,13 @@ try { querPresente = localStorage.getItem(CHAVE_PRESENTE) === "1"; } catch { /* 
 
 export const presenteEscolhido = () => querPresente;
 
+// Marca/desmarca e lembra no navegador (todas as caixinhas da página acompanham).
+export function definirPresente(sim) {
+  querPresente = sim;
+  document.querySelectorAll("[data-presente]").forEach((c) => { c.checked = sim; });
+  try { localStorage.setItem(CHAVE_PRESENTE, sim ? "1" : "0"); } catch { /* sem storage */ }
+}
+
 export function htmlOpcaoPresente(id) {
   return `<label class="opcao-presente" for="${id}">
     <input type="checkbox" id="${id}" data-presente ${querPresente ? "checked" : ""}>
@@ -74,9 +81,7 @@ export async function enviarInstagram(mensagem) {
 export function configurarPedido() {
   document.addEventListener("change", (e) => {
     if (!e.target.matches("[data-presente]")) return;
-    querPresente = e.target.checked;
-    document.querySelectorAll("[data-presente]").forEach((c) => { c.checked = querPresente; });
-    try { localStorage.setItem(CHAVE_PRESENTE, querPresente ? "1" : "0"); } catch { /* sem storage */ }
+    definirPresente(e.target.checked);
   });
 
   janelaInstagram.addEventListener("click", async (e) => {

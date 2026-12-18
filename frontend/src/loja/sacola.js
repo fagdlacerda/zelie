@@ -10,28 +10,13 @@ import { estado } from "./estado.js";
 import { fotoDe, htmlFoto } from "./regras.js";
 import { htmlOpcaoPresente, montarMensagem, enviarWhatsApp, enviarInstagram } from "./pedido.js";
 import { abrirPagamento, configurarPagamento } from "./pagamento.js";
+import { lerSacola, gravarSacola, somarNaSacola, totalDeItens } from "./sacola-guardada.js";
 
-const CHAVE_SACOLA = "zelie-sacola";
 const janelaSacola = document.getElementById("janela-sacola");
 let sacola = lerSacola();
 
-// O localStorage pode ter sido editado à mão: só aceita ids e quantidades inteiros.
-const idValido = (x) => Number.isInteger(x) && x > 0;
-
-function lerSacola() {
-  try {
-    const dados = JSON.parse(localStorage.getItem(CHAVE_SACOLA) || "[]");
-    if (!Array.isArray(dados)) return [];
-    return dados
-      .filter((i) => i && idValido(i.p) && (i.v === null || idValido(i.v)) && idValido(i.q))
-      .map((i) => ({ p: i.p, v: i.v, q: Math.min(i.q, 99) }));
-  } catch {
-    return [];
-  }
-}
-
 function salvarSacola() {
-  try { localStorage.setItem(CHAVE_SACOLA, JSON.stringify(sacola)); } catch { /* modo anônimo */ }
+  gravarSacola(sacola);
   atualizarContadorSacola();
 }
 
@@ -56,21 +41,15 @@ export function conciliarSacola() {
 }
 
 export function adicionarNaSacola(produto, variacao, qtd) {
-  const vId = variacao ? variacao.id : null;
-  const existente = sacola.find((i) => i.p === produto.id && i.v === vId);
-  const limite = variacao ? variacao.estoque : 99;
-  const atual = existente ? existente.q : 0;
-  const nova = Math.min(atual + qtd, limite);
-  if (existente) existente.q = nova;
-  else sacola.push({ p: produto.id, v: vId, q: nova });
+  const { limitado, limite } = somarNaSacola(sacola, produto, variacao, qtd);
   salvarSacola();
-  if (nova < atual + qtd) toast(`Adicionado! (limite de ${limite} pelo estoque)`);
+  if (limitado) toast(`Adicionado! (limite de ${limite} pelo estoque)`);
   else toast("Adicionado à sacola 💕");
   animarBotaoSacola();
 }
 
 export function atualizarContadorSacola() {
-  const total = sacola.reduce((s, i) => s + i.q, 0);
+  const total = totalDeItens(sacola);
   const el = document.getElementById("contador-sacola");
   el.textContent = total;
   el.hidden = total === 0;
@@ -133,7 +112,7 @@ function renderizarSacola() {
   rodape.hidden = false;
 }
 
-function abrirSacola() {
+export function abrirSacola() {
   conciliarSacola();
   renderizarSacola();
   janelaSacola.showModal();

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zeliê</title>
+  <meta name="description" content="Zeliê: moda, beleza e perfumaria escolhidas com carinho, em Goiânia.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/produto.css">
+</head>
+<body class="pagina-produto">
+  <a class="pular" href="#produto">Pular para o produto</a>
+
+  <div class="faixa-aviso">Goiânia e Aparecida: entrega no mesmo dia para pedidos até 16h</div>
+
+  <header class="pp-topo">
+    <div class="pp-topo-esq">
+      <button type="button" class="pp-icone" id="botao-menu" aria-label="Menu" aria-expanded="false" aria-controls="pp-menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+      </button>
+      <a class="pp-icone" href="catalogo.html#catalogo" aria-label="Buscar no catálogo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      </a>
+    </div>
+    <a class="pp-logo" href="./"><img src="/img/logo-bordo.png" alt="Zeliê — início" width="765" height="351"></a>
+    <a class="pp-sacola" href="catalogo.html#sacola" id="botao-sacola" aria-label="Sacola">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span id="contador-sacola"></span>
+    </a>
+    <nav class="pp-menu" id="pp-menu" hidden aria-label="Menu da loja"></nav>
+  </header>
+
+  <nav class="pp-caminho" aria-label="Você está em" id="caminho">
+    <a href="./">Início</a>
+  </nav>
+
+  <main id="produto" class="pp-produto" aria-live="polite">
+    <p class="pp-carregando">Carregando…</p>
+  </main>
+
+  <section class="pp-relacionados" id="relacionados" hidden aria-labelledby="titulo-relacionados">
+    <span class="pp-sobre">Descubra</span>
+    <h2 id="titulo-relacionados">Combina com você</h2>
+    <div class="pp-relacionados-grade" id="grade-relacionados"></div>
+  </section>
+
+  <section class="pp-vantagens" aria-label="Vantagens">
+    <div>Embalagem para presente</div>
+    <div>Pix ou cartão</div>
+    <div>Entrega no mesmo dia em Goiânia e Aparecida</div>
+  </section>
+
+  <footer class="pp-rodape">
+    <div class="pp-rodape-colunas">
+      <div>
+        <p class="pp-slogan">Sua essência em cada detalhe.</p>
+        <p class="pp-cinza">Moda, beleza e perfumaria escolhidas com carinho, em Goiânia.</p>
+      </div>
+      <div>
+        <span class="pp-rodape-titulo">Atendimento</span>
+        <span id="rodape-atendimento"></span>
+      </div>
+      <div>
+        <span class="pp-rodape-titulo">Informações</span>
+        <a href="catalogo.html#catalogo">Catálogo</a>
+        <a href="privacidade.html">Política de privacidade</a>
+      </div>
+    </div>
+    <div class="pp-rodape-base">
+      <span id="rodape-siga"></span>
+      <img src="/img/logo-bordo.png" alt="Zeliê" width="765" height="351">
+      <span>© <span id="ano"></span> Zeliê</span>
+    </div>
+  </footer>
+
+  <!-- celular: barra fixa com o botão de comprar -->
+  <div class="pp-barra" id="barra-comprar" hidden>
+    <button type="button" class="pp-botao-sacola" data-adicionar><span>Adicionar à sacola</span><span data-preco-botao></span></button>
+  </div>
+
+  <script type="module" src="/src/produto/main.js"></script>
+</body>
+</html>

@@ -52,14 +52,16 @@ function cabecalhosDeSeguranca(env) {
   };
 }
 
-// Páginas: a loja (index.html), o painel (admin.html), o pedido pago (pedido.html)
+// Páginas: a home (index.html), o catálogo com sacola e pagamento (catalogo.html), a página do produto (produto.html?id=N), o painel (admin.html), o pedido pago (pedido.html)
 // e a política de privacidade (privacidade.html).
 export default defineConfig(({ mode }) => ({
   plugins: [cabecalhosDeSeguranca(loadEnv(mode, import.meta.dirname, "VITE_"))],
   build: {
     rollupOptions: {
       input: {
-        loja: resolve(import.meta.dirname, "index.html"),
+        inicio: resolve(import.meta.dirname, "index.html"),
+        loja: resolve(import.meta.dirname, "catalogo.html"),
+        produto: resolve(import.meta.dirname, "produto.html"),
         painel: resolve(import.meta.dirname, "admin.html"),
         pedido: resolve(import.meta.dirname, "pedido.html"),
         privacidade: resolve(import.meta.dirname, "privacidade.html"),
