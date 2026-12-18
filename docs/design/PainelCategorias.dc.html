@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — painel: categorias</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+.rot{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#4A4A4A;font-weight:400}
+.campo{display:flex;flex-direction:column;gap:8px}
+.campo input{min-height:48px;padding:0 14px;border:1px solid #D6D6D6;background:#fff;font-family:'Jost',sans-serif;font-size:15px;font-weight:300;color:#111;box-sizing:border-box;width:100%}
+.ajuda{font-size:13px;color:#6B6B6B;line-height:1.5}
+.cartao{cursor:pointer;text-decoration:none;color:#111}
+.cartao:hover .nome{text-decoration:underline;text-underline-offset:4px}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1180px; box-sizing: border-box; display: flex; background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300">
+
+<aside style="flex: 0 0 248px; border-right: 1px solid #E8E8E8; padding: 32px 20px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 0 12px">
+<img src="{{logo}}" alt="Zeliê" style="width: 104px; height: auto">
+<span style="font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #6B6B6B">Painel</span>
+</div>
+<nav aria-label="Seções do painel" style="display: flex; flex-direction: column; gap: 2px; font-size: 15px">
+<a href="#pedidos" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; color: #4A4A4A; text-decoration: none">Pedidos do site <span style="min-width: 22px; height: 22px; border-radius: 11px; background: {{accent}}; color: #FFFFFF; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">2</span></a>
+<a href="#produtos" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Produtos</a>
+<a href="#estoque" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Estoque</a>
+<a href="#vendas" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Vendas</a>
+<a href="#categorias" aria-current="page" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; background: #F5F4F2; color: #111111; font-weight: 400; text-decoration: none">Categorias</a>
+</nav>
+</aside>
+
+<main style="flex: 1 1 0; min-width: 0; padding: 40px 56px 64px; display: flex; flex-direction: column; gap: 32px">
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 44px; line-height: 1.1">Categorias</h1>
+<p style="margin: 0; font-size: 15px; color: #6B6B6B">Clique numa categoria para ver os produtos dela</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 48px; align-items: start">
+
+<!-- Lista de categorias -->
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex">
+<input type="text" placeholder="Nova categoria" aria-label="Nome da nova categoria" style="flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid #D6D6D6; border-right: none; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 300">
+<button type="button" style="min-height: 48px; padding: 0 18px; border: none; background: #111111; color: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer">Criar</button>
+</div>
+<div role="listbox" aria-label="Categorias" style="display: flex; flex-direction: column; border-top: 1px solid #E8E8E8">
+<sc-for list="{{categorias}}" as="c" hint-placeholder-count="10">
+<button type="button" role="option" aria-selected="{{c.marcada}}" onClick="{{c.escolher}}" style="{{c.estilo}}"><span>{{c.nome}}</span><span style="font-size: 14px; color: {{c.corQtd}}">{{c.qtd}}</span></button>
+</sc-for>
+</div>
+</div>
+
+<!-- Detalhe da categoria -->
+<section style="display: flex; flex-direction: column; gap: 28px; min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid #E8E8E8; padding-bottom: 20px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 36px; line-height: 1.1">{{atual}}</h2>
+<span style="font-size: 15px; color: #6B6B6B">{{resumo}}</span>
+</div>
+<div style="display: flex; gap: 20px; align-items: center">
+<button type="button" style="min-height: 44px; border: none; background: none; font-family: 'Jost', sans-serif; font-size: 14px; color: #111111; text-decoration: underline; text-underline-offset: 5px; cursor: pointer">Renomear</button>
+<button type="button" disabled="{{temProdutos}}" title="{{dicaExcluir}}" style="{{estiloExcluir}}">Excluir</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 220px)) minmax(0, 1fr); gap: 16px; align-items: end">
+<div class="campo"><label class="rot" for="peso">Peso padrão (g)</label><input id="peso" value="{{peso}}" inputmode="numeric"></div>
+<div class="campo"><label class="rot" for="caixa">Itens por caixa</label><input id="caixa" value="{{caixa}}" inputmode="numeric"></div>
+<span class="ajuda" style="padding-bottom: 4px">Usados no cálculo do frete. O produto pode ter peso próprio na tela de editar.</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 16px">
+<span class="rot">Produtos nesta categoria</span>
+<sc-if value="{{temProdutos}}" hint-placeholder-val="true">
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 16px">
+<sc-for list="{{produtos}}" as="r" hint-placeholder-count="10">
+<a class="cartao" href="#editar" aria-label="Editar {{r.nome}}" style="display: flex; flex-direction: column; gap: 8px">
+<div style="position: relative">
+<div data-picture-slot style="width: 100%; aspect-ratio: 3 / 4; background: #F5F4F2"></div>
+<span style="{{r.estiloSelo}}">Escondido</span>
+</div>
+<span class="nome" style="font-size: 15px; line-height: 1.35">{{r.nome}}</span>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: {{accent}}">{{r.preco}}</span><span style="{{r.estiloEstoque}}">{{r.estoque}}</span></div>
+</a>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{vazia}}" hint-placeholder-val="false">
+<div style="border: 1px dashed #D6D6D6; padding: 48px; text-align: center; display: flex; flex-direction: column; gap: 16px; align-items: center">
+<span style="font-size: 16px">Nenhum produto nesta categoria.</span>
+<span class="ajuda">Dá para excluir a categoria, ou criar um produto já dentro dela.</span>
+<button type="button" style="min-height: 48px; padding: 0 24px; border: none; background: #111111; color: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer">+ Novo produto aqui</button>
+</div>
+</sc-if>
+</div>
+</section>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cat: 'Pijamas' };
+  }
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent ?? '#6E0A33';
+    const info = {
+      'Pijamas': [28, 0, 350, 2], 'Cuidados': [26, 4, 150, 8], 'Maquiagem': [21, 1, 50, 20], 'Kits': [16, 3, 500, 2],
+      'Fracionados': [12, 12, 80, 12], 'Body Splash': [10, 0, 320, 6], 'Fitness': [4, 1, 250, 3], 'Acessórios': [2, 0, 30, 30],
+      'Perfumes': [1, 0, 60, 15], 'Roupas': [0, 0, 300, 2],
+    };
+    const exemplos = {
+      'Pijamas': ['Pijama Cetim Lírio', 'Pijama Short Doll Rosa', 'Pijama Longo Xadrez', 'Pijama Cetim Rosa', 'Pijama Americano Listrado', 'Camisola Renda', 'Pijama Infantil Estrela', 'Robe Cetim', 'Pijama Moletom', 'Baby Doll Floral'],
+      'Cuidados': ['Hidratante Baunilha 200 ml', 'Sabonete Líquido Cereja', 'Esfoliante Coco', 'Óleo Corporal', 'Creme de Mãos', 'Hidratante Cereja'],
+      'Maquiagem': ['Máscara de Cílios 2 em 1', 'Batom Matte Nude', 'Gloss Rosé', 'Base Líquida', 'Paleta de Sombras', 'Blush Pêssego'],
+      'Kits': ['Kit Autocuidado Cereja', 'Kit Presente Rosa', 'Kit Spa', 'Kit Banho Baunilha'],
+      'Fracionados': ['Fracionado Baunilha 10 ml', 'Fracionado Cereja 10 ml', 'Fracionado Flor 10 ml'],
+      'Body Splash': ['Body Splash Cereja', 'Body Splash Baunilha', 'Body Splash Coco', 'Body Splash Flor'],
+      'Fitness': ['Top Fitness Preto', 'Legging Preta', 'Short Fitness', 'Top Fitness Rosa'],
+      'Acessórios': ['Máscara de Dormir Cetim', 'Scrunchie de Cetim'],
+      'Perfumes': ['Perfume Flor 50 ml'],
+      'Roupas': [],
+    };
+    const categorias = Object.keys(info).map((nome) => {
+      const m = s.cat === nome;
+      return { nome, qtd: info[nome][0], marcada: m ? 'true' : 'false', corQtd: m ? '#111111' : '#8A8A8A',
+        estilo: 'min-height: 52px; padding: 0 14px; display: flex; justify-content: space-between; align-items: center; border: none; border-bottom: 1px solid #E8E8E8; cursor: pointer; text-align: left; font-family: Jost, sans-serif; font-size: 16px; ' +
+          (m ? 'background: #F5F4F2; color: #111111; font-weight: 400; box-shadow: inset 2px 0 0 #111111;' : 'background: #FFFFFF; color: #333333; font-weight: 300;'),
+        escolher: () => this.setState({ cat: nome }) };
+    });
+    const [qtd, escondidos, peso, caixa] = info[s.cat];
+    const nomes = exemplos[s.cat];
+    const precos = ['R$ 189,90', 'R$ 129,90', 'R$ 59,90', 'R$ 39,90', 'R$ 24,90', 'R$ 89,90'];
+    const produtos = nomes.map((nome, i) => {
+      const est = [6, 2, 0, 4, 9, 1, 3, 5, 7, 2][i % 10];
+      const vis = i >= escondidos || i < nomes.length - escondidos;
+      return { nome, preco: precos[i % precos.length],
+        estoque: est === 0 ? 'Esgotado' : est + ' em estoque',
+        estiloEstoque: est === 0 ? 'color: ' + accent + ';' : est <= 2 ? 'color: #9A6B00;' : 'color: #6B6B6B;',
+        estiloSelo: (i < escondidos && s.cat === 'Fracionados') || (s.cat !== 'Fracionados' && i === nomes.length - 1 && escondidos > 0)
+          ? 'position: absolute; top: 8px; left: 8px; background: #6B6B6B; color: #FFFFFF; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px;'
+          : 'display: none;' };
+    });
+    const tem = qtd > 0;
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    return {
+      accent, categorias, produtos, atual: s.cat, peso, caixa,
+      resumo: tem ? qtd + ' produtos · ' + (qtd - escondidos) + ' aparecem na loja' + (nomes.length < qtd ? ' · mostrando ' + nomes.length + ' de exemplo' : '') : 'Nenhum produto',
+      temProdutos: tem, vazia: !tem,
+      dicaExcluir: tem ? 'Mova ou exclua os produtos desta categoria antes' : '',
+      estiloExcluir: 'min-height: 44px; padding: 0 18px; border: 1px solid ' + (tem ? '#E8E8E8' : accent) + '; background: #FFFFFF; font-family: Jost, sans-serif; font-size: 14px; color: ' + (tem ? '#B5B5B5' : accent) + '; cursor: ' + (tem ? 'not-allowed' : 'pointer') + ';',
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+    };
+  }
+}
+</script>
+</body>
+</html>

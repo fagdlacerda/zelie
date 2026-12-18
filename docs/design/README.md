@@ -1,0 +1,33 @@
+# Design (UX/UI) do novo visual da Zeliê
+
+Desenhos das telas, feitos antes de programar e aprovados tela por tela.
+Quadro online (privado): (link privado)
+
+| Nº | Tela | Computador | Celular | Situação |
+|---|---|---|---|---|
+| 1 | Guia de estilo | `Main.dc.html` | — | aprovado |
+| 2 | Loja · página do produto | `Produto.dc.html` | `ProdutoCelular.dc.html` | aprovado |
+| 3 | Painel · entrar | `PainelLogin.dc.html` | `CelLogin.dc.html` | aprovado |
+| 4 | Painel · pedidos do site | `Painel.dc.html` | `PainelCelular.dc.html`, `CelMais.dc.html` | aprovado |
+| 5 | Painel · produtos | `PainelProdutos.dc.html` | `CelProdutos.dc.html` | aprovado |
+| 6 | Painel · editar produto | `PainelProduto.dc.html` | `CelEditar.dc.html` | aprovado |
+| 7 | Painel · estoque | `PainelEstoque.dc.html` | `CelEstoque.dc.html` | aprovado |
+| 8 | Painel · vendas | `PainelVendas.dc.html` | `CelVendas.dc.html` | aprovado |
+| 9 | Painel · registrar venda | `PainelRegistrarVenda.dc.html` | `CelVender.dc.html`, `CelFechar.dc.html` | aprovado |
+| 10 | Painel · relatórios | `PainelRelatorios.dc.html` | `CelRelatorios.dc.html` | aprovado |
+| 11 | Painel · categorias | `PainelCategorias.dc.html` | `CelCategorias.dc.html`, `CelCategoria.dc.html` | aprovado |
+
+Os celulares do painel são cópias de um único modelo navegável (`_modelo_celular.html`, com `__TELA__` no lugar da tela inicial); cada cópia abre numa tela.
+
+`canvas.json` guarda a posição de cada tela no quadro.
+
+Os arquivos `.dc.html` são o formato do quadro de design: só abrem certinho dentro dele
+(usam `support.js` do quadro). Aqui no projeto servem de referência e histórico.
+Os endereços `/_blob/...` são o logo guardado no quadro; no site, o mesmo logo está em
+`frontend/public/img/logo-bordo.png` e `logo-preto.png`.
+
+Regras do visual (resumo):
+- Fundo branco, foto grande, letras finas. Bordô `#6E0A33` só em preço e botão principal; preto `#111111` nos outros botões.
+- Fontes: Cormorant Garamond (títulos) + Jost (todo o resto).
+- Botões retos, texto em maiúsculas espaçadas.
+- Aproveitar a largura da tela (menu lateral, colunas, grades); nada de tudo empilhado numa coluna só.

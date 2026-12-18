@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — página do produto</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#6E0A33}
+</style>
+</helmet>
+<div style="width: 100%; min-width: 1200px; box-sizing: border-box; background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300">
+
+<!-- Faixa de aviso -->
+<div style="background: #111111; color: #FFFFFF; text-align: center; padding: 12px 24px; font-size: 14px; font-weight: 400; letter-spacing: 0.02em">Goiânia e Aparecida: entrega no mesmo dia para pedidos até 16h</div>
+
+<!-- Topo -->
+<header style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; padding: 18px 32px; border-bottom: 1px solid #E8E8E8">
+<div style="display: flex; gap: 8px; align-items: center">
+<button type="button" aria-label="Menu" style="width: 44px; height: 44px; border: none; background: none; color: #111111; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+<button type="button" aria-label="Buscar" style="width: 44px; height: 44px; border: none; background: none; color: #111111; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+</div>
+<a href="#inicio" style="justify-self: center; display: block; line-height: 0"><img src="{{logo}}" alt="Zeliê — início" style="width: 116px; height: auto"></a>
+<button type="button" aria-label="Sacola (2 itens)" style="justify-self: end; height: 44px; border: none; background: none; color: #111111; cursor: pointer; display: flex; align-items: center; gap: 8px; font-family: 'Jost', sans-serif; font-size: 14px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>2</button>
+</header>
+
+<!-- Caminho -->
+<nav aria-label="Você está em" style="background: #F5F4F2; padding: 14px 32px; font-size: 14px; color: #6B6B6B; display: flex; gap: 10px">
+<a href="#inicio" style="color: #6B6B6B; text-decoration: none">Início</a><span aria-hidden="true">/</span>
+<a href="#pijamas" style="color: #6B6B6B; text-decoration: none">Pijamas</a><span aria-hidden="true">/</span>
+<span style="color: #111111">Pijama Cetim Lírio</span>
+</nav>
+
+<!-- Produto: fotos à esquerda, compra à direita -->
+<main style="display: flex; align-items: flex-start">
+<div style="flex: 0 0 57%; display: flex; flex-direction: column; gap: 12px">
+<div data-picture-slot style="width: 100%; aspect-ratio: 1 / 1; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 14px">Foto principal (fundo branco)</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 5; background: #EFEDEA; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 14px">Foto vestida / ambiente</div>
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 5; background: #EFEDEA; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 14px">Foto de detalhe</div>
+</div>
+</div>
+
+<div style="flex: 1 1 0; min-width: 0; padding: 96px 72px 64px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 10px; align-items: center">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 48px; line-height: 1.1">Pijama Cetim Lírio</h1>
+<p style="margin: 0; font-size: 17px; color: #6B6B6B">Short e blusa em cetim com acabamento em renda</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px; align-items: center">
+<p style="margin: 0; font-size: 16px; color: #4A4A4A">Este produto existe em 3 tamanhos</p>
+<div role="radiogroup" aria-label="Tamanho" style="display: flex; gap: 12px">
+<sc-for list="{{tamanhos}}" as="t" hint-placeholder-count="3">
+<button type="button" role="radio" aria-checked="{{t.marcado}}" disabled="{{t.esgotado}}" onClick="{{t.escolher}}" style="{{t.estilo}}">{{t.nome}}</button>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: #6B6B6B">G esgotado</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px; align-items: center">
+<p style="margin: 0; font-size: 16px; color: #4A4A4A">Cor: <span style="color: #111111">{{corNome}}</span></p>
+<div role="radiogroup" aria-label="Cor" style="display: flex; gap: 14px">
+<sc-for list="{{cores}}" as="c" hint-placeholder-count="3">
+<button type="button" role="radio" aria-checked="{{c.marcado}}" aria-label="{{c.nome}}" onClick="{{c.escolher}}" style="{{c.estilo}}"></button>
+</sc-for>
+</div>
+</div>
+
+<button type="button" style="width: 100%; max-width: 520px; min-height: 60px; padding: 0 24px; border: none; background: {{accent}}; color: #FFFFFF; display: flex; justify-content: space-between; align-items: center; font-family: 'Jost', sans-serif; font-size: 16px; font-weight: 400; cursor: pointer"><span>Adicionar à sacola</span><span>R$ 189,90</span></button>
+<button type="button" style="width: 100%; max-width: 520px; min-height: 52px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 400; cursor: pointer; margin-top: -14px">Pedir pelo WhatsApp</button>
+
+<label style="display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer">
+<input type="checkbox" style="width: 18px; height: 18px; accent-color: #111111"> Quero embalagem para presente
+</label>
+
+<div style="width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #6B6B6B; border-top: 1px solid #E8E8E8; padding-top: 20px">
+<span>Pix ou cartão em até 12x</span>
+<span>Frete calculado na sacola pelo CEP</span>
+</div>
+
+<!-- Abas -->
+<div style="width: 100%; max-width: 520px; text-align: left; display: flex; flex-direction: column; gap: 20px; margin-top: 12px">
+<div role="tablist" style="display: flex; gap: 32px; border-bottom: 1px solid #E8E8E8">
+<sc-for list="{{abas}}" as="a" hint-placeholder-count="3">
+<button type="button" role="tab" aria-selected="{{a.marcada}}" onClick="{{a.escolher}}" style="{{a.estilo}}">{{a.nome}}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 16px; line-height: 1.75; color: #333333; white-space: pre-line">{{textoAba}}</p>
+</div>
+</div>
+</main>
+
+<!-- Relacionados -->
+<section style="padding: 96px 0 72px; display: flex; flex-direction: column; align-items: center; gap: 12px">
+<span style="font-size: 14px; color: #6B6B6B">Descubra</span>
+<h2 style="margin: 0 0 36px; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 44px">Combina com você</h2>
+<div style="width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<a href="#produto" style="text-decoration: none; display: flex; flex-direction: column; gap: 16px; text-align: center">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 5; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 14px">Foto</div>
+<span style="font-size: 16px; color: #111111">Pijama Cetim Rosa</span><span style="font-size: 16px; color: {{accent}}; margin-top: -8px">R$ 179,90</span>
+</a>
+<a href="#produto" style="text-decoration: none; display: flex; flex-direction: column; gap: 16px; text-align: center">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 5; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 14px">Foto</div>
+<span style="font-size: 16px; color: #111111">Body Splash Cereja</span><span style="font-size: 16px; color: {{accent}}; margin-top: -8px">R$ 59,90</span>
+</a>
+<a href="#produto" style="text-decoration: none; display: flex; flex-direction: column; gap: 16px; text-align: center">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 5; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 14px">Foto</div>
+<span style="font-size: 16px; color: #111111">Máscara de Dormir Cetim</span><span style="font-size: 16px; color: {{accent}}; margin-top: -8px">R$ 39,90</span>
+</a>
+<a href="#produto" style="text-decoration: none; display: flex; flex-direction: column; gap: 16px; text-align: center">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 5; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 14px">Foto</div>
+<span style="font-size: 16px; color: #111111">Kit Autocuidado Cereja</span><span style="font-size: 16px; color: {{accent}}; margin-top: -8px">R$ 55,00</span>
+</a>
+</div>
+</section>
+
+<!-- Vantagens -->
+<section style="margin: 0 32px; border-top: 1px solid #E8E8E8; border-bottom: 1px solid #E8E8E8; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))">
+<div style="padding: 36px 32px; font-size: 17px; font-weight: 400">Embalagem para presente</div>
+<div style="padding: 36px 32px; font-size: 17px; font-weight: 400; border-left: 1px solid #E8E8E8">Pix ou cartão em até 12x</div>
+<div style="padding: 36px 32px; font-size: 17px; font-weight: 400; border-left: 1px solid #E8E8E8">Entrega no mesmo dia em Goiânia</div>
+</section>
+
+<!-- Rodapé -->
+<footer style="padding: 72px 32px 40px; display: flex; flex-direction: column; gap: 64px">
+<div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 30px">Sua essência em cada detalhe.</p>
+<p style="margin: 0; font-size: 15px; color: #6B6B6B; line-height: 1.6; max-width: 420px">Moda, beleza e perfumaria escolhidas com carinho, em Goiânia.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px; font-size: 15px">
+<span style="font-family: 'Cormorant Garamond', serif; font-size: 24px; margin-bottom: 8px">Atendimento</span>
+<a href="#whatsapp" style="color: #6B6B6B; text-decoration: none">WhatsApp</a>
+<a href="#instagram" style="color: #6B6B6B; text-decoration: none">Instagram</a>
+<a href="#email" style="color: #6B6B6B; text-decoration: none">E-mail</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px; font-size: 15px">
+<span style="font-family: 'Cormorant Garamond', serif; font-size: 24px; margin-bottom: 8px">Informações</span>
+<a href="#entregas" style="color: #6B6B6B; text-decoration: none">Entregas e frete</a>
+<a href="#trocas" style="color: #6B6B6B; text-decoration: none">Trocas e devoluções</a>
+<a href="#privacidade" style="color: #6B6B6B; text-decoration: none">Política de privacidade</a>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; border-top: 1px solid #E8E8E8; padding-top: 28px; font-size: 14px; color: #6B6B6B">
+<span>Siga: <a href="#instagram" style="color: #111111; text-decoration: none">Instagram</a></span>
+<img src="{{logo}}" alt="Zeliê" style="justify-self: center; width: 96px; height: auto">
+<span style="justify-self: end">© 2026 Zeliê</span>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111","#2B2B2B"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"$preview":{"width":1440,"height":3000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tamanho: 'M', cor: 'Champanhe', aba: 'Descrição' };
+  }
+  renderVals() {
+    const s = this.state;
+    const pilula = (marcado, esgotado) =>
+      'min-width: 64px; height: 48px; padding: 0 16px; border-radius: 6px; font-family: Jost, sans-serif; font-size: 15px; cursor: ' + (esgotado ? 'not-allowed' : 'pointer') + '; ' +
+      'background: #FFFFFF; color: ' + (esgotado ? '#B5B5B5' : '#111111') + '; ' +
+      'border: ' + (marcado ? '1.5px solid #111111' : '1px solid ' + (esgotado ? '#EDEDED' : '#D6D6D6')) + '; ' +
+      (esgotado ? 'text-decoration: line-through;' : '');
+    const tamanhos = [['P', false], ['M', false], ['G', true]].map(([nome, esgotado]) => ({
+      nome, esgotado, marcado: s.tamanho === nome,
+      estilo: pilula(s.tamanho === nome, esgotado),
+      escolher: () => { if (!esgotado) this.setState({ tamanho: nome }); },
+    }));
+    const cores = [['Champanhe', '#E9D9C3'], ['Rosa', '#E8B4C0'], ['Vinho', '#6E0A33']].map(([nome, hex]) => ({
+      nome, marcado: s.cor === nome,
+      estilo: 'width: 44px; height: 44px; border-radius: 50%; cursor: pointer; background: ' + hex + '; border: 3px solid #FFFFFF; box-shadow: 0 0 0 ' + (s.cor === nome ? '1.5px #111111' : '1px #D6D6D6') + ';',
+      escolher: () => this.setState({ cor: nome }),
+    }));
+    const textos = {
+      'Descrição': 'Conjunto de short e blusa em cetim, com alças finas e acabamento em renda.\n\nCaimento solto e toque gelado: ideal para os dias quentes de Goiânia.',
+      'Medidas': 'P: busto 84–88 cm · quadril 92–96 cm\nM: busto 89–94 cm · quadril 97–102 cm\nG: busto 95–100 cm · quadril 103–108 cm',
+      'Entrega e trocas': 'Goiânia e Aparecida: entrega no mesmo dia para pedidos até 16h, com frete combinado pelo WhatsApp.\nOutras cidades: Correios (PAC ou SEDEX), calculado na sacola.\n\nTroca em até 7 dias, com a etiqueta.',
+    };
+    const abas = Object.keys(textos).map((nome) => ({
+      nome, marcada: s.aba === nome,
+      estilo: 'border: none; background: none; padding: 0 0 12px; margin-bottom: -1px; cursor: pointer; font-family: Jost, sans-serif; font-size: 16px; ' +
+        (s.aba === nome ? 'color: #111111; border-bottom: 1.5px solid #111111;' : 'color: #8A8A8A; border-bottom: 1.5px solid transparent;'),
+      escolher: () => this.setState({ aba: nome }),
+    }));
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    return {
+      accent: this.props.accent ?? '#6E0A33',
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+      tamanhos, cores, abas, corNome: s.cor, textoAba: textos[s.aba],
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — painel: estoque</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+td{border-bottom:1px solid #EFEFEF;padding:10px 12px;font-weight:300;white-space:nowrap}
+th{border-bottom:1px solid #D6D6D6;padding:12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6B6B;font-weight:400;text-align:left;white-space:nowrap;cursor:pointer}
+.num{text-align:right}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#FAFAF9}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1180px; box-sizing: border-box; display: flex; background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300">
+
+<aside style="flex: 0 0 248px; border-right: 1px solid #E8E8E8; padding: 32px 20px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 0 12px">
+<img src="{{logo}}" alt="Zeliê" style="width: 104px; height: auto">
+<span style="font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #6B6B6B">Painel</span>
+</div>
+<nav aria-label="Seções do painel" style="display: flex; flex-direction: column; gap: 2px; font-size: 15px">
+<a href="#pedidos" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; color: #4A4A4A; text-decoration: none">Pedidos do site <span style="min-width: 22px; height: 22px; border-radius: 11px; background: {{accent}}; color: #FFFFFF; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">2</span></a>
+<a href="#produtos" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Produtos</a>
+<a href="#estoque" aria-current="page" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; background: #F5F4F2; color: #111111; font-weight: 400; text-decoration: none">Estoque</a>
+<a href="#vendas" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Vendas</a>
+<a href="#categorias" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Categorias</a>
+</nav>
+</aside>
+
+<main style="flex: 1 1 0; min-width: 0; padding: 40px 56px 64px; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 44px; line-height: 1.1">Estoque</h1>
+<p style="margin: 0; font-size: 15px; color: #6B6B6B">Uma linha por tamanho ou cor · clique numa linha para editar o produto</p>
+</div>
+<button type="button" style="min-height: 52px; padding: 0 28px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer">Baixar planilha</button>
+</div>
+
+<!-- Números -->
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #E8E8E8; border-bottom: 1px solid #E8E8E8">
+<sc-for list="{{numeros}}" as="n" hint-placeholder-count="5">
+<button type="button" onClick="{{n.clicar}}" style="{{n.estilo}}">
+<span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6B6B">{{n.nome}}</span>
+<span style="font-family: 'Cormorant Garamond', serif; font-size: 36px; line-height: 1; color: {{n.cor}}">{{n.valor}}</span>
+<span style="font-size: 13px; color: #6B6B6B">{{n.ajuda}}</span>
+</button>
+</sc-for>
+</div>
+
+<!-- Filtros -->
+<div role="radiogroup" aria-label="Tipo de produto" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{categorias}}" as="c" hint-placeholder-count="10">
+<button type="button" role="radio" aria-checked="{{c.marcada}}" onClick="{{c.escolher}}" style="{{c.estilo}}">{{c.nome}}</button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 12px; align-items: center">
+<div style="flex: 1 1 0; position: relative">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.4" aria-hidden="true" style="position: absolute; left: 14px; top: 15px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<input type="search" placeholder="Buscar produto ou opção" aria-label="Buscar" style="width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 16px 0 42px; border: 1px solid #D6D6D6; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 300">
+</div>
+<div role="radiogroup" aria-label="Mostrar" style="display: flex; border: 1px solid #D6D6D6">
+<sc-for list="{{situacoes}}" as="s" hint-placeholder-count="3">
+<button type="button" role="radio" aria-checked="{{s.marcada}}" onClick="{{s.escolher}}" style="{{s.estilo}}">{{s.nome}}</button>
+</sc-for>
+</div>
+</div>
+
+<!-- Tabela -->
+<table style="width: 100%; border-collapse: collapse; font-size: 15px">
+<thead><tr>
+<th style="width: 48px; cursor: default"></th><th>Produto ↑</th><th>Opção</th><th>Categoria</th><th class="num">Estoque</th><th class="num">Custo</th><th class="num">Venda</th><th class="num">Lucro/un.</th><th class="num">Margem</th><th class="num">Estoque a custo</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{linhas}}" as="l" hint-placeholder-count="10">
+<tr>
+<td><div data-picture-slot style="width: 40px; height: 52px; background: #F5F4F2"></div></td>
+<td>{{l.nome}}</td>
+<td style="color: #6B6B6B">{{l.opcao}}</td>
+<td style="color: #6B6B6B">{{l.cat}}</td>
+<td class="num"><span style="{{l.estiloEstoque}}">{{l.est}}</span></td>
+<td class="num">{{l.custo}}</td>
+<td class="num">{{l.preco}}</td>
+<td class="num">{{l.lucro}}</td>
+<td class="num" style="{{l.estiloMargem}}">{{l.margem}}</td>
+<td class="num" style="color: #6B6B6B">{{l.valor}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<p style="margin: 0; font-size: 13px; color: #6B6B6B">Clique no título de uma coluna para ordenar. Margem = lucro ÷ preço de venda. Linhas sem custo ficam fora das contas de investimento e lucro.</p>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cat: 'Todos', sit: 'Tudo' };
+  }
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent ?? '#6E0A33';
+    const AMARELO = '#9A6B00';
+    const numeros = [
+      { nome: 'Peças em estoque', valor: '412', ajuda: 'somando todas as opções', cor: '#111111' },
+      { nome: 'Investido', valor: 'R$ 9.870', ajuda: 'estoque a preço de custo', cor: '#111111' },
+      { nome: 'A preço de venda', valor: 'R$ 23.540', ajuda: 'se vender tudo', cor: '#111111' },
+      { nome: 'Lucro possível', valor: 'R$ 13.670', ajuda: 'venda − custo', cor: '#111111' },
+      { nome: 'Esgotadas', valor: '14', ajuda: 'clique para ver quais', cor: accent, sit: 'Esgotados' },
+    ].map((n, i) => ({ ...n,
+      estilo: 'padding: 22px 20px; display: flex; flex-direction: column; gap: 8px; text-align: left; border: none; background: ' + (n.sit && s.sit === n.sit ? '#F5F4F2' : '#FFFFFF') + '; font-family: Jost, sans-serif; ' + (i < 4 ? 'border-right: 1px solid #E8E8E8; cursor: default;' : 'cursor: pointer;'),
+      clicar: () => { if (n.sit) this.setState({ sit: s.sit === n.sit ? 'Tudo' : n.sit }); },
+    }));
+    const categorias = ['Todos', 'Pijamas', 'Cuidados', 'Maquiagem', 'Kits', 'Fracionados', 'Body Splash', 'Fitness', 'Acessórios', 'Perfumes'].map((nome) => {
+      const m = s.cat === nome;
+      return { nome, marcada: m ? 'true' : 'false',
+        estilo: 'min-height: 40px; padding: 0 16px; border-radius: 20px; cursor: pointer; font-family: Jost, sans-serif; font-size: 14px; ' +
+          (m ? 'background: #111111; color: #FFFFFF; border: 1px solid #111111;' : 'background: #FFFFFF; color: #111111; border: 1px solid #D6D6D6;'),
+        escolher: () => this.setState({ cat: nome }) };
+    });
+    const situacoes = ['Tudo', 'Estoque baixo', 'Esgotados'].map((nome) => {
+      const m = s.sit === nome;
+      return { nome, marcada: m ? 'true' : 'false',
+        estilo: 'min-height: 46px; padding: 0 18px; border: none; cursor: pointer; font-family: Jost, sans-serif; font-size: 14px; ' + (m ? 'background: #111111; color: #FFFFFF;' : 'background: #FFFFFF; color: #111111;'),
+        escolher: () => this.setState({ sit: nome }) };
+    });
+    const dadosLinhas = [
+      ['Body Splash Baunilha', '—', 'Body Splash', 2, 24.5, 59.9],
+      ['Body Splash Cereja', '—', 'Body Splash', 11, 24.5, 59.9],
+      ['Batom Matte Nude', '—', 'Maquiagem', 5, 9.8, 24.9],
+      ['Hidratante Baunilha', '200 ml', 'Cuidados', 7, 15.2, 39.9],
+      ['Kit Autocuidado Cereja', '—', 'Kits', 3, 33.6, 55],
+      ['Máscara de Cílios 2 em 1', '—', 'Maquiagem', 1, 6.47, 12.9],
+      ['Pijama Cetim Lírio', 'P / Champanhe', 'Pijamas', 2, 82, 189.9],
+      ['Pijama Cetim Lírio', 'M / Champanhe', 'Pijamas', 3, 82, 189.9],
+      ['Pijama Cetim Lírio', 'G / Champanhe', 'Pijamas', 0, 82, 189.9],
+      ['Pijama Short Doll', 'M / Rosa', 'Pijamas', 0, 48, 129.9],
+      ['Sabonete Líquido Cereja', '—', 'Cuidados', 0, null, 29.9],
+      ['Scrunchie de Cetim', '—', 'Acessórios', 9, 4.2, 14.9],
+      ['Top Fitness Preto', 'M', 'Fitness', 3, 28, 69.9],
+    ];
+    const r = (v) => v === null ? '—' : 'R$ ' + v.toFixed(2).replace('.', ',');
+    const linhas = dadosLinhas
+      .filter((l) => s.cat === 'Todos' || l[2] === s.cat)
+      .filter((l) => s.sit === 'Tudo' || (s.sit === 'Esgotados' ? l[3] === 0 : l[3] > 0 && l[3] <= 2))
+      .map(([nome, opcao, cat, est, custo, preco]) => {
+        const lucro = custo === null ? null : preco - custo;
+        const margem = lucro === null ? null : Math.round((lucro / preco) * 100);
+        return {
+          nome, opcao, cat, est: est === 0 ? 'Esgotado' : String(est),
+          estiloEstoque: est === 0 ? 'color: #FFFFFF; background: ' + accent + '; padding: 3px 8px; font-size: 13px;' : est <= 2 ? 'color: ' + AMARELO + '; font-weight: 400;' : '',
+          custo: r(custo), preco: r(preco), lucro: r(lucro),
+          margem: margem === null ? '—' : margem + '%',
+          estiloMargem: margem === null ? 'color: #6B6B6B;' : margem < 40 ? 'color: ' + AMARELO + ';' : '',
+          valor: custo === null ? '—' : r(custo * est),
+        };
+      });
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    return {
+      accent, numeros, categorias, situacoes, linhas,
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — painel: registrar venda</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+.rot{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#4A4A4A;font-weight:400}
+.campo{display:flex;flex-direction:column;gap:8px}
+.campo input{min-height:48px;padding:0 14px;border:1px solid #D6D6D6;background:#fff;font-family:'Jost',sans-serif;font-size:15px;font-weight:300;color:#111;box-sizing:border-box;width:100%}
+.ajuda{font-size:13px;color:#6B6B6B;line-height:1.5}
+.op{min-height:36px;padding:0 12px;border:1px solid #D6D6D6;background:#fff;font-family:'Jost',sans-serif;font-size:13px;cursor:pointer;color:#111}
+.op:hover{border-color:#111}
+.op[disabled]{color:#B5B5B5;border-color:#EDEDED;cursor:not-allowed;text-decoration:line-through}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1180px; box-sizing: border-box; display: flex; background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300">
+
+<aside style="flex: 0 0 248px; border-right: 1px solid #E8E8E8; padding: 32px 20px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 0 12px">
+<img src="{{logo}}" alt="Zeliê" style="width: 104px; height: auto">
+<span style="font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #6B6B6B">Painel</span>
+</div>
+<nav aria-label="Seções do painel" style="display: flex; flex-direction: column; gap: 2px; font-size: 15px">
+<a href="#pedidos" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; color: #4A4A4A; text-decoration: none">Pedidos do site <span style="min-width: 22px; height: 22px; border-radius: 11px; background: {{accent}}; color: #FFFFFF; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">2</span></a>
+<a href="#produtos" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Produtos</a>
+<a href="#estoque" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Estoque</a>
+<a href="#vendas" aria-current="page" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; background: #F5F4F2; color: #111111; font-weight: 400; text-decoration: none">Vendas</a>
+<a href="#relatorios" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Relatórios</a>
+<a href="#categorias" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Categorias</a>
+</nav>
+</aside>
+
+<main style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column">
+<div style="padding: 32px 56px 24px; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid #E8E8E8">
+<a href="#vendas" style="font-size: 14px; color: #6B6B6B; text-decoration: none">← Vendas</a>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 40px; line-height: 1.1">Registrar venda</h1>
+</div>
+
+<div style="flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr) 440px">
+
+<!-- Esquerda: escolher produtos -->
+<section style="padding: 32px 40px 48px 56px; display: flex; flex-direction: column; gap: 20px; border-right: 1px solid #E8E8E8; min-width: 0">
+<span class="rot">1 · O que vendeu?</span>
+<div style="position: relative">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.4" aria-hidden="true" style="position: absolute; left: 14px; top: 15px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<input type="search" placeholder="Buscar produto pelo nome" aria-label="Buscar produto" style="width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 16px 0 42px; border: 1px solid #D6D6D6; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 300">
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+<button type="button" onClick="{{c.escolher}}" style="{{c.estilo}}">{{c.nome}}</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{catalogo}}" as="p" hint-placeholder-count="6">
+<div style="display: flex; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #EFEFEF">
+<div data-picture-slot style="flex: 0 0 52px; height: 68px; background: #F5F4F2"></div>
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-size: 16px">{{p.nome}}</span><span style="font-size: 15px; color: {{accent}}">{{p.preco}}</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{p.opcoes}}" as="o" hint-placeholder-count="3">
+<button type="button" class="op" disabled="{{o.esgotada}}" onClick="{{o.add}}">{{o.rotulo}}</button>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+<span class="ajuda">Clique na opção (tamanho/cor) para colocar na venda. Opções esgotadas aparecem riscadas.</span>
+</section>
+
+<!-- Direita: a venda -->
+<section style="padding: 32px 56px 32px 40px; display: flex; flex-direction: column; gap: 26px; background: #FCFCFB">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span class="rot">2 · Itens da venda</span>
+<sc-if value="{{vazia}}" hint-placeholder-val="false">
+<div style="border: 1px dashed #D6D6D6; padding: 28px; text-align: center; font-size: 15px; color: #6B6B6B">Escolha os produtos ao lado</div>
+</sc-if>
+<sc-for list="{{itens}}" as="i" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid #E8E8E8">
+<div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-size: 15px">{{i.nome}}</span><button type="button" aria-label="Tirar da venda" onClick="{{i.tirar}}" style="width: 32px; height: 32px; border: none; background: none; font-size: 18px; color: #6B6B6B; cursor: pointer">×</button></div>
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="display: flex; border: 1px solid #D6D6D6">
+<button type="button" aria-label="Menos um" onClick="{{i.menos}}" style="width: 40px; height: 40px; border: none; background: #FFFFFF; font-size: 18px; cursor: pointer">−</button>
+<span style="width: 36px; display: flex; align-items: center; justify-content: center; font-size: 15px">{{i.q}}</span>
+<button type="button" aria-label="Mais um" onClick="{{i.mais}}" style="width: 40px; height: 40px; border: none; background: #FFFFFF; font-size: 18px; cursor: pointer">+</button>
+</div>
+<span style="font-size: 13px; color: #6B6B6B">×</span>
+<input aria-label="Preço unitário" value="{{i.preco}}" style="width: 96px; min-height: 40px; padding: 0 10px; border: 1px solid #D6D6D6; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 300; box-sizing: border-box">
+<span style="margin-left: auto; font-size: 15px">{{i.sub}}</span>
+</div>
+<span style="font-size: 12px; color: #8A8A8A">{{i.estoque}}</span>
+</div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 4px"><span style="font-size: 16px">Total</span><span style="font-family: 'Cormorant Garamond', serif; font-size: 34px; color: {{accent}}">{{total}}</span></div>
+<span class="ajuda" style="text-align: right; margin-top: -10px">Lucro estimado: {{lucro}}</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span class="rot">3 · Onde vendeu</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{canais}}" as="c" hint-placeholder-count="5">
+<button type="button" role="radio" aria-checked="{{c.marcado}}" onClick="{{c.escolher}}" style="{{c.estilo}}">{{c.nome}}</button>
+</sc-for>
+<button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px dashed #B5B5B5; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 14px; color: #4A4A4A; cursor: pointer">+ Novo canal</button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span class="rot">4 · Pagamento</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{pagamentos}}" as="c" hint-placeholder-count="5">
+<button type="button" role="radio" aria-checked="{{c.marcado}}" onClick="{{c.escolher}}" style="{{c.estilo}}">{{c.nome}}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px">
+<div class="campo"><label class="rot" for="data">Data</label><input id="data" value="17/12/2026"></div>
+<div class="campo"><label class="rot" for="cli">Cliente (opcional)</label><input id="cli" placeholder="Nome"></div>
+</div>
+<div class="campo"><label class="rot" for="obs">Observação (opcional)</label><input id="obs" placeholder="Ex.: desconto de aniversário"></div>
+
+<button type="button" style="min-height: 56px; border: none; background: {{accent}}; color: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 14px; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer">Registrar e baixar estoque</button>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      cat: 'Todos', canal: 'Vitrine no Uber', pag: 'Pix',
+      itens: [
+        { id: 'lirio-M', nome: 'Pijama Cetim Lírio (M / Champanhe)', q: 1, preco: 189.9, custo: 82, est: 3 },
+        { id: 'splash', nome: 'Body Splash Cereja', q: 2, preco: 59.9, custo: 24.5, est: 11 },
+      ],
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent ?? '#6E0A33';
+    const r = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
+    const pilula = (m) => 'min-height: 40px; padding: 0 16px; border-radius: 20px; cursor: pointer; font-family: Jost, sans-serif; font-size: 14px; ' +
+      (m ? 'background: #111111; color: #FFFFFF; border: 1px solid #111111;' : 'background: #FFFFFF; color: #111111; border: 1px solid #D6D6D6;');
+    const cats = ['Todos', 'Pijamas', 'Body Splash', 'Maquiagem', 'Cuidados', 'Acessórios'].map((nome) => ({
+      nome, estilo: pilula(s.cat === nome).replace('min-height: 40px', 'min-height: 36px'), escolher: () => this.setState({ cat: nome }) }));
+    const base = [
+      { nome: 'Pijama Cetim Lírio', cat: 'Pijamas', preco: 189.9, custo: 82, ops: [['P / Champanhe', 2], ['M / Champanhe', 3], ['G / Champanhe', 0]] },
+      { nome: 'Pijama Short Doll', cat: 'Pijamas', preco: 129.9, custo: 48, ops: [['P / Rosa', 1], ['M / Rosa', 0], ['G / Rosa', 1]] },
+      { nome: 'Body Splash Cereja', cat: 'Body Splash', preco: 59.9, custo: 24.5, ops: [['Unidade', 11]] },
+      { nome: 'Body Splash Baunilha', cat: 'Body Splash', preco: 59.9, custo: 24.5, ops: [['Unidade', 2]] },
+      { nome: 'Batom Matte Nude', cat: 'Maquiagem', preco: 24.9, custo: 9.8, ops: [['Unidade', 5]] },
+      { nome: 'Hidratante Baunilha', cat: 'Cuidados', preco: 39.9, custo: 15.2, ops: [['200 ml', 7]] },
+      { nome: 'Scrunchie de Cetim', cat: 'Acessórios', preco: 14.9, custo: 4.2, ops: [['Unidade', 9]] },
+    ];
+    const adicionar = (p, rot, est) => {
+      const id = p.nome + '|' + rot;
+      const ja = s.itens.find((i) => i.id === id);
+      const itens = ja
+        ? s.itens.map((i) => i.id === id ? { ...i, q: Math.min(i.q + 1, i.est) } : i)
+        : s.itens.concat([{ id, nome: p.nome + (rot === 'Unidade' ? '' : ' (' + rot + ')'), q: 1, preco: p.preco, custo: p.custo, est }]);
+      this.setState({ itens });
+    };
+    const catalogo = base.filter((p) => s.cat === 'Todos' || p.cat === s.cat).map((p) => ({
+      nome: p.nome, preco: r(p.preco),
+      opcoes: p.ops.map(([rot, est]) => ({
+        rotulo: rot === 'Unidade' ? '+ Adicionar · ' + est + ' em estoque' : '+ ' + rot + ' · ' + est,
+        esgotada: est === 0, add: () => { if (est > 0) adicionar(p, rot, est); } })),
+    }));
+    const muda = (id, f) => this.setState({ itens: s.itens.map((i) => i.id === id ? f(i) : i) });
+    const itens = s.itens.map((i) => ({
+      nome: i.nome, q: i.q, preco: i.preco.toFixed(2).replace('.', ','), sub: r(i.q * i.preco),
+      estoque: i.q >= i.est ? 'Todo o estoque desta opção (' + i.est + ')' : 'Sobram ' + (i.est - i.q) + ' em estoque',
+      menos: () => muda(i.id, (x) => ({ ...x, q: Math.max(1, x.q - 1) })),
+      mais: () => muda(i.id, (x) => ({ ...x, q: Math.min(x.est, x.q + 1) })),
+      tirar: () => this.setState({ itens: s.itens.filter((x) => x.id !== i.id) }),
+    }));
+    const total = s.itens.reduce((a, i) => a + i.q * i.preco, 0);
+    const lucro = s.itens.reduce((a, i) => a + i.q * (i.preco - i.custo), 0);
+    const canais = ['WhatsApp', 'Instagram', 'Presencial', 'Vitrine no Uber', 'Outro'].map((nome) => ({
+      nome, marcado: s.canal === nome ? 'true' : 'false', estilo: pilula(s.canal === nome), escolher: () => this.setState({ canal: nome }) }));
+    const pagamentos = ['Pix', 'Dinheiro', 'Crédito', 'Débito', 'Outro'].map((nome) => ({
+      nome, marcado: s.pag === nome ? 'true' : 'false', estilo: pilula(s.pag === nome), escolher: () => this.setState({ pag: nome }) }));
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    return {
+      accent, cats, catalogo, itens, canais, pagamentos,
+      vazia: s.itens.length === 0, total: r(total),
+      lucro: r(lucro) + (total > 0 ? ' (' + Math.round((lucro / total) * 100) + '%)' : ''),
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+    };
+  }
+}
+</script>
+</body>
+</html>

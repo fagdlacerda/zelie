@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — painel: entrar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+.campo{display:flex;flex-direction:column;gap:8px}
+.campo label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#4A4A4A;font-weight:400}
+.campo input{min-height:52px;padding:0 16px;border:1px solid #D6D6D6;background:#fff;font-family:'Jost',sans-serif;font-size:16px;font-weight:300;color:#111;box-sizing:border-box;width:100%}
+.campo input:focus{outline:none;border-color:#111}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300">
+
+<!-- Foto -->
+<div data-picture-slot style="background: #EFEDEA; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 14px">Foto da loja ou de um produto (com fundo)</div>
+
+<!-- Formulário -->
+<div style="display: flex; flex-direction: column; justify-content: center; padding: 0 120px; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<img src="{{logo}}" alt="Zeliê" style="width: 150px; height: auto">
+<span style="font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #6B6B6B">Painel das donas</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 44px; line-height: 1.1">Bem-vinda de volta</h1>
+<p style="margin: 0; font-size: 16px; color: #6B6B6B">Entre com seu e-mail e senha.</p>
+</div>
+<form style="display: flex; flex-direction: column; gap: 20px" onSubmit="{{entrar}}">
+<div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" placeholder="voce@exemplo.com"></div>
+<div class="campo">
+<label for="senha">Senha</label>
+<div style="position: relative">
+<input id="senha" type="{{tipoSenha}}" autocomplete="current-password" value="senhaexemplo" style="padding-right: 84px">
+<button type="button" onClick="{{alternarSenha}}" style="position: absolute; right: 6px; top: 6px; height: 40px; padding: 0 12px; border: none; background: none; font-family: 'Jost', sans-serif; font-size: 13px; color: #4A4A4A; text-decoration: underline; text-underline-offset: 4px; cursor: pointer">{{textoSenha}}</button>
+</div>
+</div>
+<sc-if value="{{erro}}" hint-placeholder-val="false">
+<p role="alert" style="margin: 0; padding: 12px 14px; border-left: 2px solid {{accent}}; background: #FBF5F7; font-size: 14px; color: #111111">E-mail ou senha incorretos. Confira e tente de novo.</p>
+</sc-if>
+<button type="submit" style="min-height: 56px; margin-top: 8px; border: none; background: #111111; color: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 14px; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer">Entrar</button>
+</form>
+<a href="#loja" style="font-size: 14px; color: #6B6B6B">← Voltar para a loja</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"mostrarErro":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ver: false, tentou: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    return {
+      accent: this.props.accent ?? '#6E0A33',
+      erro: !!this.props.mostrarErro || s.tentou,
+      tipoSenha: s.ver ? 'text' : 'password',
+      textoSenha: s.ver ? 'Esconder' : 'Mostrar',
+      alternarSenha: () => this.setState({ ver: !s.ver }),
+      entrar: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ tentou: true }); },
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — painel: produto</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+.campo{display:flex;flex-direction:column;gap:8px}
+.campo label,.rot{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#4A4A4A;font-weight:400}
+.campo input,.campo select,.campo textarea,.cel{min-height:48px;padding:0 14px;border:1px solid #D6D6D6;background:#fff;font-family:'Jost',sans-serif;font-size:15px;font-weight:300;color:#111;box-sizing:border-box;width:100%}
+.campo textarea{padding:12px 14px;min-height:120px;resize:vertical}
+.ajuda{font-size:13px;color:#6B6B6B;line-height:1.5}
+.cel{min-height:44px;padding:0 10px}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1180px; box-sizing: border-box; display: flex; background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300">
+
+<aside style="flex: 0 0 248px; border-right: 1px solid #E8E8E8; padding: 32px 20px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 0 12px">
+<img src="{{logo}}" alt="Zeliê" style="width: 104px; height: auto">
+<span style="font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #6B6B6B">Painel</span>
+</div>
+<nav aria-label="Seções do painel" style="display: flex; flex-direction: column; gap: 2px; font-size: 15px">
+<a href="#pedidos" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; color: #4A4A4A; text-decoration: none">Pedidos do site <span style="min-width: 22px; height: 22px; border-radius: 11px; background: {{accent}}; color: #FFFFFF; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">2</span></a>
+<a href="#produtos" aria-current="page" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; background: #F5F4F2; color: #111111; font-weight: 400; text-decoration: none">Produtos</a>
+<a href="#estoque" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Estoque</a>
+<a href="#vendas" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Vendas</a>
+<a href="#categorias" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Categorias</a>
+</nav>
+</aside>
+
+<main style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column">
+<div style="padding: 32px 56px 24px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid #E8E8E8">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<a href="#produtos" style="font-size: 14px; color: #6B6B6B; text-decoration: none">← Produtos</a>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 40px; line-height: 1.1">Pijama Cetim Lírio</h1>
+</div>
+<button type="button" role="switch" aria-checked="{{visivel}}" onClick="{{alternarVisivel}}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; border: none; background: none; cursor: pointer; font-family: 'Jost', sans-serif; font-size: 15px; color: #111111">
+<span style="{{estiloTrilho}}"><span style="{{estiloBolinha}}"></span></span>{{textoVisivel}}
+</button>
+</div>
+
+<div style="flex: 1 1 auto; padding: 36px 56px 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 56px">
+
+<!-- Coluna 1: dados -->
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div class="campo"><label for="nome">Nome</label><input id="nome" value="Pijama Cetim Lírio"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div class="campo"><label for="preco">Preço de venda (R$)</label><input id="preco" value="189,90" inputmode="decimal"></div>
+<div class="campo"><label for="custo">Preço de custo (R$)</label><input id="custo" value="82,00" inputmode="decimal"></div>
+</div>
+<div style="background: #F5F4F2; padding: 14px 16px; font-size: 15px; display: flex; justify-content: space-between"><span>Lucro por peça</span><span><strong style="font-weight: 400; color: {{accent}}">R$ 107,90</strong> · margem 57%</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div class="campo"><label for="cat">Categoria</label><select id="cat"><option>Pijamas</option><option>Maquiagem</option><option>Perfumaria</option></select></div>
+<div class="campo"><label for="rot">Nome da 2ª opção</label><select id="rot"><option>Cor</option><option>Fragrância</option><option>Modelo</option><option>Sabor</option></select></div>
+</div>
+<div class="campo"><label for="peso">Peso para o frete (gramas)</label><input id="peso" placeholder="Vazio = peso padrão da categoria" inputmode="numeric"><span class="ajuda">Só preencha se for bem mais pesado ou leve que os outros da categoria.</span></div>
+<div class="campo"><label for="desc">Descrição</label><textarea id="desc">Conjunto de short e blusa em cetim, com alças finas e acabamento em renda.</textarea></div>
+</div>
+
+<!-- Coluna 2: fotos + opções -->
+<div style="display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span class="rot">Fotos</span><span class="ajuda">A primeira é a principal · arraste para reordenar</span></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div style="position: relative"><div data-picture-slot style="aspect-ratio: 3 / 4; background: #F5F4F2; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #6B6B6B">Principal</div><span style="position: absolute; top: 8px; left: 8px; background: #111111; color: #FFFFFF; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px">Principal</span></div>
+<div data-picture-slot style="aspect-ratio: 3 / 4; background: #EFEDEA; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #6B6B6B">Foto 2</div>
+<div data-picture-slot style="aspect-ratio: 3 / 4; background: #EFEDEA; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #6B6B6B">Foto 3</div>
+<button type="button" style="aspect-ratio: 3 / 4; border: 1px dashed #B5B5B5; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 14px; color: #4A4A4A; cursor: pointer">+ Adicionar fotos</button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span class="rot">Opções e estoque</span>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{addPMG}}" style="min-height: 40px; padding: 0 14px; border: 1px solid #D6D6D6; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 14px; cursor: pointer">+ P, M, G</button>
+<button type="button" onClick="{{addOpcao}}" style="min-height: 40px; padding: 0 14px; border: 1px solid #D6D6D6; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 14px; cursor: pointer">+ Opção</button>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: 0.7fr 1.2fr 0.8fr 1fr 1fr 44px; gap: 8px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #6B6B6B; padding-bottom: 4px">
+<span>Tamanho</span><span>Cor</span><span>Estoque</span><span>Preço*</span><span>Custo*</span><span></span>
+</div>
+<sc-for list="{{opcoes}}" as="o" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 0.7fr 1.2fr 0.8fr 1fr 1fr 44px; gap: 8px; align-items: center">
+<input class="cel" aria-label="Tamanho" value="{{o.tam}}">
+<input class="cel" aria-label="Cor" value="{{o.cor}}">
+<input class="cel" aria-label="Estoque" value="{{o.est}}" inputmode="numeric">
+<input class="cel" aria-label="Preço da opção" placeholder="189,90">
+<input class="cel" aria-label="Custo da opção" placeholder="82,00">
+<button type="button" aria-label="Remover opção" onClick="{{o.remover}}" style="width: 44px; height: 44px; border: none; background: none; font-size: 20px; color: #6B6B6B; cursor: pointer">×</button>
+</div>
+</sc-for>
+<span class="ajuda">* Vazio = usa o preço e o custo do produto. Sem nenhuma opção, o produto não controla estoque.</span>
+</div>
+</div>
+</div>
+
+<!-- Barra de salvar -->
+<div style="position: sticky; bottom: 0; background: #FFFFFF; border-top: 1px solid #E8E8E8; padding: 16px 56px; display: flex; justify-content: space-between; align-items: center">
+<button type="button" style="min-height: 44px; border: none; background: none; font-family: 'Jost', sans-serif; font-size: 14px; color: #6B6B6B; text-decoration: underline; text-underline-offset: 5px; cursor: pointer">Excluir produto</button>
+<div style="display: flex; gap: 12px">
+<button type="button" style="min-height: 48px; padding: 0 28px; border: 1px solid #111111; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 14px; cursor: pointer">Cancelar</button>
+<button type="button" style="min-height: 48px; padding: 0 36px; border: none; background: {{accent}}; color: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 14px; font-weight: 400; cursor: pointer">Salvar</button>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { visivel: true, opcoes: [['P', 'Champanhe', '2'], ['M', 'Champanhe', '3'], ['G', 'Champanhe', '0']] };
+  }
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent ?? '#6E0A33';
+    const opcoes = s.opcoes.map(([tam, cor, est], i) => ({
+      tam, cor, est,
+      remover: () => this.setState({ opcoes: s.opcoes.filter((_, j) => j !== i) }),
+    }));
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    return {
+      accent, opcoes,
+      visivel: s.visivel ? 'true' : 'false',
+      textoVisivel: s.visivel ? 'Aparece na loja' : 'Escondido da loja',
+      estiloTrilho: 'width: 44px; height: 24px; border-radius: 12px; position: relative; display: inline-block; background: ' + (s.visivel ? accent : '#C8C8C8') + ';',
+      estiloBolinha: 'position: absolute; top: 3px; left: ' + (s.visivel ? '23px' : '3px') + '; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF;',
+      alternarVisivel: () => this.setState({ visivel: !s.visivel }),
+      addPMG: () => this.setState({ opcoes: s.opcoes.concat([['P', '', ''], ['M', '', ''], ['G', '', '']]) }),
+      addOpcao: () => this.setState({ opcoes: s.opcoes.concat([['', '', '']]) }),
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+    };
+  }
+}
+</script>
+</body>
+</html>

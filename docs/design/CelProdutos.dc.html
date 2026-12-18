@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — painel no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+.rot{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6B6B6B;font-weight:400}
+.trilho{scrollbar-width:none}.trilho::-webkit-scrollbar{display:none}
+.tit{margin:0;font-family:'Cormorant Garamond',serif;font-weight:400;font-size:32px;line-height:1.1}
+.cx{display:flex;flex-direction:column;gap:6px}
+.cx label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#4A4A4A;font-weight:400}
+.cx input,.cx select,.cx textarea{min-height:46px;padding:0 12px;border:1px solid #D6D6D6;background:#fff;font-family:'Jost',sans-serif;font-size:15px;font-weight:300;color:#111;box-sizing:border-box;width:100%}
+.cx textarea{padding:10px 12px;min-height:90px}
+.voltar{border:none;background:none;padding:0;font-family:'Jost',sans-serif;font-size:14px;color:#6B6B6B;cursor:pointer;text-align:left;min-height:32px}
+.pri{min-height:52px;border:none;font-family:'Jost',sans-serif;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#fff;cursor:pointer;width:100%}
+.lin{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #EFEFEF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300; overflow: hidden">
+
+<!-- LOGIN -->
+<sc-if value="{{emLogin}}" hint-placeholder-val="false">
+<div style="flex: 1 1 auto; display: flex; flex-direction: column">
+<div data-picture-slot style="flex: 0 0 230px; background: #EFEDEA; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 13px">Foto da loja</div>
+<div style="padding: 28px 24px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 8px"><img src="{{logo}}" alt="Zeliê" style="width: 110px; height: auto"><span class="rot">Painel das donas</span></div>
+<h1 class="tit">Bem-vinda de volta</h1>
+<div class="cx"><label for="le">E-mail</label><input id="le" type="email" placeholder="voce@exemplo.com"></div>
+<div class="cx"><label for="ls">Senha</label><input id="ls" type="password" value="senhaexemplo"></div>
+<button type="button" class="pri" style="background: #111111" onClick="{{entrar}}">Entrar</button>
+<a href="#loja" style="font-size: 14px; color: #6B6B6B">← Voltar para a loja</a>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{comApp}}" hint-placeholder-val="true">
+<header style="flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid #E8E8E8">
+<img src="{{logo}}" alt="Zeliê" style="width: 72px; height: auto">
+<span class="rot">Painel</span>
+</header>
+</sc-if>
+
+<div style="flex: 1 1 auto; overflow-y: auto; min-height: 0; display: {{displayConteudo}}">
+
+<!-- PEDIDOS -->
+<sc-if value="{{emPedidos}}" hint-placeholder-val="true">
+<div style="padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 16px">
+<h1 class="tit">Pedidos do site</h1>
+<div class="trilho" style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+<sc-for list="{{filtros}}" as="f" hint-placeholder-count="5"><button type="button" onClick="{{f.escolher}}" style="{{f.estilo}}">{{f.nome}}</button></sc-for>
+</div>
+<sc-for list="{{pedidos}}" as="p" hint-placeholder-count="2">
+<article style="border: 1px solid #E8E8E8; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-weight: 500; font-size: 17px">Pedido nº {{p.n}}</strong><span style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px; color: #FFFFFF; background: {{accent}}">Pago</span></div>
+<span style="font-size: 13px; color: #6B6B6B">{{p.quando}} · {{p.pag}}</span>
+<span style="font-size: 15px">{{p.cliente}}</span>
+<span style="font-size: 14px; color: #4A4A4A">{{p.itens}}</span>
+<span style="font-size: 13px; color: #6B6B6B">{{p.endereco}}</span>
+<div style="display: flex; justify-content: space-between; font-size: 14px; color: #6B6B6B"><span>{{p.frete}}</span><span style="color: {{accent}}; font-size: 16px">{{p.total}}</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px">
+<a href="#whatsapp" style="min-height: 44px; border: 1px solid #111111; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #111111; text-decoration: none">WhatsApp</a>
+<button type="button" style="min-height: 44px; border: none; background: #111111; color: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 14px">Marcar enviado</button>
+</div>
+</article>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- PRODUTOS -->
+<sc-if value="{{emProdutos}}" hint-placeholder-val="false">
+<div style="padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h1 class="tit">Produtos</h1><button type="button" onClick="{{novoProduto}}" style="min-height: 40px; padding: 0 14px; border: none; background: #111111; color: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase">+ Novo</button></div>
+<input type="search" placeholder="Buscar pelo nome" aria-label="Buscar produto" style="min-height: 44px; padding: 0 14px; border: 1px solid #D6D6D6; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 300">
+<div class="trilho" style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="6"><button type="button" onClick="{{c.escolher}}" style="{{c.estilo}}">{{c.nome}} <span style="opacity: 0.6">{{c.qtd}}</span></button></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px">
+<sc-for list="{{produtos}}" as="r" hint-placeholder-count="6">
+<button type="button" onClick="{{r.abrir}}" style="display: flex; flex-direction: column; gap: 6px; border: none; background: none; padding: 0; text-align: left; font-family: 'Jost', sans-serif; color: #111111; cursor: pointer">
+<div style="position: relative; width: 100%"><div data-picture-slot style="width: 100%; aspect-ratio: 3 / 4; background: #F5F4F2"></div><span style="{{r.estiloSelo}}">Escondido</span></div>
+<span style="font-size: 14px; line-height: 1.3; font-weight: 300">{{r.nome}}</span>
+<div style="display: flex; justify-content: space-between; width: 100%; font-size: 13px; font-weight: 300"><span style="color: {{accent}}">{{r.preco}}</span><span style="{{r.estiloEst}}">{{r.est}}</span></div>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- EDITAR PRODUTO -->
+<sc-if value="{{emEditar}}" hint-placeholder-val="false">
+<div style="padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 18px">
+<button type="button" class="voltar" onClick="{{irProdutos}}">← Produtos</button>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<h1 class="tit" style="font-size: 28px">Pijama Cetim Lírio</h1>
+<button type="button" role="switch" aria-checked="{{visivelTxt}}" aria-label="Aparece na loja" onClick="{{alternarVisivel}}" style="flex: 0 0 auto; border: none; background: none; padding: 0; cursor: pointer"><span style="{{estiloTrilho}}"><span style="{{estiloBolinha}}"></span></span></button>
+</div>
+<span style="font-size: 13px; color: #6B6B6B; margin-top: -12px">{{textoVisivel}}</span>
+<div class="trilho" style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+<div style="position: relative; flex: 0 0 120px"><div data-picture-slot style="height: 160px; background: #F5F4F2"></div><span style="position: absolute; top: 6px; left: 6px; background: #111111; color: #FFFFFF; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 6px">Principal</span></div>
+<div data-picture-slot style="flex: 0 0 120px; height: 160px; background: #EFEDEA"></div>
+<div data-picture-slot style="flex: 0 0 120px; height: 160px; background: #EFEDEA"></div>
+<button type="button" style="flex: 0 0 120px; height: 160px; border: 1px dashed #B5B5B5; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px; color: #4A4A4A">+ Fotos</button>
+</div>
+<div class="cx"><label for="en">Nome</label><input id="en" value="Pijama Cetim Lírio"></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+<div class="cx"><label for="ep">Preço (R$)</label><input id="ep" value="189,90" inputmode="decimal"></div>
+<div class="cx"><label for="ec">Custo (R$)</label><input id="ec" value="82,00" inputmode="decimal"></div>
+</div>
+<div style="background: #F5F4F2; padding: 12px 14px; font-size: 14px; display: flex; justify-content: space-between"><span>Lucro por peça</span><span><span style="color: {{accent}}">R$ 107,90</span> · 57%</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+<div class="cx"><label for="ecat">Categoria</label><select id="ecat"><option>Pijamas</option></select></div>
+<div class="cx"><label for="erot">2ª opção</label><select id="erot"><option>Cor</option></select></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span class="rot">Opções e estoque</span><button type="button" onClick="{{addOpcao}}" style="min-height: 36px; padding: 0 12px; border: 1px solid #D6D6D6; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px">+ Opção</button></div>
+<sc-for list="{{opcoes}}" as="o" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 64px 32px; gap: 6px; align-items: center">
+<input aria-label="Tamanho" value="{{o.tam}}" style="min-height: 42px; padding: 0 8px; border: 1px solid #D6D6D6; font-family: 'Jost', sans-serif; font-size: 14px; box-sizing: border-box; width: 100%">
+<input aria-label="Cor" value="{{o.cor}}" style="min-height: 42px; padding: 0 8px; border: 1px solid #D6D6D6; font-family: 'Jost', sans-serif; font-size: 14px; box-sizing: border-box; width: 100%">
+<input aria-label="Estoque" value="{{o.est}}" inputmode="numeric" style="min-height: 42px; padding: 0 8px; border: 1px solid #D6D6D6; font-family: 'Jost', sans-serif; font-size: 14px; box-sizing: border-box; width: 100%">
+<button type="button" aria-label="Remover" onClick="{{o.remover}}" style="height: 42px; border: none; background: none; font-size: 18px; color: #6B6B6B">×</button>
+</div>
+</sc-for>
+<span style="font-size: 12px; color: #6B6B6B">Tamanho · cor · estoque. Preço e custo por opção ficam em "mais detalhes".</span>
+</div>
+<div class="cx"><label for="epeso">Peso para o frete (g)</label><input id="epeso" placeholder="Vazio = padrão da categoria"></div>
+<div class="cx"><label for="edesc">Descrição</label><textarea id="edesc">Conjunto de short e blusa em cetim, com acabamento em renda.</textarea></div>
+<button type="button" style="align-self: flex-start; border: none; background: none; padding: 0; font-family: 'Jost', sans-serif; font-size: 14px; color: #6B6B6B; text-decoration: underline; text-underline-offset: 4px; min-height: 40px">Excluir produto</button>
+</div>
+</sc-if>
+
+<!-- ESTOQUE -->
+<sc-if value="{{emEstoque}}" hint-placeholder-val="false">
+<div style="padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 14px">
+<button type="button" class="voltar" onClick="{{irMais}}">← Mais</button>
+<div style="display: flex; justify-content: space-between; align-items: center"><h1 class="tit">Estoque</h1><button type="button" style="min-height: 40px; padding: 0 12px; border: 1px solid #111111; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase">Planilha</button></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #E8E8E8">
+<sc-for list="{{numEstoque}}" as="n" hint-placeholder-count="4"><div style="padding: 12px 4px; border-bottom: 1px solid #E8E8E8; display: flex; flex-direction: column; gap: 4px"><span class="rot">{{n.nome}}</span><span style="font-family: 'Cormorant Garamond', serif; font-size: 26px; line-height: 1; color: {{n.cor}}">{{n.valor}}</span></div></sc-for>
+</div>
+<div class="trilho" style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+<sc-for list="{{situacoes}}" as="f" hint-placeholder-count="3"><button type="button" onClick="{{f.escolher}}" style="{{f.estilo}}">{{f.nome}}</button></sc-for>
+</div>
+<sc-for list="{{estoque}}" as="e" hint-placeholder-count="6">
+<div style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #EFEFEF">
+<div data-picture-slot style="flex: 0 0 40px; height: 52px; background: #F5F4F2"></div>
+<div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 14px">{{e.nome}}</span><span style="{{e.estiloEst}}">{{e.est}}</span></div>
+<span style="font-size: 12px; color: #6B6B6B">{{e.opcao}}</span>
+<span style="font-size: 12px; color: #6B6B6B">Custo {{e.custo}} · venda {{e.preco}} · <span style="{{e.estiloMargem}}">margem {{e.margem}}</span></span>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- VENDER: escolher -->
+<sc-if value="{{emVender}}" hint-placeholder-val="false">
+<div style="padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 14px">
+<h1 class="tit">Registrar venda</h1>
+<span class="rot">1 de 2 · o que vendeu?</span>
+<input type="search" placeholder="Buscar produto" aria-label="Buscar produto" style="min-height: 44px; padding: 0 14px; border: 1px solid #D6D6D6; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 300">
+<sc-for list="{{catalogo}}" as="p" hint-placeholder-count="4">
+<div style="display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #EFEFEF">
+<div data-picture-slot style="flex: 0 0 44px; height: 58px; background: #F5F4F2"></div>
+<div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span>{{p.nome}}</span><span style="color: {{accent}}">{{p.preco}}</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{p.ops}}" as="o" hint-placeholder-count="3"><button type="button" disabled="{{o.esg}}" onClick="{{o.add}}" style="{{o.estilo}}">{{o.rot}}</button></sc-for></div>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- VENDER: fechar -->
+<sc-if value="{{emFechar}}" hint-placeholder-val="false">
+<div style="padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 18px">
+<button type="button" class="voltar" onClick="{{irVender}}">← Escolher produtos</button>
+<h1 class="tit">Fechar venda</h1>
+<span class="rot" style="margin-top: -10px">2 de 2 · como foi?</span>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{itensVenda}}" as="i" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid #E8E8E8">
+<span style="font-size: 14px">{{i.nome}}</span>
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="display: flex; border: 1px solid #D6D6D6"><button type="button" aria-label="Menos um" onClick="{{i.menos}}" style="width: 38px; height: 38px; border: none; background: #FFFFFF; font-size: 17px">−</button><span style="width: 30px; display: flex; align-items: center; justify-content: center; font-size: 15px">{{i.q}}</span><button type="button" aria-label="Mais um" onClick="{{i.mais}}" style="width: 38px; height: 38px; border: none; background: #FFFFFF; font-size: 17px">+</button></div>
+<input aria-label="Preço unitário" value="{{i.preco}}" style="width: 84px; min-height: 38px; padding: 0 8px; border: 1px solid #D6D6D6; font-family: 'Jost', sans-serif; font-size: 14px; box-sizing: border-box">
+<span style="margin-left: auto; font-size: 15px">{{i.sub}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+<div class="cx" style="gap: 10px"><span class="rot" style="color: #4A4A4A">Onde vendeu</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{canais}}" as="c" hint-placeholder-count="5"><button type="button" onClick="{{c.escolher}}" style="{{c.estilo}}">{{c.nome}}</button></sc-for><button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px dashed #B5B5B5; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px">+ Canal</button></div></div>
+<div class="cx" style="gap: 10px"><span class="rot" style="color: #4A4A4A">Pagamento</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{pagamentos}}" as="c" hint-placeholder-count="5"><button type="button" onClick="{{c.escolher}}" style="{{c.estilo}}">{{c.nome}}</button></sc-for></div></div>
+<div style="display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px">
+<div class="cx"><label for="vd">Data</label><input id="vd" value="17/12"></div>
+<div class="cx"><label for="vc">Cliente</label><input id="vc" placeholder="Opcional"></div>
+</div>
+<div class="cx"><label for="vo">Observação</label><input id="vo" placeholder="Opcional"></div>
+</div>
+</sc-if>
+
+<!-- VENDAS -->
+<sc-if value="{{emVendas}}" hint-placeholder-val="false">
+<div style="padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 16px">
+<h1 class="tit">Vendas</h1>
+<div class="trilho" style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px"><sc-for list="{{periodos}}" as="f" hint-placeholder-count="5"><button type="button" onClick="{{f.escolher}}" style="{{f.estilo}}">{{f.nome}}</button></sc-for></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #E8E8E8">
+<sc-for list="{{numeros}}" as="n" hint-placeholder-count="4"><div style="padding: 14px 4px; border-bottom: 1px solid #E8E8E8; display: flex; flex-direction: column; gap: 6px"><span class="rot">{{n.nome}}</span><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px; line-height: 1; color: {{n.cor}}">{{n.valor}}</span></div></sc-for>
+</div>
+<sc-for list="{{vendas}}" as="v" hint-placeholder-count="5">
+<div class="lin"><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><span style="{{v.estiloItens}}">{{v.itens}}</span><span style="font-size: 12px; color: #6B6B6B">{{v.data}} · {{v.canal}}</span></div><span style="{{v.estiloTotal}}">{{v.total}}</span></div>
+</sc-for>
+<button type="button" onClick="{{irRelatorios}}" style="min-height: 48px; border: 1px solid #111111; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase">Ver relatórios</button>
+</div>
+</sc-if>
+
+<!-- RELATÓRIOS -->
+<sc-if value="{{emRelatorios}}" hint-placeholder-val="false">
+<div style="padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 18px">
+<button type="button" class="voltar" onClick="{{irMais}}">← Mais</button>
+<h1 class="tit">Relatórios</h1>
+<div class="trilho" style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px"><sc-for list="{{periodosRel}}" as="f" hint-placeholder-count="5"><button type="button" onClick="{{f.escolher}}" style="{{f.estilo}}">{{f.nome}}</button></sc-for></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #E8E8E8">
+<sc-for list="{{numRel}}" as="n" hint-placeholder-count="4"><div style="padding: 12px 4px; border-bottom: 1px solid #E8E8E8; display: flex; flex-direction: column; gap: 4px"><span class="rot">{{n.nome}}</span><span style="font-family: 'Cormorant Garamond', serif; font-size: 26px; line-height: 1">{{n.valor}}</span><span style="font-size: 12px; color: #4A4A4A">{{n.comp}}</span></div></sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="rot" style="color: #4A4A4A">Faturamento por dia</span>
+<div style="height: 120px; border-bottom: 1px solid #B5B5B5; display: flex; align-items: flex-end; gap: 2px">
+<sc-for list="{{dias}}" as="d" hint-placeholder-count="31"><div style="{{d.estilo}}"></div></sc-for>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #8A8A8A"><span>1</span><span>15</span><span>31</span></div>
+</div>
+<sc-for list="{{rankings}}" as="g" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="rot" style="color: #4A4A4A">{{g.titulo}}</span>
+<sc-for list="{{g.itens}}" as="i" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{i.nome}}</span><span>{{i.valor}}</span></div><div style="height: 8px; background: #F5F4F2"><div style="{{i.barra}}"></div></div></div>
+</sc-for>
+</div>
+</sc-for>
+<div style="display: flex; flex-direction: column">
+<span class="rot" style="color: #4A4A4A; margin-bottom: 4px">Parados no estoque (60+ dias)</span>
+<sc-for list="{{parados}}" as="t" hint-placeholder-count="4"><div class="lin" style="font-size: 14px"><span>{{t.nome}}</span><span style="color: #6B6B6B; font-size: 12px; white-space: nowrap">{{t.ultima}}</span></div></sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- CATEGORIAS -->
+<sc-if value="{{emCategorias}}" hint-placeholder-val="false">
+<div style="padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 14px">
+<button type="button" class="voltar" onClick="{{irMais}}">← Mais</button>
+<h1 class="tit">Categorias</h1>
+<div style="display: flex"><input type="text" placeholder="Nova categoria" aria-label="Nova categoria" style="flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0 12px; border: 1px solid #D6D6D6; border-right: none; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 300"><button type="button" style="min-height: 46px; padding: 0 16px; border: none; background: #111111; color: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase">Criar</button></div>
+<div style="display: flex; flex-direction: column; border-top: 1px solid #E8E8E8">
+<sc-for list="{{categorias}}" as="c" hint-placeholder-count="8"><button type="button" onClick="{{c.abrir}}" style="min-height: 54px; display: flex; justify-content: space-between; align-items: center; border: none; border-bottom: 1px solid #E8E8E8; background: #FFFFFF; padding: 0 2px; font-family: 'Jost', sans-serif; font-size: 16px; font-weight: 300; color: #111111; cursor: pointer"><span>{{c.nome}}</span><span style="font-size: 14px; color: #8A8A8A">{{c.qtd}} ›</span></button></sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- CATEGORIA: detalhe -->
+<sc-if value="{{emCategoria}}" hint-placeholder-val="false">
+<div style="padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 16px">
+<button type="button" class="voltar" onClick="{{irCategorias}}">← Categorias</button>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h1 class="tit">{{catAtual}}</h1><span style="font-size: 14px; color: #6B6B6B">{{catQtd}} produtos</span></div>
+<div style="display: flex; gap: 20px"><button type="button" style="border: none; background: none; padding: 0; min-height: 36px; font-family: 'Jost', sans-serif; font-size: 14px; text-decoration: underline; text-underline-offset: 4px">Renomear</button><button type="button" disabled="true" style="border: none; background: none; padding: 0; min-height: 36px; font-family: 'Jost', sans-serif; font-size: 14px; color: #B5B5B5">Excluir</button></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+<div class="cx"><label for="cp">Peso padrão (g)</label><input id="cp" value="{{catPeso}}"></div>
+<div class="cx"><label for="cc">Itens por caixa</label><input id="cc" value="{{catCaixa}}"></div>
+</div>
+<span class="rot" style="color: #4A4A4A">Produtos nesta categoria</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px">
+<sc-for list="{{produtosCat}}" as="r" hint-placeholder-count="4">
+<button type="button" onClick="{{r.abrir}}" style="display: flex; flex-direction: column; gap: 6px; border: none; background: none; padding: 0; text-align: left; font-family: 'Jost', sans-serif; color: #111111; cursor: pointer">
+<div data-picture-slot style="width: 100%; aspect-ratio: 3 / 4; background: #F5F4F2"></div>
+<span style="font-size: 14px; font-weight: 300">{{r.nome}}</span>
+<span style="font-size: 13px; color: {{accent}}; font-weight: 300">{{r.preco}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- MAIS -->
+<sc-if value="{{emMais}}" hint-placeholder-val="false">
+<div style="padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 8px">
+<h1 class="tit" style="margin-bottom: 12px">Mais</h1>
+<sc-for list="{{mais}}" as="m" hint-placeholder-count="4">
+<button type="button" onClick="{{m.ir}}" style="min-height: 62px; display: flex; justify-content: space-between; align-items: center; border: none; border-bottom: 1px solid #E8E8E8; background: #FFFFFF; padding: 0; text-align: left; font-family: 'Jost', sans-serif; color: #111111; cursor: pointer"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 300">{{m.nome}}</span><span style="font-size: 13px; color: #6B6B6B; font-weight: 300">{{m.sub}}</span></span><span aria-hidden="true" style="color: #8A8A8A">›</span></button>
+</sc-for>
+<button type="button" onClick="{{sair}}" style="margin-top: 24px; align-self: flex-start; min-height: 44px; padding: 0; border: none; background: none; font-family: 'Jost', sans-serif; font-size: 15px; text-decoration: underline; text-underline-offset: 5px">Sair</button>
+</div>
+</sc-if>
+
+</div>
+
+<!-- Barras fixas -->
+<sc-if value="{{emVender}}" hint-placeholder-val="false">
+<div style="flex: 0 0 auto; border-top: 1px solid #E8E8E8; padding: 10px 16px; display: flex; align-items: center; gap: 12px">
+<div style="flex: 1 1 auto; display: flex; flex-direction: column"><span style="font-size: 12px; color: #6B6B6B">{{qtdItens}}</span><span style="font-size: 18px; color: {{accent}}">{{totalVenda}}</span></div>
+<button type="button" onClick="{{irFechar}}" style="min-height: 48px; padding: 0 18px; border: none; background: {{accent}}; color: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase">Continuar ›</button>
+</div>
+</sc-if>
+<sc-if value="{{emFechar}}" hint-placeholder-val="false">
+<div style="flex: 0 0 auto; border-top: 1px solid #E8E8E8; padding: 10px 16px 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 14px">Total · lucro {{lucroVenda}}</span><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px; color: {{accent}}">{{totalVenda}}</span></div>
+<button type="button" class="pri" style="background: {{accent}}">Registrar e baixar estoque</button>
+</div>
+</sc-if>
+<sc-if value="{{emEditar}}" hint-placeholder-val="false">
+<div style="flex: 0 0 auto; border-top: 1px solid #E8E8E8; padding: 10px 16px 14px; display: grid; grid-template-columns: 1fr 2fr; gap: 8px">
+<button type="button" onClick="{{irProdutos}}" style="min-height: 52px; border: 1px solid #111111; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase">Cancelar</button>
+<button type="button" class="pri" style="background: {{accent}}">Salvar</button>
+</div>
+</sc-if>
+
+<!-- Menu de baixo -->
+<sc-if value="{{comMenu}}" hint-placeholder-val="true">
+<nav aria-label="Seções do painel" style="flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #E8E8E8; background: #FFFFFF; padding-bottom: 8px">
+<sc-for list="{{abas}}" as="a" hint-placeholder-count="5">
+<button type="button" aria-current="{{a.atual}}" onClick="{{a.ir}}" style="{{a.estilo}}"><span style="{{a.estiloIcone}}">{{a.icone}}</span><span>{{a.nome}}</span></button>
+</sc-for>
+</nav>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tela":{"editor":"enum","options":["Login","Pedidos","Produtos","Editar","Estoque","Vender","Fechar","Vendas","Relatorios","Categorias","Categoria","Mais"],"default":"Produtos"},"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tela: null, filtro: 'Pagos', cat: 'Todos', periodo: 'Este mês', periodoRel: 'Este mês', sit: 'Tudo', visivel: true, catAberta: 'Pijamas',
+      opcoes: [['P', 'Champanhe', '2'], ['M', 'Champanhe', '3'], ['G', 'Champanhe', '0']],
+      venda: { 'Pijama Cetim Lírio|M': { nome: 'Pijama Cetim Lírio (M)', q: 1, preco: 189.9, custo: 82, est: 3 }, 'Body Splash Cereja|Adicionar': { nome: 'Body Splash Cereja', q: 2, preco: 59.9, custo: 24.5, est: 11 } },
+      canal: 'Vitrine no Uber', pag: 'Pix',
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const tela = s.tela || this.props.tela || 'Produtos';
+    const ir = (t) => () => this.setState({ tela: t });
+    const accent = this.props.accent ?? '#6E0A33';
+    const AM = '#9A6B00';
+    const r = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
+    const pilula = (m) => 'flex: 0 0 auto; min-height: 36px; padding: 0 14px; border-radius: 18px; font-family: Jost, sans-serif; font-size: 13px; white-space: nowrap; cursor: pointer; ' +
+      (m ? 'background: #111111; color: #FFFFFF; border: 1px solid #111111;' : 'background: #FFFFFF; color: #111111; border: 1px solid #D6D6D6;');
+    const grupo = { Pedidos: 'Pedidos', Produtos: 'Produtos', Editar: 'Produtos', Vender: 'Vender', Fechar: 'Vender', Vendas: 'Vendas', Estoque: 'Mais', Relatorios: 'Mais', Categorias: 'Mais', Categoria: 'Mais', Mais: 'Mais' }[tela];
+    const icones = { Pedidos: '▢', Produtos: '▦', Vender: '+', Vendas: '≡', Mais: '···' };
+    const abas = Object.keys(icones).map((nome) => {
+      const atual = grupo === nome;
+      return { nome, icone: icones[nome], atual: atual ? 'page' : 'false', ir: ir(nome),
+        estilo: 'min-height: 60px; border: none; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-family: Jost, sans-serif; font-size: 11px; cursor: pointer; color: ' + (atual ? '#111111' : '#8A8A8A') + '; font-weight: ' + (atual ? '500' : '300') + ';',
+        estiloIcone: nome === 'Vender'
+          ? 'width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; background: ' + (atual ? accent : '#111111') + '; color: #FFFFFF;'
+          : 'height: 22px; display: flex; align-items: center; font-size: 17px;' };
+    });
+    // Pedidos
+    const filtros = ['Pagos (2)', 'Aguardando', 'Enviados', 'Entregues', 'Cancelados', 'Todos'].map((nome) => ({ nome, estilo: pilula(s.filtro === nome.split(' ')[0]), escolher: () => this.setState({ filtro: nome.split(' ')[0] }) }));
+    const pedidos = [
+      { n: 7, quando: 'Hoje, 14:32', pag: 'Pix', cliente: 'Ana Paula Souza', itens: 'Pijama Cetim Lírio (M) · Body Splash Cereja', endereco: 'Rua 10, 120, Setor Oeste, Goiânia · presente', frete: 'Frete a combinar', total: 'R$ 249,80' },
+      { n: 6, quando: 'Hoje, 09:15', pag: 'Cartão 3x', cliente: 'Juliana Martins', itens: '2× Máscara de Cílios 2 em 1', endereco: 'Av. Paulista, 900, ap. 12, São Paulo/SP', frete: 'PAC · R$ 27,93', total: 'R$ 53,73' },
+    ];
+    // Produtos
+    const contagem = { Todos: 120, Pijamas: 28, Cuidados: 26, Maquiagem: 21, Kits: 16, 'Body Splash': 10, Acessórios: 2 };
+    const cats = Object.keys(contagem).map((nome) => ({ nome, qtd: contagem[nome], estilo: pilula(s.cat === nome), escolher: () => this.setState({ cat: nome }) }));
+    const listaProd = [['Pijama Cetim Lírio', 'Pijamas', 'R$ 189,90', 6, true], ['Pijama Short Doll', 'Pijamas', 'R$ 129,90', 2, true], ['Body Splash Cereja', 'Body Splash', 'R$ 59,90', 11, true], ['Máscara de Cílios', 'Maquiagem', 'R$ 12,90', 1, true], ['Hidratante Baunilha', 'Cuidados', 'R$ 39,90', 7, true], ['Kit Presente Rosa', 'Kits', 'sem preço', 1, false], ['Scrunchie de Cetim', 'Acessórios', 'R$ 14,90', 9, true], ['Batom Matte Nude', 'Maquiagem', 'R$ 24,90', 5, true]];
+    const cartao = ([nome, , preco, est, vis]) => ({ nome, preco, est: est === 0 ? 'Esgotado' : est + ' un.', abrir: ir('Editar'),
+      estiloEst: est === 0 ? 'color: ' + accent + ';' : est <= 2 ? 'color: ' + AM + ';' : 'color: #6B6B6B;',
+      estiloSelo: vis ? 'display: none;' : 'position: absolute; top: 6px; left: 6px; background: #6B6B6B; color: #FFFFFF; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 6px;' });
+    const produtos = listaProd.filter((p) => s.cat === 'Todos' || p[1] === s.cat).map(cartao);
+    // Editar
+    const opcoes = s.opcoes.map(([tam, cor, est], i) => ({ tam, cor, est, remover: () => this.setState({ opcoes: s.opcoes.filter((_, j) => j !== i) }) }));
+    // Estoque
+    const numEstoque = [['Peças', '412', '#111111'], ['Investido', 'R$ 9.870', '#111111'], ['Lucro possível', 'R$ 13.670', '#111111'], ['Esgotadas', '14', accent]].map(([nome, valor, cor]) => ({ nome, valor, cor }));
+    const situacoes = ['Tudo', 'Estoque baixo', 'Esgotados'].map((nome) => ({ nome, estilo: pilula(s.sit === nome), escolher: () => this.setState({ sit: nome }) }));
+    const estoque = [['Body Splash Baunilha', '—', 2, 24.5, 59.9], ['Body Splash Cereja', '—', 11, 24.5, 59.9], ['Máscara de Cílios 2 em 1', '—', 1, 6.47, 12.9], ['Pijama Cetim Lírio', 'P / Champanhe', 2, 82, 189.9], ['Pijama Cetim Lírio', 'M / Champanhe', 3, 82, 189.9], ['Pijama Cetim Lírio', 'G / Champanhe', 0, 82, 189.9], ['Sabonete Líquido Cereja', '—', 0, 22, 29.9]]
+      .filter((l) => s.sit === 'Tudo' || (s.sit === 'Esgotados' ? l[2] === 0 : l[2] > 0 && l[2] <= 2))
+      .map(([nome, opcao, est, custo, preco]) => { const m = Math.round(((preco - custo) / preco) * 100); return {
+        nome, opcao: opcao === '—' ? 'Opção única' : opcao, est: est === 0 ? 'Esgotado' : est + ' un.', custo: r(custo), preco: r(preco), margem: m + '%',
+        estiloEst: 'font-size: 13px; white-space: nowrap; ' + (est === 0 ? 'color: #FFFFFF; background: ' + accent + '; padding: 2px 6px;' : est <= 2 ? 'color: ' + AM + '; font-weight: 400;' : 'color: #111111;'),
+        estiloMargem: m < 40 ? 'color: ' + AM + ';' : '' }; });
+    // Vender
+    const base = [{ nome: 'Pijama Cetim Lírio', preco: 189.9, custo: 82, ops: [['P', 2], ['M', 3], ['G', 0]] }, { nome: 'Body Splash Cereja', preco: 59.9, custo: 24.5, ops: [['Adicionar', 11]] }, { nome: 'Batom Matte Nude', preco: 24.9, custo: 9.8, ops: [['Adicionar', 5]] }, { nome: 'Scrunchie de Cetim', preco: 14.9, custo: 4.2, ops: [['Adicionar', 9]] }];
+    const catalogo = base.map((p) => ({ nome: p.nome, preco: r(p.preco), ops: p.ops.map(([rot, est]) => {
+      const id = p.nome + '|' + rot; const q = s.venda[id] ? s.venda[id].q : 0;
+      return { rot: (q ? q + '× ' : '+ ') + rot + ' · ' + est, esg: est === 0,
+        estilo: 'min-height: 36px; padding: 0 12px; font-family: Jost, sans-serif; font-size: 13px; cursor: pointer; ' + (est === 0 ? 'border: 1px solid #EDEDED; background: #FFFFFF; color: #B5B5B5; text-decoration: line-through;' : q ? 'border: 1px solid #111111; background: #111111; color: #FFFFFF;' : 'border: 1px solid #D6D6D6; background: #FFFFFF; color: #111111;'),
+        add: () => { if (est === 0 || q >= est) return; this.setState({ venda: { ...s.venda, [id]: { nome: p.nome + (rot === 'Adicionar' ? '' : ' (' + rot + ')'), q: q + 1, preco: p.preco, custo: p.custo, est } } }); } };
+    }) }));
+    const muda = (id, f) => this.setState({ venda: { ...s.venda, [id]: f(s.venda[id]) } });
+    const itensVenda = Object.keys(s.venda).map((id) => { const i = s.venda[id]; return { nome: i.nome, q: i.q, preco: i.preco.toFixed(2).replace('.', ','), sub: r(i.q * i.preco),
+      menos: () => { if (i.q <= 1) { const v = { ...s.venda }; delete v[id]; this.setState({ venda: v }); } else muda(id, (x) => ({ ...x, q: x.q - 1 })); },
+      mais: () => muda(id, (x) => ({ ...x, q: Math.min(x.est, x.q + 1) })) }; });
+    const vs = Object.values(s.venda);
+    const qtd = vs.reduce((a, i) => a + i.q, 0);
+    const total = vs.reduce((a, i) => a + i.q * i.preco, 0);
+    const lucro = vs.reduce((a, i) => a + i.q * (i.preco - i.custo), 0);
+    const canais = ['WhatsApp', 'Instagram', 'Presencial', 'Vitrine no Uber', 'Outro'].map((nome) => ({ nome, estilo: pilula(s.canal === nome), escolher: () => this.setState({ canal: nome }) }));
+    const pagamentos = ['Pix', 'Dinheiro', 'Crédito', 'Débito', 'Outro'].map((nome) => ({ nome, estilo: pilula(s.pag === nome), escolher: () => this.setState({ pag: nome }) }));
+    // Vendas
+    const periodos = ['Hoje', '7 dias', 'Este mês', 'Mês passado', 'Tudo'].map((nome) => ({ nome, estilo: pilula(s.periodo === nome), escolher: () => this.setState({ periodo: nome }) }));
+    const numeros = [['Faturamento', 'R$ 3.482', '#111111'], ['Lucro', 'R$ 1.906', accent], ['Vendas', '30', '#111111'], ['Ticket médio', 'R$ 116', '#111111']].map(([nome, valor, cor]) => ({ nome, valor, cor }));
+    const vendas = [['Pijama Cetim Lírio · Body Splash', '17/12', 'Site · Pix', 'R$ 249,80', false], ['Máscara de Cílios ×2', '16/12', 'Instagram', 'R$ 25,80', false], ['Kit Autocuidado Cereja', '16/12', 'WhatsApp', 'R$ 55,00', false], ['Pijama Short Doll (M)', '15/12', 'Vitrine no Uber', 'R$ 129,90', false], ['Body Splash Baunilha · cancelada', '14/12', 'WhatsApp', 'R$ 59,90', true]]
+      .map(([itens, data, canal, t, c]) => ({ itens, data, canal, total: t,
+        estiloItens: 'font-size: 14px;' + (c ? ' color: #9A9A9A;' : ''), estiloTotal: 'font-size: 15px; white-space: nowrap;' + (c ? ' color: #9A9A9A; text-decoration: line-through;' : '') }));
+    // Relatórios
+    const periodosRel = ['7 dias', 'Este mês', 'Mês passado', '3 meses', 'Este ano'].map((nome) => ({ nome, estilo: pilula(s.periodoRel === nome), escolher: () => this.setState({ periodoRel: nome }) }));
+    const numRel = [['Faturamento', 'R$ 3.482', '▲ 12% vs nov.'], ['Lucro', 'R$ 1.906', '▲ 9% vs nov.'], ['Margem', '55%', '▼ 2 pontos'], ['Ticket médio', 'R$ 116', '▲ R$ 8']].map(([nome, valor, comp]) => ({ nome, valor, comp }));
+    const valores = [120, 0, 249, 85, 0, 310, 180, 55, 0, 130, 95, 260, 0, 145, 90, 235, 250, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const dias = valores.map((v, i) => ({ estilo: 'flex: 1 1 0; height: ' + Math.max(v > 0 ? 2 : 0, (v / 400) * 100) + '%; border-radius: 3px 3px 0 0; background: ' + (i > 16 ? '#E8E8E8' : '#111111') + ';' }));
+    const ranking = (titulo, linhas, fmt) => { const maior = Math.max(...linhas.map((l) => l[1])); return { titulo, itens: linhas.map(([nome, v]) => ({ nome, valor: fmt(v), barra: 'height: 8px; width: ' + Math.round((v / maior) * 100) + '%; background: #111111; border-radius: 0 4px 4px 0;' })) }; };
+    const real = (v) => 'R$ ' + v.toLocaleString('pt-BR');
+    const rankings = [
+      ranking('Onde vendeu', [['WhatsApp', 1420], ['Instagram', 980], ['Site', 620], ['Vitrine no Uber', 310]], real),
+      ranking('Por categoria', [['Pijamas', 1690], ['Body Splash', 720], ['Kits', 440], ['Maquiagem', 380]], real),
+      ranking('Mais vendidos', [['Pijama Cetim Lírio', 7], ['Body Splash Cereja', 6], ['Máscara de Cílios', 5], ['Kit Autocuidado', 4]], (v) => v + ' un.'),
+    ];
+    const parados = [['Pijama Longo Xadrez (G)', 'setembro'], ['Óleo Corporal', 'nunca vendeu'], ['Paleta de Sombras', 'agosto'], ['Body Splash Coco', 'nunca vendeu']].map(([nome, ultima]) => ({ nome, ultima }));
+    // Categorias
+    const info = { Pijamas: [28, 350, 2], Cuidados: [26, 150, 8], Maquiagem: [21, 50, 20], Kits: [16, 500, 2], Fracionados: [12, 80, 12], 'Body Splash': [10, 320, 6], Fitness: [4, 250, 3], Acessórios: [2, 30, 30], Perfumes: [1, 60, 15], Roupas: [0, 300, 2] };
+    const categorias = Object.keys(info).map((nome) => ({ nome, qtd: info[nome][0], abrir: () => this.setState({ tela: 'Categoria', catAberta: nome }) }));
+    const ca = info[s.catAberta];
+    const produtosCat = listaProd.filter((p) => p[1] === s.catAberta).concat(s.catAberta === 'Pijamas' ? [['Pijama Longo Xadrez', 'Pijamas', 'R$ 159,90', 4, true], ['Camisola Renda', 'Pijamas', 'R$ 99,90', 3, true]] : []).map(cartao);
+    const mais = [['Estoque', 'Quantidades, custo e lucro', 'Estoque'], ['Relatórios', 'Gráficos e comparações', 'Relatorios'], ['Categorias', 'Tipos de produto e frete', 'Categorias'], ['Ir para a loja', 'Ver o site como cliente', null]].map(([nome, sub, t]) => ({ nome, sub, ir: t ? ir(t) : () => {} }));
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    const semMenu = ['Login', 'Editar', 'Fechar'].includes(tela);
+    return {
+      accent, abas, filtros, pedidos, cats, produtos, opcoes, numEstoque, situacoes, estoque, catalogo, itensVenda, canais, pagamentos,
+      periodos, numeros, vendas, periodosRel, numRel, dias, rankings, parados, categorias, produtosCat, mais,
+      emLogin: tela === 'Login', comApp: tela !== 'Login', displayConteudo: tela === 'Login' ? 'none' : 'block', comMenu: !semMenu,
+      emPedidos: tela === 'Pedidos', emProdutos: tela === 'Produtos', emEditar: tela === 'Editar', emEstoque: tela === 'Estoque',
+      emVender: tela === 'Vender', emFechar: tela === 'Fechar', emVendas: tela === 'Vendas', emRelatorios: tela === 'Relatorios',
+      emCategorias: tela === 'Categorias', emCategoria: tela === 'Categoria', emMais: tela === 'Mais',
+      irProdutos: ir('Produtos'), irMais: ir('Mais'), irVender: ir('Vender'), irFechar: ir('Fechar'), irRelatorios: ir('Relatorios'), irCategorias: ir('Categorias'),
+      novoProduto: ir('Editar'), entrar: ir('Pedidos'), sair: ir('Login'),
+      visivelTxt: s.visivel ? 'true' : 'false', textoVisivel: s.visivel ? 'Aparece na loja' : 'Escondido da loja',
+      estiloTrilho: 'width: 44px; height: 24px; border-radius: 12px; position: relative; display: inline-block; background: ' + (s.visivel ? accent : '#C8C8C8') + ';',
+      estiloBolinha: 'position: absolute; top: 3px; left: ' + (s.visivel ? '23px' : '3px') + '; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF;',
+      alternarVisivel: () => this.setState({ visivel: !s.visivel }),
+      addOpcao: () => this.setState({ opcoes: s.opcoes.concat([['', '', '']]) }),
+      qtdItens: qtd ? qtd + (qtd === 1 ? ' item' : ' itens') : 'Nenhum item ainda', totalVenda: r(total), lucroVenda: r(lucro),
+      catAtual: s.catAberta, catQtd: ca[0], catPeso: ca[1], catCaixa: ca[2],
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+    };
+  }
+}
+</script>
+</body>
+</html>

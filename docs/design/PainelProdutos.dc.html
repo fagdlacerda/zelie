@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — painel: produtos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+.cartao{cursor:pointer}
+.cartao:hover .editar{opacity:1}
+.cartao:hover .nome{text-decoration:underline;text-underline-offset:4px}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1180px; box-sizing: border-box; display: flex; background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300">
+
+<aside style="flex: 0 0 248px; border-right: 1px solid #E8E8E8; padding: 32px 20px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 0 12px">
+<img src="{{logo}}" alt="Zeliê" style="width: 104px; height: auto">
+<span style="font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #6B6B6B">Painel</span>
+</div>
+<nav aria-label="Seções do painel" style="display: flex; flex-direction: column; gap: 2px; font-size: 15px">
+<a href="#pedidos" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; color: #4A4A4A; text-decoration: none">Pedidos do site <span style="min-width: 22px; height: 22px; border-radius: 11px; background: {{accent}}; color: #FFFFFF; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">2</span></a>
+<a href="#produtos" aria-current="page" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; background: #F5F4F2; color: #111111; font-weight: 400; text-decoration: none">Produtos</a>
+<a href="#estoque" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Estoque</a>
+<a href="#vendas" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Vendas</a>
+<a href="#categorias" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Categorias</a>
+</nav>
+</aside>
+
+<main style="flex: 1 1 0; min-width: 0; padding: 40px 56px 64px; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 44px; line-height: 1.1">Produtos</h1>
+<p style="margin: 0; font-size: 15px; color: #6B6B6B">120 produtos · 99 aparecem na loja</p>
+</div>
+<button type="button" style="min-height: 52px; padding: 0 32px; border: none; background: #111111; color: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; gap: 12px"><span aria-hidden="true" style="font-size: 20px; font-weight: 300; letter-spacing: 0">+</span>Novo produto</button>
+</div>
+
+<!-- Filtro por tipo -->
+<div role="radiogroup" aria-label="Tipo de produto" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{categorias}}" as="c" hint-placeholder-count="10">
+<button type="button" role="radio" aria-checked="{{c.marcada}}" onClick="{{c.escolher}}" style="{{c.estilo}}">{{c.nome}} <span style="{{c.estiloQtd}}">{{c.qtd}}</span></button>
+</sc-for>
+</div>
+
+<!-- Busca + situação + ordem -->
+<div style="display: flex; gap: 12px; align-items: center">
+<div style="flex: 1 1 0; position: relative">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.4" aria-hidden="true" style="position: absolute; left: 14px; top: 15px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<input type="search" placeholder="Buscar pelo nome" aria-label="Buscar produto" style="width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 16px 0 42px; border: 1px solid #D6D6D6; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 300">
+</div>
+<select aria-label="Situação" style="min-height: 48px; padding: 0 16px; border: 1px solid #D6D6D6; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 300"><option>Todas as situações</option><option>Aparecem na loja</option><option>Escondidos</option><option>Sem foto</option><option>Sem estoque</option><option>Estoque baixo</option></select>
+<select aria-label="Ordenar" style="min-height: 48px; padding: 0 16px; border: 1px solid #D6D6D6; background: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 300"><option>Mais recentes</option><option>Nome (A–Z)</option><option>Menor estoque</option><option>Maior preço</option></select>
+</div>
+
+<p style="margin: 0; font-size: 14px; color: #6B6B6B">{{resumo}}</p>
+
+<!-- Grade -->
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 28px 18px">
+<sc-for list="{{produtos}}" as="r" hint-placeholder-count="12">
+<a class="cartao" href="#editar" aria-label="Editar {{r.nome}}" style="display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: #111111">
+<div style="position: relative">
+<div data-picture-slot style="width: 100%; aspect-ratio: 3 / 4; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 13px">{{r.cat}}</div>
+<span style="{{r.estiloSelo}}">{{r.selo}}</span>
+<span class="editar" style="position: absolute; left: 0; right: 0; bottom: 0; background: rgba(17,17,17,0.85); color: #FFFFFF; text-align: center; padding: 10px 0; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0; transition: opacity 0.15s">Editar</span>
+</div>
+<span class="nome" style="font-size: 15px; line-height: 1.35">{{r.nome}}</span>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: {{accent}}">{{r.preco}}</span><span style="{{r.estiloEstoque}}">{{r.estoque}}</span></div>
+</a>
+</sc-for>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { cat: 'Todos' };
+  }
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent ?? '#6E0A33';
+    const todas = [['Todos', 120], ['Pijamas', 28], ['Cuidados', 26], ['Maquiagem', 21], ['Kits', 16], ['Fracionados', 12], ['Body Splash', 10], ['Fitness', 4], ['Acessórios', 2], ['Perfumes', 1]];
+    const categorias = todas.map(([nome, qtd]) => {
+      const m = s.cat === nome;
+      return {
+        nome, qtd, marcada: m ? 'true' : 'false',
+        estilo: 'min-height: 40px; padding: 0 16px; border-radius: 20px; cursor: pointer; font-family: Jost, sans-serif; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; ' +
+          (m ? 'background: #111111; color: #FFFFFF; border: 1px solid #111111;' : 'background: #FFFFFF; color: #111111; border: 1px solid #D6D6D6;'),
+        estiloQtd: 'font-size: 12px; color: ' + (m ? '#BDBDBD' : '#8A8A8A') + ';',
+        escolher: () => this.setState({ cat: nome }),
+      };
+    });
+    const lista = [
+      ['Pijama Cetim Lírio', 'Pijamas', 'R$ 189,90', 6, true],
+      ['Pijama Short Doll Rosa', 'Pijamas', 'R$ 129,90', 2, true],
+      ['Pijama Longo Xadrez', 'Pijamas', 'R$ 159,90', 4, true],
+      ['Hidratante Baunilha 200 ml', 'Cuidados', 'R$ 39,90', 7, true],
+      ['Sabonete Líquido Cereja', 'Cuidados', 'R$ 29,90', 0, false],
+      ['Máscara de Cílios 2 em 1', 'Maquiagem', 'R$ 12,90', 1, true],
+      ['Batom Matte Nude', 'Maquiagem', 'R$ 24,90', 5, true],
+      ['Kit Autocuidado Cereja', 'Kits', 'R$ 55,00', 3, true],
+      ['Kit Presente Rosa', 'Kits', 'sem preço', 1, false],
+      ['Body Splash Cereja', 'Body Splash', 'R$ 59,90', 11, true],
+      ['Body Splash Baunilha', 'Body Splash', 'R$ 59,90', 2, true],
+      ['Top Fitness Preto', 'Fitness', 'R$ 69,90', 3, true],
+      ['Máscara de Dormir Cetim', 'Acessórios', 'R$ 39,90', 4, true],
+      ['Scrunchie de Cetim', 'Acessórios', 'R$ 14,90', 9, true],
+      ['Perfume Flor 50 ml', 'Perfumes', 'R$ 89,90', 5, true],
+      ['Fracionado Baunilha 10 ml', 'Fracionados', 'R$ 19,90', 1, false],
+    ];
+    const filtrados = lista.filter((p) => s.cat === 'Todos' || p[1] === s.cat);
+    const produtos = filtrados.slice(0, 18).map(([nome, cat, preco, est, vis]) => ({
+      nome, cat, preco,
+      estoque: est === 0 ? 'Esgotado' : est + ' em estoque',
+      estiloEstoque: est === 0 ? 'color: ' + accent + ';' : est <= 2 ? 'color: #9A6B00;' : 'color: #6B6B6B;',
+      selo: vis ? '' : 'Escondido',
+      estiloSelo: vis ? 'display: none;' : 'position: absolute; top: 8px; left: 8px; background: #6B6B6B; color: #FFFFFF; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px;',
+    }));
+    const total = todas.find((c) => c[0] === s.cat)[1];
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    return {
+      accent, categorias, produtos,
+      resumo: s.cat === 'Todos' ? 'Mostrando todos os 120 produtos · clique em um para editar' : 'Mostrando ' + total + ' em ' + s.cat + ' · clique em um para editar',
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — produto no celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#111}
+.trilho{scrollbar-width:none}.trilho::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; box-sizing: border-box; background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300; position: relative; padding-bottom: 84px">
+
+<div style="background: #111111; color: #FFFFFF; text-align: center; padding: 10px 16px; font-size: 13px; font-weight: 400">Goiânia e Aparecida: entrega no mesmo dia até 16h</div>
+
+<header style="position: sticky; top: 0; z-index: 2; background: #FFFFFF; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 6px 8px; border-bottom: 1px solid #E8E8E8">
+<div style="display: flex">
+<button type="button" aria-label="Menu" style="width: 44px; height: 44px; border: none; background: none; color: #111111"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+<button type="button" aria-label="Buscar" style="width: 44px; height: 44px; border: none; background: none; color: #111111"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+</div>
+<img src="{{logo}}" alt="Zeliê — início" style="width: 84px; height: auto">
+<button type="button" aria-label="Sacola (2 itens)" style="justify-self: end; height: 44px; padding: 0 10px; border: none; background: none; color: #111111; display: flex; align-items: center; gap: 6px; font-family: 'Jost', sans-serif; font-size: 14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>2</button>
+</header>
+
+<nav aria-label="Você está em" style="padding: 12px 16px; font-size: 13px; color: #6B6B6B; background: #F5F4F2">Início / Pijamas / <span style="color: #111111">Pijama Cetim Lírio</span></nav>
+
+<!-- Fotos: desliza para o lado -->
+<div style="position: relative">
+<div class="trilho" style="display: flex; overflow-x: auto; scroll-snap-type: x mandatory">
+<div data-picture-slot style="flex: 0 0 100%; aspect-ratio: 4 / 5; scroll-snap-align: start; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 13px">Foto principal (fundo branco)</div>
+<div data-picture-slot style="flex: 0 0 100%; aspect-ratio: 4 / 5; scroll-snap-align: start; background: #EFEDEA; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 13px">Foto vestida / ambiente</div>
+<div data-picture-slot style="flex: 0 0 100%; aspect-ratio: 4 / 5; scroll-snap-align: start; background: #EFEDEA; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 13px">Foto de detalhe</div>
+</div>
+<div aria-hidden="true" style="position: absolute; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px">
+<span style="width: 18px; height: 2px; background: #111111"></span><span style="width: 18px; height: 2px; background: #C8C8C8"></span><span style="width: 18px; height: 2px; background: #C8C8C8"></span>
+</div>
+</div>
+
+<!-- Informações -->
+<section style="padding: 28px 20px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 34px; line-height: 1.1">Pijama Cetim Lírio</h1>
+<p style="margin: 0; font-size: 15px; color: #6B6B6B">Short e blusa em cetim com renda</p>
+<p style="margin: 4px 0 0; font-size: 18px; color: {{accent}}; font-weight: 400">R$ 189,90</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; align-items: center">
+<p style="margin: 0; font-size: 15px; color: #4A4A4A">Tamanho</p>
+<div role="radiogroup" aria-label="Tamanho" style="display: flex; gap: 10px">
+<sc-for list="{{tamanhos}}" as="t" hint-placeholder-count="3">
+<button type="button" role="radio" aria-checked="{{t.marcado}}" disabled="{{t.esgotado}}" onClick="{{t.escolher}}" style="{{t.estilo}}">{{t.nome}}</button>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: #6B6B6B">G esgotado</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; align-items: center">
+<p style="margin: 0; font-size: 15px; color: #4A4A4A">Cor: <span style="color: #111111">{{corNome}}</span></p>
+<div role="radiogroup" aria-label="Cor" style="display: flex; gap: 12px">
+<sc-for list="{{cores}}" as="c" hint-placeholder-count="3">
+<button type="button" role="radio" aria-checked="{{c.marcado}}" aria-label="{{c.nome}}" onClick="{{c.escolher}}" style="{{c.estilo}}"></button>
+</sc-for>
+</div>
+</div>
+
+<button type="button" style="width: 100%; min-height: 50px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Jost', sans-serif; font-size: 15px; font-weight: 400">Pedir pelo WhatsApp</button>
+<label style="display: flex; align-items: center; gap: 10px; font-size: 15px; min-height: 44px">
+<input type="checkbox" style="width: 18px; height: 18px; accent-color: #111111"> Quero embalagem para presente
+</label>
+</section>
+
+<!-- Abas viram sanfona -->
+<section style="padding: 8px 20px 0">
+<sc-for list="{{abas}}" as="a" hint-placeholder-count="3">
+<div style="border-top: 1px solid #E8E8E8">
+<button type="button" aria-expanded="{{a.aberta}}" onClick="{{a.alternar}}" style="width: 100%; min-height: 56px; display: flex; justify-content: space-between; align-items: center; border: none; background: none; padding: 0; font-family: 'Jost', sans-serif; font-size: 16px; font-weight: 400; color: #111111">{{a.nome}}<span aria-hidden="true" style="font-size: 20px; font-weight: 300">{{a.sinal}}</span></button>
+<sc-if value="{{a.aberta}}" hint-placeholder-val="false">
+<p style="margin: 0 0 20px; font-size: 15px; line-height: 1.7; color: #333333; white-space: pre-line">{{a.texto}}</p>
+</sc-if>
+</div>
+</sc-for>
+<div style="border-top: 1px solid #E8E8E8"></div>
+</section>
+
+<!-- Relacionados: desliza -->
+<section style="padding: 56px 0 40px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<span style="font-size: 13px; color: #6B6B6B">Descubra</span>
+<h2 style="margin: 0 0 20px; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 30px">Combina com você</h2>
+<div class="trilho" style="width: 100%; display: flex; gap: 10px; overflow-x: auto; padding: 0 16px; box-sizing: border-box; scroll-snap-type: x mandatory">
+<sc-for list="{{relacionados}}" as="r" hint-placeholder-count="4">
+<a href="#produto" style="flex: 0 0 62%; scroll-snap-align: start; text-decoration: none; display: flex; flex-direction: column; gap: 10px; text-align: center">
+<div data-picture-slot style="width: 100%; aspect-ratio: 4 / 5; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 13px">Foto</div>
+<span style="font-size: 15px; color: #111111">{{r.nome}}</span>
+<span style="font-size: 15px; color: {{accent}}; margin-top: -6px">{{r.preco}}</span>
+</a>
+</sc-for>
+</div>
+</section>
+
+<!-- Vantagens -->
+<section style="margin: 0 16px; border-top: 1px solid #E8E8E8">
+<div style="padding: 20px 4px; font-size: 15px; font-weight: 400; border-bottom: 1px solid #E8E8E8">Embalagem para presente</div>
+<div style="padding: 20px 4px; font-size: 15px; font-weight: 400; border-bottom: 1px solid #E8E8E8">Pix ou cartão em até 12x</div>
+<div style="padding: 20px 4px; font-size: 15px; font-weight: 400; border-bottom: 1px solid #E8E8E8">Entrega no mesmo dia em Goiânia</div>
+</section>
+
+<!-- Rodapé -->
+<footer style="padding: 48px 20px 32px; display: flex; flex-direction: column; gap: 32px">
+<p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 26px">Sua essência em cada detalhe.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; font-size: 14px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span style="font-family: 'Cormorant Garamond', serif; font-size: 21px">Atendimento</span>
+<a href="#whatsapp" style="color: #6B6B6B; text-decoration: none">WhatsApp</a>
+<a href="#instagram" style="color: #6B6B6B; text-decoration: none">Instagram</a>
+<a href="#email" style="color: #6B6B6B; text-decoration: none">E-mail</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span style="font-family: 'Cormorant Garamond', serif; font-size: 21px">Informações</span>
+<a href="#entregas" style="color: #6B6B6B; text-decoration: none">Entregas e frete</a>
+<a href="#trocas" style="color: #6B6B6B; text-decoration: none">Trocas</a>
+<a href="#privacidade" style="color: #6B6B6B; text-decoration: none">Privacidade</a>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; border-top: 1px solid #E8E8E8; padding-top: 24px; font-size: 13px; color: #6B6B6B">
+<img src="{{logo}}" alt="Zeliê" style="width: 80px; height: auto">
+<span>© 2026 Zeliê</span>
+</div>
+</footer>
+
+<!-- Barra de compra fixa embaixo -->
+<div style="position: sticky; bottom: 0; margin-bottom: -84px; z-index: 3; background: #FFFFFF; border-top: 1px solid #E8E8E8; padding: 12px 16px">
+<button type="button" style="width: 100%; min-height: 56px; padding: 0 20px; border: none; background: {{accent}}; color: #FFFFFF; display: flex; justify-content: space-between; align-items: center; font-family: 'Jost', sans-serif; font-size: 16px; font-weight: 400"><span>Adicionar à sacola</span><span>R$ 189,90</span></button>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111","#2B2B2B"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"$preview":{"width":390,"height":3300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tamanho: 'M', cor: 'Champanhe', aberta: 'Descrição' };
+  }
+  renderVals() {
+    const s = this.state;
+    const tamanhos = [['P', false], ['M', false], ['G', true]].map(([nome, esgotado]) => {
+      const marcado = s.tamanho === nome;
+      return {
+        nome, esgotado, marcado,
+        estilo: 'min-width: 60px; height: 48px; padding: 0 14px; border-radius: 6px; font-family: Jost, sans-serif; font-size: 15px; background: #FFFFFF; ' +
+          'color: ' + (esgotado ? '#B5B5B5' : '#111111') + '; border: ' + (marcado ? '1.5px solid #111111' : '1px solid ' + (esgotado ? '#EDEDED' : '#D6D6D6')) + ';' +
+          (esgotado ? ' text-decoration: line-through;' : ''),
+        escolher: () => { if (!esgotado) this.setState({ tamanho: nome }); },
+      };
+    });
+    const cores = [['Champanhe', '#E9D9C3'], ['Rosa', '#E8B4C0'], ['Vinho', '#6E0A33']].map(([nome, hex]) => ({
+      nome, marcado: s.cor === nome,
+      estilo: 'width: 44px; height: 44px; border-radius: 50%; background: ' + hex + '; border: 3px solid #FFFFFF; box-shadow: 0 0 0 ' + (s.cor === nome ? '1.5px #111111' : '1px #D6D6D6') + ';',
+      escolher: () => this.setState({ cor: nome }),
+    }));
+    const textos = {
+      'Descrição': 'Conjunto de short e blusa em cetim, com alças finas e acabamento em renda.\n\nCaimento solto e toque gelado: ideal para os dias quentes de Goiânia.',
+      'Medidas': 'P: busto 84–88 cm · quadril 92–96 cm\nM: busto 89–94 cm · quadril 97–102 cm\nG: busto 95–100 cm · quadril 103–108 cm',
+      'Entrega e trocas': 'Goiânia e Aparecida: entrega no mesmo dia para pedidos até 16h, frete combinado pelo WhatsApp.\nOutras cidades: Correios (PAC ou SEDEX), calculado na sacola.\n\nTroca em até 7 dias, com a etiqueta.',
+    };
+    const abas = Object.keys(textos).map((nome) => ({
+      nome, texto: textos[nome], aberta: s.aberta === nome, sinal: s.aberta === nome ? '−' : '+',
+      alternar: () => this.setState({ aberta: s.aberta === nome ? null : nome }),
+    }));
+    const relacionados = [
+      { nome: 'Pijama Cetim Rosa', preco: 'R$ 179,90' },
+      { nome: 'Body Splash Cereja', preco: 'R$ 59,90' },
+      { nome: 'Máscara de Dormir Cetim', preco: 'R$ 39,90' },
+      { nome: 'Kit Autocuidado Cereja', preco: 'R$ 55,00' },
+    ];
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    return {
+      accent: this.props.accent ?? '#6E0A33',
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+      tamanhos, cores, abas, relacionados, corNome: s.cor,
+    };
+  }
+}
+</script>
+</body>
+</html>

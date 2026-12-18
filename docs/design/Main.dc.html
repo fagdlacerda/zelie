@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — guia de estilo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#111}a:hover{color:#6E0A33}
+</style>
+</helmet>
+<div style="width: 1440px; box-sizing: border-box; background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300">
+
+<!-- Cabeçalho do guia -->
+<header style="padding: 72px 96px 56px; display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid #E8E8E8">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: #6B6B6B">Proposta de visual · 1 de 6</span>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 64px; line-height: 1.05; letter-spacing: -0.01em">Guia de estilo</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4A4A4A; max-width: 620px">Fundo branco, muito espaço, foto grande e letras finas. O bordô da Zeliê aparece só no que importa: preço e botão de comprar.</p>
+</div>
+<img src="{{logo}}" alt="Zeliê" style="width: 200px; height: auto">
+</header>
+
+<!-- Cores -->
+<section style="padding: 64px 96px; display: flex; flex-direction: column; gap: 28px; border-bottom: 1px solid #E8E8E8">
+<h2 style="margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase">Cores</h2>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="height: 120px; background: #FFFFFF; border: 1px solid #E8E8E8"></div><strong style="font-weight: 500; font-size: 15px">Branco</strong><span style="font-size: 13px; color: #6B6B6B">#FFFFFF · fundo de tudo</span></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="height: 120px; background: #F5F4F2"></div><strong style="font-weight: 500; font-size: 15px">Gelo</strong><span style="font-size: 13px; color: #6B6B6B">#F5F4F2 · atrás das fotos</span></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="height: 120px; background: #E8E8E8"></div><strong style="font-weight: 500; font-size: 15px">Linha</strong><span style="font-size: 13px; color: #6B6B6B">#E8E8E8 · divisórias</span></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="height: 120px; background: #6B6B6B"></div><strong style="font-weight: 500; font-size: 15px">Cinza</strong><span style="font-size: 13px; color: #6B6B6B">#6B6B6B · textos de apoio</span></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="height: 120px; background: #111111"></div><strong style="font-weight: 500; font-size: 15px">Preto</strong><span style="font-size: 13px; color: #6B6B6B">#111111 · textos e ícones</span></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="height: 120px; background: {{accent}}"></div><strong style="font-weight: 500; font-size: 15px">Bordô Zeliê</strong><span style="font-size: 13px; color: #6B6B6B">#6E0A33 · preço e comprar</span></div>
+</div>
+</section>
+
+<!-- Tipografia -->
+<section style="padding: 64px 96px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; border-bottom: 1px solid #E8E8E8">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase">Títulos · Cormorant Garamond</h2>
+<p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 56px; line-height: 1.1">Nova coleção</p>
+<p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 36px; line-height: 1.2; font-style: italic">Sua essência em cada detalhe</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #6B6B6B">Só nos títulos grandes. Elegante e com a cara da marca de hoje.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase">Texto · Jost</h2>
+<p style="margin: 0; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 400">Pijamas · Maquiagem · Perfumaria</p>
+<p style="margin: 0; font-size: 18px; line-height: 1.6">Pijama Cetim Lírio — conjunto de short e blusa em cetim, com acabamento em renda.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #4A4A4A">Menus, nomes de produto, preços e textos. Letra fina, sem enfeite, com bastante espaço entre as linhas.</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #6B6B6B">Sai a Great Vibes (letra cursiva) e a Poppins.</p>
+</div>
+</section>
+
+<!-- Botões -->
+<section style="padding: 64px 96px; display: flex; flex-direction: column; gap: 28px; border-bottom: 1px solid #E8E8E8">
+<h2 style="margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase">Botões</h2>
+<div style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap">
+<button type="button" style="min-height: 52px; padding: 0 40px; border: none; background: {{accent}}; color: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer">Adicionar à sacola</button>
+<button type="button" style="min-height: 52px; padding: 0 40px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer">Pedir pelo WhatsApp</button>
+<a href="#catalogo" style="font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 6px">Ver tudo</a>
+</div>
+<p style="margin: 0; font-size: 14px; color: #6B6B6B">Retos, sem cantos arredondados, texto em maiúsculas espaçadas. Um botão bordô por tela, no máximo.</p>
+</section>
+
+<!-- Topo do site -->
+<section style="padding: 64px 96px; display: flex; flex-direction: column; gap: 28px; border-bottom: 1px solid #E8E8E8">
+<h2 style="margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase">Topo do site</h2>
+<div style="border: 1px solid #E8E8E8; padding: 22px 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center">
+<nav style="display: flex; gap: 28px; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 400">
+<a href="#pijamas" style="text-decoration: none">Pijamas</a>
+<a href="#maquiagem" style="text-decoration: none">Maquiagem</a>
+<a href="#perfumaria" style="text-decoration: none">Perfumaria</a>
+</nav>
+<img src="{{logo}}" alt="Zeliê" style="justify-self: center; width: 104px; height: auto">
+<div style="justify-self: end; display: flex; gap: 20px; align-items: center">
+<button type="button" aria-label="Buscar" style="width: 44px; height: 44px; border: none; background: none; cursor: pointer; color: #111111"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+<button type="button" aria-label="Sacola (2 itens)" style="height: 44px; border: none; background: none; cursor: pointer; color: #111111; display: flex; align-items: center; gap: 8px; font-family: 'Jost', sans-serif; font-size: 13px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>2</button>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; color: #6B6B6B">Branco, fino, logo no meio. Sem faixa colorida: o produto é que aparece.</p>
+</section>
+
+<!-- Cards de produto -->
+<section id="catalogo" style="padding: 64px 96px 96px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase">Produto na vitrine</h2>
+<span style="font-size: 14px; color: #6B6B6B">Arraste uma foto de produto (de preferência com fundo branco) para cada quadro</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div data-picture-slot style="width: 100%; aspect-ratio: 3 / 4; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 13px">Foto do pijama</div>
+<div style="display: flex; flex-direction: column; gap: 6px; text-align: center">
+<span style="font-size: 15px; font-weight: 400">Pijama Cetim Lírio</span>
+<span style="font-size: 15px; color: {{accent}}; font-weight: 400">R$ 189,90</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div data-picture-slot style="width: 100%; aspect-ratio: 3 / 4; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 13px">Foto do body splash</div>
+<div style="display: flex; flex-direction: column; gap: 6px; text-align: center">
+<span style="font-size: 15px; font-weight: 400">Body Splash Cereja</span>
+<span style="font-size: 15px; color: {{accent}}; font-weight: 400">R$ 59,90</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div data-picture-slot style="width: 100%; aspect-ratio: 3 / 4; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 13px">Foto da máscara</div>
+<div style="display: flex; flex-direction: column; gap: 6px; text-align: center">
+<span style="font-size: 15px; font-weight: 400">Máscara de Cílios 2 em 1</span>
+<span style="font-size: 15px; color: {{accent}}; font-weight: 400">R$ 12,90</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div data-picture-slot style="width: 100%; aspect-ratio: 3 / 4; background: #F5F4F2; display: flex; align-items: center; justify-content: center; color: #6B6B6B; font-size: 13px">Foto do kit</div>
+<div style="display: flex; flex-direction: column; gap: 6px; text-align: center">
+<span style="font-size: 15px; font-weight: 400">Kit Autocuidado Cereja</span>
+<span style="font-size: 15px; color: {{accent}}; font-weight: 400">R$ 55,00</span>
+</div>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; color: #6B6B6B">Só foto, nome e preço. Sem borda, sem sombra, sem etiqueta colorida. Ao abrir o produto aparecem as outras fotos (com fundo, ambiente, detalhe).</p>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111","#C2306E"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"$preview":{"width":1440,"height":2380}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    return {
+      accent: this.props.accent ?? '#6E0A33',
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+    };
+  }
+}
+</script>
+</body>
+</html>

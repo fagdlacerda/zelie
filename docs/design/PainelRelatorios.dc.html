@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — painel: relatórios</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+.rot{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#4A4A4A;font-weight:400}
+.bloco{border:1px solid #E8E8E8;padding:24px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.tit{margin:0;font-family:'Cormorant Garamond',serif;font-weight:400;font-size:26px;line-height:1.15}
+.sub{font-size:13px;color:#6B6B6B}
+td{border-bottom:1px solid #EFEFEF;padding:10px 6px;font-weight:300}
+.num{text-align:right;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1700px; box-sizing: border-box; display: flex; background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300">
+
+<aside style="flex: 0 0 248px; border-right: 1px solid #E8E8E8; padding: 32px 20px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 0 12px">
+<img src="{{logo}}" alt="Zeliê" style="width: 104px; height: auto">
+<span style="font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #6B6B6B">Painel</span>
+</div>
+<nav aria-label="Seções do painel" style="display: flex; flex-direction: column; gap: 2px; font-size: 15px">
+<a href="#pedidos" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; color: #4A4A4A; text-decoration: none">Pedidos do site <span style="min-width: 22px; height: 22px; border-radius: 11px; background: {{accent}}; color: #FFFFFF; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">2</span></a>
+<a href="#produtos" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Produtos</a>
+<a href="#estoque" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Estoque</a>
+<a href="#vendas" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Vendas</a>
+<a href="#relatorios" aria-current="page" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; background: #F5F4F2; color: #111111; font-weight: 400; text-decoration: none">Relatórios</a>
+<a href="#categorias" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Categorias</a>
+</nav>
+</aside>
+
+<main style="flex: 1 1 0; min-width: 0; padding: 40px 56px 64px; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 44px; line-height: 1.1">Relatórios</h1>
+<p style="margin: 0; font-size: 15px; color: #6B6B6B">Dezembro de 2026 · comparado com novembro · <span style="color: #9A6B00">dados de exemplo</span></p>
+</div>
+</div>
+
+<div role="radiogroup" aria-label="Período" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{periodos}}" as="p" hint-placeholder-count="6">
+<button type="button" role="radio" aria-checked="{{p.marcado}}" onClick="{{p.escolher}}" style="{{p.estilo}}">{{p.nome}}</button>
+</sc-for>
+</div>
+
+<!-- Números com comparação -->
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid #E8E8E8; border-bottom: 1px solid #E8E8E8">
+<sc-for list="{{numeros}}" as="n" hint-placeholder-count="4">
+<div style="{{n.estilo}}">
+<span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6B6B">{{n.nome}}</span>
+<span style="font-family: 'Cormorant Garamond', serif; font-size: 40px; line-height: 1">{{n.valor}}</span>
+<span style="font-size: 13px; color: #4A4A4A">{{n.seta}} {{n.comp}}</span>
+</div>
+</sc-for>
+</div>
+
+<!-- Faturamento por dia -->
+<section class="bloco">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 class="tit">Faturamento por dia</h2><span class="sub">Passe o mouse numa barra para ver o dia</span></div>
+<span style="font-size: 15px; min-height: 22px">{{dicaDia}}</span>
+</div>
+<div style="display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px">
+<div style="display: flex; flex-direction: column; justify-content: space-between; height: 220px; font-size: 12px; color: #8A8A8A; text-align: right; padding-bottom: 0">
+<span>R$ 400</span><span>R$ 200</span><span>R$ 0</span>
+</div>
+<div style="position: relative; height: 220px; border-bottom: 1px solid #B5B5B5">
+<div style="position: absolute; left: 0; right: 0; top: 0; border-top: 1px solid #F0EFED"></div>
+<div style="position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid #F0EFED"></div>
+<div style="position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px">
+<sc-for list="{{dias}}" as="d" hint-placeholder-count="31">
+<div onMouseEnter="{{d.entrar}}" onMouseLeave="{{d.sair}}" style="flex: 1 1 0; height: 100%; display: flex; align-items: flex-end; cursor: default">
+<div style="{{d.estilo}}"></div>
+</div>
+</sc-for>
+</div>
+</div>
+<span></span>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #8A8A8A"><span>1</span><span>8</span><span>15</span><span>22</span><span>31</span></div>
+</div>
+</section>
+
+<!-- Três barras horizontais -->
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+<sc-for list="{{rankings}}" as="g" hint-placeholder-count="3">
+<section class="bloco">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 class="tit">{{g.titulo}}</h2><span class="sub">{{g.sub}}</span></div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{g.itens}}" as="i" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 15px"><span>{{i.nome}}</span><span>{{i.valor}} <span style="color: #8A8A8A; font-size: 13px">{{i.pct}}</span></span></div>
+<div style="height: 10px; background: #F5F4F2"><div style="{{i.barra}}"></div></div>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</div>
+
+<!-- Tabelas -->
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<section class="bloco">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 class="tit">Mais vendidos</h2><span class="sub">Por quantidade no período</span></div>
+<table style="width: 100%; border-collapse: collapse; font-size: 15px">
+<tbody>
+<sc-for list="{{top}}" as="t" hint-placeholder-count="6">
+<tr><td style="width: 28px; color: #8A8A8A">{{t.pos}}</td><td>{{t.nome}}</td><td class="num">{{t.qtd}}</td><td class="num" style="color: #6B6B6B">{{t.valor}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</section>
+<section class="bloco">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 class="tit">Parados no estoque</h2><span class="sub">Com estoque e sem nenhuma venda há mais de 60 dias</span></div>
+<table style="width: 100%; border-collapse: collapse; font-size: 15px">
+<tbody>
+<sc-for list="{{parados}}" as="t" hint-placeholder-count="6">
+<tr><td>{{t.nome}}</td><td class="num">{{t.est}}</td><td class="num" style="color: #6B6B6B">{{t.ultima}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</section>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { periodo: 'Este mês', dia: null };
+  }
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent ?? '#6E0A33';
+    const real = (v) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    const periodos = ['Últimos 7 dias', 'Este mês', 'Mês passado', 'Últimos 3 meses', 'Este ano', 'Escolher datas…'].map((nome) => {
+      const m = s.periodo === nome;
+      return { nome, marcado: m ? 'true' : 'false',
+        estilo: 'min-height: 40px; padding: 0 16px; border-radius: 20px; cursor: pointer; font-family: Jost, sans-serif; font-size: 14px; ' +
+          (m ? 'background: #111111; color: #FFFFFF; border: 1px solid #111111;' : 'background: #FFFFFF; color: #111111; border: 1px solid #D6D6D6;'),
+        escolher: () => this.setState({ periodo: nome }) };
+    });
+    const numeros = [
+      ['Faturamento', 'R$ 3.482', '▲', '12% a mais que novembro'],
+      ['Lucro', 'R$ 1.906', '▲', '9% a mais que novembro'],
+      ['Margem', '55%', '▼', '2 pontos abaixo de novembro'],
+      ['Ticket médio', 'R$ 116', '▲', 'R$ 8 a mais que novembro'],
+    ].map(([nome, valor, seta, comp], i) => ({ nome, valor, seta, comp,
+      estilo: 'padding: 22px 20px; display: flex; flex-direction: column; gap: 10px;' + (i < 3 ? ' border-right: 1px solid #E8E8E8;' : '') }));
+    const valores = [120, 0, 249, 85, 0, 310, 180, 55, 0, 130, 95, 260, 0, 145, 90, 235, 250, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const max = 400;
+    const dias = valores.map((v, i) => {
+      const ativo = s.dia === i;
+      return {
+        estilo: 'width: 100%; height: ' + Math.max(v > 0 ? 2 : 0, (v / max) * 100) + '%; border-radius: 4px 4px 0 0; background: ' + (ativo ? accent : (i > 16 ? '#E8E8E8' : '#111111')) + ';',
+        entrar: () => this.setState({ dia: i }),
+        sair: () => this.setState({ dia: null }),
+      };
+    });
+    const dicaDia = s.dia === null ? '' : (s.dia + 1) + ' de dezembro · ' + (s.dia > 16 ? 'ainda não chegou' : valores[s.dia] ? real(valores[s.dia]) : 'nenhuma venda');
+    const ranking = (titulo, sub, linhas, fmt) => {
+      const total = linhas.reduce((a, l) => a + l[1], 0);
+      const maior = Math.max(...linhas.map((l) => l[1]));
+      return { titulo, sub, itens: linhas.map(([nome, v]) => ({
+        nome, valor: fmt(v), pct: Math.round((v / total) * 100) + '%',
+        barra: 'height: 10px; width: ' + Math.round((v / maior) * 100) + '%; background: #111111; border-radius: 0 4px 4px 0;' })) };
+    };
+    const rankings = [
+      ranking('Onde vendeu', 'Faturamento por canal', [['WhatsApp', 1420], ['Instagram', 980], ['Site', 620], ['Vitrine no Uber', 310], ['Presencial', 152]], real),
+      ranking('Por categoria', 'Faturamento por tipo de produto', [['Pijamas', 1690], ['Body Splash', 720], ['Kits', 440], ['Maquiagem', 380], ['Cuidados', 252]], real),
+      ranking('Pagamento', 'Quantas vendas em cada forma', [['Pix', 19], ['Cartão de crédito', 7], ['Dinheiro', 3], ['Cartão de débito', 1]], (v) => v + (v === 1 ? ' venda' : ' vendas')),
+    ];
+    const top = [['Pijama Cetim Lírio', 7, 1329.3], ['Body Splash Cereja', 6, 359.4], ['Máscara de Cílios 2 em 1', 5, 64.5], ['Kit Autocuidado Cereja', 4, 220], ['Scrunchie de Cetim', 4, 59.6], ['Batom Matte Nude', 3, 74.7]]
+      .map(([nome, q, v], i) => ({ pos: i + 1, nome, qtd: q + ' un.', valor: 'R$ ' + v.toFixed(2).replace('.', ',') }));
+    const parados = [['Pijama Longo Xadrez (G)', '3 em estoque', 'última venda: setembro'], ['Óleo Corporal', '5 em estoque', 'nunca vendeu'], ['Paleta de Sombras', '2 em estoque', 'última venda: agosto'], ['Legging Preta (P)', '2 em estoque', 'última venda: setembro'], ['Body Splash Coco', '4 em estoque', 'nunca vendeu'], ['Creme de Mãos', '6 em estoque', 'última venda: julho']]
+      .map(([nome, est, ultima]) => ({ nome, est, ultima }));
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    return {
+      accent, periodos, numeros, dias, dicaDia, rankings, top, parados,
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Zeliê — painel: vendas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+td{border-bottom:1px solid #EFEFEF;padding:14px 12px;font-weight:300;vertical-align:top}
+th{border-bottom:1px solid #D6D6D6;padding:12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B6B6B;font-weight:400;text-align:left;white-space:nowrap}
+.num{text-align:right;white-space:nowrap}
+.rot{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#4A4A4A;font-weight:400}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1180px; box-sizing: border-box; display: flex; background: #FFFFFF; color: #111111; font-family: 'Jost', system-ui, sans-serif; font-weight: 300">
+
+<aside style="flex: 0 0 248px; border-right: 1px solid #E8E8E8; padding: 32px 20px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 0 12px">
+<img src="{{logo}}" alt="Zeliê" style="width: 104px; height: auto">
+<span style="font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #6B6B6B">Painel</span>
+</div>
+<nav aria-label="Seções do painel" style="display: flex; flex-direction: column; gap: 2px; font-size: 15px">
+<a href="#pedidos" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; color: #4A4A4A; text-decoration: none">Pedidos do site <span style="min-width: 22px; height: 22px; border-radius: 11px; background: {{accent}}; color: #FFFFFF; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">2</span></a>
+<a href="#produtos" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Produtos</a>
+<a href="#estoque" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Estoque</a>
+<a href="#vendas" aria-current="page" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; background: #F5F4F2; color: #111111; font-weight: 400; text-decoration: none">Vendas</a>
+<a href="#relatorios" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Relatórios</a>
+<a href="#categorias" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; color: #4A4A4A; text-decoration: none">Categorias</a>
+</nav>
+</aside>
+
+<main style="flex: 1 1 0; min-width: 0; padding: 40px 56px 64px; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: 44px; line-height: 1.1">Vendas</h1>
+<p style="margin: 0; font-size: 15px; color: #6B6B6B">{{periodoTexto}}</p>
+</div>
+<div style="display: flex; gap: 12px">
+<button type="button" style="min-height: 52px; padding: 0 24px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer">Baixar planilha</button>
+<button type="button" style="min-height: 52px; padding: 0 28px; border: none; background: #111111; color: #FFFFFF; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; gap: 12px"><span aria-hidden="true" style="font-size: 20px; font-weight: 300; letter-spacing: 0">+</span>Registrar venda</button>
+</div>
+</div>
+
+<!-- Período -->
+<div role="radiogroup" aria-label="Período" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{periodos}}" as="p" hint-placeholder-count="7">
+<button type="button" role="radio" aria-checked="{{p.marcado}}" onClick="{{p.escolher}}" style="{{p.estilo}}">{{p.nome}}</button>
+</sc-for>
+</div>
+
+<!-- Números -->
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid #E8E8E8; border-bottom: 1px solid #E8E8E8">
+<sc-for list="{{numeros}}" as="n" hint-placeholder-count="6">
+<div style="{{n.estilo}}">
+<span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #6B6B6B">{{n.nome}}</span>
+<span style="font-family: 'Cormorant Garamond', serif; font-size: 36px; line-height: 1; color: {{n.cor}}">{{n.valor}}</span>
+</div>
+</sc-for>
+</div>
+
+<!-- Tabela + lateral -->
+<div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<table style="width: 100%; border-collapse: collapse; font-size: 15px">
+<thead><tr><th>Data</th><th>Itens</th><th>Cliente</th><th>Onde · pagamento</th><th class="num">Total</th><th class="num">Lucro</th><th></th></tr></thead>
+<tbody>
+<sc-for list="{{vendas}}" as="v" hint-placeholder-count="8">
+<tr style="{{v.estiloLinha}}">
+<td style="white-space: nowrap">{{v.data}}</td>
+<td>{{v.itens}}</td>
+<td style="color: #6B6B6B">{{v.cliente}}</td>
+<td style="color: #6B6B6B; white-space: nowrap">{{v.canal}}</td>
+<td class="num" style="{{v.estiloValor}}">{{v.total}}</td>
+<td class="num" style="{{v.estiloValor}}">{{v.lucro}}</td>
+<td class="num"><span style="{{v.estiloAcao}}">{{v.acao}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<p style="margin: 0; font-size: 13px; color: #6B6B6B">Gráficos (onde vendeu, mais vendidos, por categoria…) ficam em Relatórios. Cancelar uma venda devolve os itens ao estoque. O lucro usa o custo do produto no dia da venda.</p>
+</div>
+
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E0A33","options":["#6E0A33","#111111"]},"logoCor":{"editor":"enum","options":["bordô","preto"],"default":"bordô"},"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { periodo: 'Este mês' };
+  }
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent ?? '#6E0A33';
+    const textos = { 'Hoje': 'Hoje, 17 de dezembro', 'Últimos 7 dias': '11 a 17 de dezembro', 'Este mês': 'Dezembro de 2026', 'Mês passado': 'Novembro de 2026', 'Últimos 30 dias': '18 de novembro a 17 de dezembro', 'Tudo': 'Desde a primeira venda', 'Escolher datas…': 'De __/__ até __/__' };
+    const periodos = Object.keys(textos).map((nome) => {
+      const m = s.periodo === nome;
+      return { nome, marcado: m ? 'true' : 'false',
+        estilo: 'min-height: 40px; padding: 0 16px; border-radius: 20px; cursor: pointer; font-family: Jost, sans-serif; font-size: 14px; ' +
+          (m ? 'background: #111111; color: #FFFFFF; border: 1px solid #111111;' : 'background: #FFFFFF; color: #111111; border: 1px solid #D6D6D6;'),
+        escolher: () => this.setState({ periodo: nome }) };
+    });
+    const numeros = [
+      ['Vendas', '30', '#111111'], ['Itens vendidos', '41', '#111111'], ['Faturamento', 'R$ 3.482', '#111111'],
+      ['Lucro', 'R$ 1.906', accent], ['Margem', '55%', '#111111'], ['Ticket médio', 'R$ 116', '#111111'],
+    ].map(([nome, valor, cor], i) => ({ nome, valor, cor,
+      estilo: 'padding: 22px 20px; display: flex; flex-direction: column; gap: 10px;' + (i < 5 ? ' border-right: 1px solid #E8E8E8;' : '') }));
+    const vendas = [
+      ['17/12', 'Pijama Cetim Lírio (M) · Body Splash Cereja', 'Ana Paula', 'Site · Pix', 'R$ 249,80', 'R$ 143,30', false],
+      ['16/12', 'Máscara de Cílios 2 em 1 ×2', '—', 'Instagram · Cartão 3x', 'R$ 25,80', 'R$ 12,86', false],
+      ['16/12', 'Kit Autocuidado Cereja', 'Marina', 'WhatsApp · Pix', 'R$ 55,00', 'R$ 21,40', false],
+      ['15/12', 'Pijama Cetim Rosa (G)', 'Carla', 'Presencial · Dinheiro', 'R$ 179,90', 'R$ 97,90', false],
+      ['14/12', 'Body Splash Baunilha', '—', 'WhatsApp · Pix', 'R$ 59,90', 'R$ 35,40', true],
+      ['14/12', 'Perfume Flor 50 ml', 'Júlia', 'WhatsApp · Cartão de crédito', 'R$ 89,90', 'R$ 41,20', false],
+      ['12/12', 'Batom Matte Nude · Scrunchie de Cetim ×2', '—', 'Presencial · Pix', 'R$ 54,70', 'R$ 36,00', false],
+      ['10/12', 'Pijama Short Doll (M)', 'Fernanda', 'Vitrine no Uber · Pix', 'R$ 129,90', 'R$ 81,90', false],
+    ].map(([data, itens, cliente, canal, total, lucro, cancelada]) => ({
+      data, itens, cliente, canal, total, lucro,
+      acao: cancelada ? 'Cancelada' : 'Cancelar',
+      estiloLinha: cancelada ? 'color: #9A9A9A;' : '',
+      estiloValor: cancelada ? 'text-decoration: line-through; color: #9A9A9A;' : '',
+      estiloAcao: cancelada
+        ? 'font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #6B6B6B; border: 1px solid #D6D6D6; padding: 3px 8px;'
+        : 'font-size: 14px; color: #6B6B6B; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;',
+    }));
+    const canais = [['WhatsApp', 1420, 'R$ 1.420'], ['Instagram', 980, 'R$ 980'], ['Site', 620, 'R$ 620'], ['Vitrine no Uber', 310, 'R$ 310'], ['Presencial', 152, 'R$ 152']].map(([nome, v, valor]) => ({
+      nome, valor, barra: 'height: 6px; width: ' + Math.round((v / 1420) * 100) + '%; background: #111111;' }));
+    const top = [['Pijama Cetim Lírio', '7 vendidos'], ['Body Splash Cereja', '6 vendidos'], ['Máscara de Cílios 2 em 1', '5 vendidos'], ['Kit Autocuidado Cereja', '4 vendidos'], ['Scrunchie de Cetim', '4 vendidos']].map(([nome, qtd]) => ({ nome, qtd }));
+    const preto = (this.props.logoCor ?? 'bordô') === 'preto';
+    return {
+      accent, periodos, numeros, vendas, canais, top, periodoTexto: textos[s.periodo],
+      logo: preto ? '/_blob/89c77da65b0acc94a745bbce9ef196ce' : '/_blob/8b9c8d9830bfad988fe7abbe6abcba70',
+    };
+  }
+}
+</script>
+</body>
+</html>
