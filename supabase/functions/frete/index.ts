@@ -1,6 +1,7 @@
 // Edge Function "frete": recebe o CEP e a sacola, devolve as opções de entrega.
 //   POST { "cep": "01001000", "itens": [{ "p": 12, "v": 40, "q": 2 }] }
-//   -> { cidade, uf, logradouro, bairro, caixas, opcoes: [{ id, nome, preco, prazo }] }
+//   -> { cidade, uf, logradouro, bairro, caixas, opcoes: [{ id, nome, preco, prazo, a_combinar? }] }
+//   Goiânia/Aparecida: uma opção "local" com preco 0 e a_combinar: true (frete pelo WhatsApp).
 //
 // Preço, peso e estoque vêm do banco (nunca do navegador). Lê com a chave
 // pública (anon), então só enxerga produtos visíveis na loja, como a cliente.
@@ -14,7 +15,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import {
-  CEP_ORIGEM, VALOR_ENTREGA_LOCAL, cepValido, ehEntregaLocal, entregaHoje, montarVolumes,
+  CEP_ORIGEM, cepValido, ehEntregaLocal, entregaHoje, montarVolumes,
   type ItemFrete,
 } from "../_compartilhado/frete.ts";
 import { ErroCliente, cabecalhosCors, json, lerJson } from "../_compartilhado/http.ts";
@@ -124,13 +125,18 @@ Deno.serve(async (req) => {
 
     let opcoes;
     if (ehEntregaLocal(endereco.cidade, endereco.uf)) {
+      // Goiânia e Aparecida: a loja combina o valor da entrega pelo WhatsApp
+      // (depende da distância). O pedido é pago sem o frete.
       const hoje = entregaHoje();
       opcoes = [{
         id: "local",
         nome: `Entrega em ${endereco.cidade}`,
-        preco: VALOR_ENTREGA_LOCAL,
+        preco: 0,
+        a_combinar: true,
         prazo_dias: hoje ? 0 : 1,
-        prazo: hoje ? "chega hoje (pedidos até 16h)" : "chega amanhã",
+        prazo: hoje
+          ? "frete a combinar pelo WhatsApp; pode chegar hoje (pedidos até 16h)"
+          : "frete a combinar pelo WhatsApp; entrega a partir de amanhã",
       }];
     } else {
       opcoes = await cotarCorreios(cep, pacote.volumes);
