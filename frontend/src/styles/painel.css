@@ -1,0 +1,27 @@
+/* =====================================================================
+   Zeliê — visual do PAINEL (admin.html), novo visual minimalista
+   (dez/2026; desenhos em docs/design). A loja continua com principal.css.
+   Ordem importa: quando duas regras empatam, vale a que vem depois.
+   ===================================================================== */
+
+/* base: as variáveis da loja e, por cima, as do painel (mesmos nomes, tons novos) */
+@import "./base/tokens.css";
+@import "./painel/tokens.css";
+@import "./base/reset.css";
+
+/* componentes reaproveitados (botões, campos...) */
+@import "./componentes/botoes.css";
+@import "./componentes/chips.css";
+@import "./componentes/campos.css";
+@import "./componentes/janelas.css";
+@import "./componentes/miudezas.css";
+
+/* painel */
+@import "./painel/layout.css";
+@import "./painel/formulario.css";
+@import "./painel/estoque.css";
+@import "./painel/vendas.css";
+@import "./painel/pedidos.css";
+
+/* por último: o acabamento do visual novo (cantos retos, botões em maiúsculas...) */
+@import "./painel/acabamento.css";

@@ -1,6 +1,6 @@
 // Dados do painel, compartilhados entre as abas, e o recarregamento deles.
 
-import { listarCategorias, listarProdutosDoPainel, listarCustos } from "../api/catalogo.js";
+import { listarCategoriasDoPainel, listarProdutosDoPainel, listarCustos } from "../api/catalogo.js";
 import { toast } from "../comum/toast.js";
 
 export const dados = {
@@ -30,7 +30,7 @@ export function aoAtualizarDados(callback) {
 export async function carregar() {
   try {
     const [categorias, produtos, custos] = await Promise.all([
-      listarCategorias(), listarProdutosDoPainel(), listarCustos(),
+      listarCategoriasDoPainel(), listarProdutosDoPainel(), listarCustos(),
     ]);
     dados.categorias = categorias;
     dados.produtos = produtos;

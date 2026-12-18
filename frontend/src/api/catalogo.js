@@ -8,6 +8,11 @@ export async function listarCategorias() {
   return verificar(await db.from("categorias").select("id, nome").order("nome"));
 }
 
+// Painel: também o peso padrão e quantos itens cabem numa caixa (frete).
+export async function listarCategoriasDoPainel() {
+  return verificar(await db.from("categorias").select("id, nome, peso_g, itens_por_caixa").order("nome"));
+}
+
 // Loja: só produtos visíveis, mais novos primeiro.
 export async function listarProdutosDaLoja() {
   return verificar(await db.from("produtos")

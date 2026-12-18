@@ -8,91 +8,149 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Great+Vibes&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/src/styles/principal.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/painel.css">
 </head>
-<body>
+<body class="painel-app">
 
-  <header class="topo topo-escuro">
-    <div class="container">
-      <a class="logo" href="./"><picture><source type="image/webp" srcset="/img/logo-prata-480.webp 480w" sizes="96px"><img src="/img/logo-prata.png" alt="Zeliê" width="783" height="373"></picture><small>Painel</small></a>
-      <nav class="topo-links">
-        <a href="./" target="_blank" rel="noopener">Ver a loja ↗</a>
-      </nav>
+  <!-- Entrada: configuração, login e "sem permissão" -->
+  <div class="entrada" id="entrada" hidden>
+    <div class="entrada-visual" aria-hidden="true">
+      <img src="/img/logo-bordo.png" alt="" width="765" height="351">
+      <p>Sua essência em cada detalhe.</p>
     </div>
-  </header>
-
-  <main class="container">
-
-    <!-- Aviso de configuração -->
-    <section id="tela-config" class="cartao login" hidden>
-      <h1>Falta configurar</h1>
-      <p class="subtitulo">Preencha <code>frontend/src/config.js</code> com a URL e a chave do Supabase.</p>
-    </section>
-
-    <!-- Login -->
-    <section id="tela-login" class="cartao login" hidden>
-      <h1>Entrar</h1>
-      <p class="subtitulo">Área da administração da loja.</p>
-      <form id="form-login">
-        <div class="campo">
-          <label for="login-email">E-mail</label>
-          <input id="login-email" type="email" autocomplete="username" required>
-        </div>
-        <div class="campo">
-          <label for="login-senha">Senha</label>
-          <input id="login-senha" type="password" autocomplete="current-password" required>
-        </div>
-        <p class="erro-texto" id="login-erro"></p>
-        <button class="botao botao-principal" type="submit" style="width:100%">Entrar</button>
-      </form>
-    </section>
-
-    <!-- Logado, mas não é admin -->
-    <section id="tela-sem-permissao" class="cartao login" hidden>
-      <h1>Sem permissão</h1>
-      <p class="subtitulo">Você entrou como <strong id="email-sem-permissao"></strong>, mas essa conta ainda não é administradora.</p>
-      <p>No SQL Editor do Supabase, rode:</p>
-      <code class="bloco" id="sql-admin"></code>
-      <p>Depois recarregue esta página.</p>
-      <button class="botao botao-contorno" type="button" data-sair>Sair</button>
-    </section>
-
-    <!-- Painel -->
-    <section id="tela-painel" class="painel" hidden>
-      <div class="painel-topo">
-        <div>
-          <h1>Painel da loja</h1>
-          <div class="item-meta" id="email-logado"></div>
-        </div>
-        <div class="item-acoes">
-          <button class="botao botao-principal so-admin" type="button" id="botao-registrar-venda">+ Registrar venda</button>
-          <button class="botao botao-contorno so-admin" type="button" id="botao-novo">+ Novo produto</button>
-          <button class="botao botao-contorno" type="button" data-sair>Sair</button>
-        </div>
+    <div class="entrada-conteudo">
+      <div class="entrada-marca">
+        <img src="/img/logo-bordo.png" alt="Zeliê" width="765" height="351">
+        <span class="rotulo-pequeno">Painel das donas</span>
       </div>
 
-      <div class="abas" role="tablist">
-        <button class="chip ativo" type="button" data-aba="produtos">Produtos</button>
-        <button class="chip" type="button" data-aba="planilha">Estoque</button>
-        <button class="chip" type="button" data-aba="pedidos">Pedidos do site<span id="contador-pedidos"></span></button>
-        <button class="chip" type="button" data-aba="vendas">Vendas</button>
-        <button class="chip" type="button" data-aba="categorias">Categorias</button>
+      <section id="tela-config" hidden>
+        <h1>Falta configurar</h1>
+        <p class="subtitulo">Preencha <code>frontend/.env</code> com a URL e a chave do Supabase.</p>
+      </section>
+
+      <section id="tela-login" hidden>
+        <h1>Bem-vinda de volta</h1>
+        <p class="subtitulo">Entre com seu e-mail e senha.</p>
+        <form id="form-login">
+          <div class="campo">
+            <label for="login-email">E-mail</label>
+            <input id="login-email" type="email" autocomplete="username" required>
+          </div>
+          <div class="campo">
+            <label for="login-senha">Senha</label>
+            <div class="campo-senha">
+              <input id="login-senha" type="password" autocomplete="current-password" required>
+              <button type="button" id="mostrar-senha" aria-controls="login-senha" aria-pressed="false">Mostrar</button>
+            </div>
+          </div>
+          <p class="erro-texto erro-faixa" id="login-erro" role="alert"></p>
+          <button class="botao botao-escuro botao-largo" type="submit">Entrar</button>
+        </form>
+        <a class="link-voltar" href="./">← Voltar para a loja</a>
+      </section>
+
+      <section id="tela-sem-permissao" hidden>
+        <h1>Sem permissão</h1>
+        <p class="subtitulo">Você entrou como <strong id="email-sem-permissao"></strong>, mas essa conta ainda não tem acesso ao painel.</p>
+        <p>No SQL Editor do Supabase, rode:</p>
+        <code class="bloco" id="sql-admin"></code>
+        <p>Depois recarregue esta página.</p>
+        <button class="botao botao-contorno" type="button" data-sair>Sair</button>
+      </section>
+    </div>
+  </div>
+
+  <!-- Painel -->
+  <section id="tela-painel" class="painel" data-aba="pedidos" hidden>
+    <aside class="painel-lateral">
+      <a class="painel-logo" href="./" target="_blank" rel="noopener" title="Abrir a loja">
+        <img src="/img/logo-bordo.png" alt="Zeliê" width="765" height="351">
+        <span class="rotulo-pequeno">Painel</span>
+      </a>
+
+      <nav class="abas" aria-label="Seções do painel">
+        <button class="aba ativo" type="button" data-aba="pedidos">
+          <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span class="aba-nome"><span class="so-computador">Pedidos do site</span><span class="so-celular">Pedidos</span></span>
+          <span class="contador" id="contador-pedidos"></span>
+        </button>
+        <button class="aba" type="button" data-aba="produtos">
+          <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>
+          <span class="aba-nome">Produtos</span>
+        </button>
+        <button class="aba aba-vender so-celular so-admin" type="button" id="botao-vender-celular">
+          <span class="nav-icone nav-icone-mais" aria-hidden="true">+</span>
+          <span class="aba-nome">Vender</span>
+        </button>
+        <button class="aba so-computador" type="button" data-aba="planilha"><span class="aba-nome">Estoque</span></button>
+        <button class="aba" type="button" data-aba="vendas">
+          <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+          <span class="aba-nome">Vendas</span>
+        </button>
+        <button class="aba so-computador" type="button" data-aba="relatorios"><span class="aba-nome">Relatórios</span></button>
+        <button class="aba so-computador" type="button" data-aba="categorias"><span class="aba-nome">Categorias</span></button>
+        <button class="aba so-celular" type="button" id="botao-mais" aria-expanded="false" aria-controls="menu-mais">
+          <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
+          <span class="aba-nome">Mais</span>
+        </button>
+      </nav>
+
+      <div class="painel-conta">
+        <span id="email-logado"></span>
+        <span class="item-meta" id="papel-logado"></span>
+        <a href="./" target="_blank" rel="noopener">Ver a loja ↗</a>
+        <button class="link-sair" type="button" data-sair>Sair</button>
+      </div>
+    </aside>
+
+    <!-- menu "Mais" (só no celular) -->
+    <div class="menu-mais" id="menu-mais" hidden>
+      <button type="button" data-aba="planilha"><span>Estoque</span><small>Quantidades, custo e lucro</small></button>
+      <button type="button" data-aba="relatorios"><span>Relatórios</span><small>Gráficos e mais vendidos</small></button>
+      <button type="button" data-aba="categorias"><span>Categorias</span><small>Tipos de produto</small></button>
+      <a href="./" target="_blank" rel="noopener"><span>Ver a loja ↗</span><small>O site como a cliente vê</small></a>
+      <button type="button" data-sair><span>Sair</span></button>
+    </div>
+
+    <div class="painel-conteudo">
+      <div class="painel-topo">
+        <div>
+          <h1 id="titulo-aba">Pedidos do site</h1>
+          <p class="subtitulo" id="subtitulo-aba">Pedidos pagos pelo site</p>
+        </div>
+        <div class="item-acoes">
+          <button class="botao botao-contorno botao-novo so-admin" type="button" id="botao-novo"><span aria-hidden="true">+</span> Novo produto</button>
+          <button class="botao botao-principal so-admin so-computador" type="button" id="botao-registrar-venda">+ Registrar venda</button>
+        </div>
       </div>
 
       <!-- Produtos -->
-      <div id="aba-produtos">
-        <div class="chips chips-painel" id="categorias-produtos" aria-label="Filtrar por categoria"></div>
-        <div class="planilha-controles">
-          <input type="search" id="busca-produtos" placeholder="Buscar produto…" aria-label="Buscar produto">
-          <select id="filtro-produtos" aria-label="Filtrar produtos">
-            <option value="">Todos os produtos</option>
-            <option value="visiveis">Só os que aparecem na loja</option>
-            <option value="ocultos">Só os escondidos</option>
-            <option value="esgotados">Só os esgotados</option>
+      <div id="aba-produtos" hidden>
+        <div class="chips chips-painel" id="categorias-produtos" role="group" aria-label="Tipo de produto"></div>
+        <div class="filtros-linha">
+          <div class="campo-busca">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input type="search" id="busca-produtos" placeholder="Buscar pelo nome" aria-label="Buscar produto">
+          </div>
+          <select id="filtro-produtos" aria-label="Situação">
+            <option value="">Todas as situações</option>
+            <option value="visiveis">Aparecem na loja</option>
+            <option value="ocultos">Escondidos</option>
+            <option value="sem-foto">Sem foto</option>
+            <option value="esgotados">Sem estoque</option>
+            <option value="baixo">Estoque baixo (1 ou 2)</option>
+          </select>
+          <select id="ordem-produtos" aria-label="Ordenar">
+            <option value="recentes">Mais recentes</option>
+            <option value="nome">Nome (A–Z)</option>
+            <option value="estoque">Menor estoque</option>
+            <option value="preco">Maior preço</option>
           </select>
         </div>
-        <div class="lista-admin" id="lista-produtos"></div>
+        <p class="resumo-filtro" id="resumo-produtos" aria-live="polite"></p>
+        <div class="grade-produtos" id="lista-produtos"></div>
       </div>
 
       <!-- Estoque (planilha) -->
@@ -111,20 +169,20 @@
       </div>
 
       <!-- Pedidos pagos pelo site -->
-      <div id="aba-pedidos" hidden>
-        <div class="planilha-controles">
-          <select id="filtro-pedidos" aria-label="Quais pedidos">
-            <option value="para-enviar">Pagos: separar e enviar</option>
-            <option value="aguardando">Aguardando pagamento</option>
-            <option value="enviados">Enviados</option>
-            <option value="entregues">Entregues</option>
-            <option value="cancelados">Cancelados</option>
-            <option value="todos">Todos</option>
-          </select>
-          <button class="botao botao-contorno botao-pequeno" type="button" id="atualizar-pedidos">Atualizar</button>
+      <div id="aba-pedidos" class="pedidos">
+        <div class="pedidos-topo">
+          <div class="filtro-abas" id="filtro-pedidos" role="tablist" aria-label="Situação do pedido">
+            <button type="button" role="tab" aria-selected="true" class="ativo" data-filtro="para-enviar">Pagos</button>
+            <button type="button" role="tab" aria-selected="false" data-filtro="aguardando">Aguardando</button>
+            <button type="button" role="tab" aria-selected="false" data-filtro="enviados">Enviados</button>
+            <button type="button" role="tab" aria-selected="false" data-filtro="entregues">Entregues</button>
+            <button type="button" role="tab" aria-selected="false" data-filtro="cancelados">Cancelados</button>
+            <button type="button" role="tab" aria-selected="false" data-filtro="todos">Todos</button>
+          </div>
+          <button class="link-acao" type="button" id="atualizar-pedidos">Atualizar</button>
         </div>
-        <div class="lista-pedidos" id="lista-pedidos"></div>
-        <p class="campo-ajuda" style="margin-top:10px">O pagamento confirmado já baixou o estoque e aparece na aba Vendas. Entrega local: combine o valor do frete pelo WhatsApp. Devoluções de dinheiro são feitas no app da InfinitePay.</p>
+        <div class="lista-pedidos" id="lista-pedidos" aria-live="polite"></div>
+        <p class="campo-ajuda">O pagamento confirmado já baixou o estoque e aparece na aba Vendas. Entrega local: combine o valor do frete pelo WhatsApp. Devoluções de dinheiro são feitas no app da InfinitePay.</p>
       </div>
 
       <!-- Vendas -->
@@ -151,16 +209,36 @@
         <p class="campo-ajuda" style="margin-top:10px"><span class="so-admin">Cancelar uma venda devolve os itens ao estoque. </span>O lucro usa o custo do produto no dia da venda.</p>
       </div>
 
-      <!-- Categorias -->
-      <div id="aba-categorias" hidden>
-        <form class="form-inline so-admin" id="form-categoria">
-          <input id="nova-categoria" placeholder="Nome da nova categoria (ex.: Acessórios)" required>
-          <button class="botao botao-principal" type="submit">Adicionar</button>
-        </form>
-        <div class="lista-admin" id="lista-categorias"></div>
+      <!-- Relatórios (calculados no navegador a partir das vendas) -->
+      <div id="aba-relatorios" class="relatorios" hidden>
+        <div class="chips" id="periodo-relatorio" role="radiogroup" aria-label="Período">
+          <button type="button" class="chip" role="radio" aria-checked="false" data-periodo="7">Últimos 7 dias</button>
+          <button type="button" class="chip ativo" role="radio" aria-checked="true" data-periodo="mes">Este mês</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-periodo="mes-passado">Mês passado</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-periodo="3meses">Últimos 3 meses</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-periodo="ano">Este ano</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-periodo="datas">Escolher datas…</button>
+        </div>
+        <div class="rel-datas" id="rel-datas" hidden>
+          <label>De <input type="date" id="rel-de"></label>
+          <label>até <input type="date" id="rel-ate"></label>
+        </div>
+        <div id="conteudo-relatorio"></div>
       </div>
-    </section>
-  </main>
+
+      <!-- Categorias: lista à esquerda, a categoria escolhida à direita -->
+      <div id="aba-categorias" class="categorias" hidden>
+        <div class="cat-coluna">
+          <form class="cat-criar so-admin" id="form-categoria">
+            <input id="nova-categoria" placeholder="Nova categoria" aria-label="Nome da nova categoria" maxlength="40" required>
+            <button class="botao botao-escuro" type="submit">Criar</button>
+          </form>
+          <div class="cat-lista" id="lista-categorias" role="listbox" aria-label="Categorias"></div>
+        </div>
+        <section class="cat-detalhe" id="detalhe-categoria" aria-live="polite"></section>
+      </div>
+    </div>
+  </section>
 
   <!-- Formulário de produto -->
   <dialog id="janela-form" aria-labelledby="titulo-form">
@@ -240,6 +318,7 @@
       <p class="erro-texto" id="form-erro"></p>
 
       <div class="rodape-form">
+        <button class="botao botao-perigo" type="button" id="botao-excluir-produto" hidden>Excluir produto</button>
         <button class="botao botao-contorno" type="button" data-fechar>Cancelar</button>
         <button class="botao botao-principal" type="submit" id="botao-salvar">Salvar</button>
       </div>
@@ -247,61 +326,76 @@
   </dialog>
 
   <!-- Registrar venda -->
-  <dialog id="janela-venda" aria-labelledby="titulo-venda">
-    <button class="fechar" type="button" aria-label="Fechar" data-fechar>×</button>
-    <form id="form-venda" class="formulario-produto" novalidate>
-      <h2 id="titulo-venda">Registrar venda</h2>
+  <dialog id="janela-venda" class="tela-cheia" aria-labelledby="titulo-venda">
+    <form id="form-venda" class="registrar-venda" novalidate>
+      <header class="rv-topo">
+        <button class="link-voltar-tela" type="button" data-fechar>← Voltar</button>
+        <h2 id="titulo-venda">Registrar venda</h2>
+      </header>
 
-      <div class="duas-colunas">
-        <div class="campo">
-          <label for="v-data">Data</label>
-          <input id="v-data" type="date" required>
-        </div>
-        <div class="campo">
-          <label for="v-cliente">Cliente (opcional)</label>
-          <input id="v-cliente" maxlength="80" placeholder="Nome">
-        </div>
-      </div>
-      <div class="duas-colunas">
-        <div class="campo">
-          <label for="v-canal">Onde vendeu</label>
-          <select id="v-canal">
-            <option>WhatsApp</option>
-            <option>Instagram</option>
-            <option>Presencial</option>
-            <option>Outro</option>
-          </select>
-        </div>
-        <div class="campo">
-          <label for="v-pagamento">Pagamento</label>
-          <select id="v-pagamento">
-            <option>Pix</option>
-            <option>Dinheiro</option>
-            <option>Cartão de crédito</option>
-            <option>Cartão de débito</option>
-            <option>Outro</option>
-          </select>
-        </div>
-      </div>
+      <div class="rv-colunas">
+        <!-- Esquerda: escolher os produtos -->
+        <section class="rv-catalogo" aria-label="Escolher produtos">
+          <span class="rotulo-pequeno">1 · O que vendeu?</span>
+          <div class="campo-busca">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input type="search" id="rv-busca" placeholder="Buscar produto pelo nome" aria-label="Buscar produto" autocomplete="off">
+          </div>
+          <div class="chips" id="rv-categorias" role="group" aria-label="Tipo de produto"></div>
+          <div class="rv-lista" id="rv-lista"></div>
+          <p class="campo-ajuda">Clique na opção (tamanho/cor) para colocar na venda. Opções esgotadas aparecem riscadas.</p>
+        </section>
 
-      <div class="variacoes-cabecalho">
-        <strong>Itens</strong>
-        <button class="botao botao-contorno botao-pequeno" type="button" id="add-item-venda">+ Item</button>
-      </div>
-      <div id="itens-venda"></div>
+        <!-- Direita: a venda -->
+        <section class="rv-venda" aria-label="A venda">
+          <div class="rv-bloco">
+            <span class="rotulo-pequeno">2 · Itens da venda</span>
+            <div id="itens-venda" aria-live="polite"></div>
+            <div class="rv-total"><span>Total</span><strong id="venda-total">R$ 0,00</strong></div>
+            <p class="rv-lucro" id="venda-lucro"></p>
+          </div>
 
-      <div class="sacola-total venda-total"><span>Total</span><strong id="venda-total">R$ 0,00</strong></div>
+          <div class="rv-bloco">
+            <span class="rotulo-pequeno" id="rotulo-canal">3 · Onde vendeu</span>
+            <div class="chips" role="radiogroup" aria-labelledby="rotulo-canal" data-grupo="v-canal">
+              <button type="button" class="chip ativo" role="radio" aria-checked="true">WhatsApp</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">Instagram</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">Presencial</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">Outro</button>
+            </div>
+            <input type="hidden" id="v-canal" value="WhatsApp">
+          </div>
 
-      <div class="campo">
-        <label for="v-obs">Observação (opcional)</label>
-        <input id="v-obs" maxlength="200" placeholder="Ex.: desconto de aniversário">
-      </div>
+          <div class="rv-bloco">
+            <span class="rotulo-pequeno" id="rotulo-pagamento">4 · Pagamento</span>
+            <div class="chips" role="radiogroup" aria-labelledby="rotulo-pagamento" data-grupo="v-pagamento">
+              <button type="button" class="chip ativo" role="radio" aria-checked="true">Pix</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">Dinheiro</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">Cartão de crédito</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">Cartão de débito</button>
+              <button type="button" class="chip" role="radio" aria-checked="false">Outro</button>
+            </div>
+            <input type="hidden" id="v-pagamento" value="Pix">
+          </div>
 
-      <p class="erro-texto" id="venda-erro"></p>
+          <div class="rv-data-cliente">
+            <div class="campo">
+              <label for="v-data">Data</label>
+              <input id="v-data" type="date" required>
+            </div>
+            <div class="campo">
+              <label for="v-cliente">Cliente (opcional)</label>
+              <input id="v-cliente" maxlength="80" placeholder="Nome">
+            </div>
+          </div>
+          <div class="campo">
+            <label for="v-obs">Observação (opcional)</label>
+            <input id="v-obs" maxlength="200" placeholder="Ex.: desconto de aniversário">
+          </div>
 
-      <div class="rodape-form">
-        <button class="botao botao-contorno" type="button" data-fechar>Cancelar</button>
-        <button class="botao botao-principal" type="submit" id="botao-confirmar-venda">Registrar e baixar estoque</button>
+          <p class="erro-texto erro-faixa" id="venda-erro" role="alert"></p>
+          <button class="botao botao-principal botao-largo" type="submit" id="botao-confirmar-venda">Registrar e baixar estoque</button>
+        </section>
       </div>
     </form>
   </dialog>

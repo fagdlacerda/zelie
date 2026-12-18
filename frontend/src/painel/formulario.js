@@ -1,12 +1,12 @@
 // Formulário de produto (novo / editar): dados, fotos, opções com estoque, preço e custo.
 
-import { salvarProduto } from "../api/produtos.js";
+import { salvarProduto, excluirProduto } from "../api/produtos.js";
 import { esc, formatarPreco, formatarPct } from "../comum/formato.js";
 import { ordenarVariacoes, fotosDoProduto } from "../comum/produto.js";
 import { toast } from "../comum/toast.js";
 import { dados, carregar, podeEditar } from "./estado.js";
 import { calcularLucro, classeMargem } from "./calculos.js";
-import { lerNumero } from "./ui.js";
+import { lerNumero, confirmarComSegundoClique } from "./ui.js";
 
 const janelaForm = document.getElementById("janela-form");
 const listaVariacoes = document.getElementById("lista-variacoes");
@@ -18,7 +18,7 @@ const campoRotulo = document.getElementById("p-rotulo-cor");
 let editando = null;  // produto sendo editado (null = novo)
 let fotosForm = [];   // fotos no formulário: { url } (já enviada) ou { arquivo, previa } (nova)
 
-export function abrirFormulario(produto) {
+export function abrirFormulario(produto, categoriaId = null) {
   if (!podeEditar()) return;
   if (dados.categorias.length === 0) {
     toast("Cadastre uma categoria antes (aba Categorias).", "erro");
@@ -40,7 +40,7 @@ export function abrirFormulario(produto) {
   const select = document.getElementById("p-categoria");
   select.innerHTML = '<option value="">Escolha…</option>' +
     dados.categorias.map((c) => `<option value="${c.id}">${esc(c.nome)}</option>`).join("");
-  select.value = produto?.categoria_id ?? "";
+  select.value = produto?.categoria_id ?? categoriaId ?? "";
 
   const rotulo = produto?.rotulo_cor || "";
   if (rotulo && ![...campoRotulo.options].some((o) => o.value === rotulo)) {
@@ -54,6 +54,12 @@ export function abrirFormulario(produto) {
   listaVariacoes.innerHTML = "";
   ordenarVariacoes(produto?.variacoes).forEach((v) => adicionarLinha(v));
   atualizarPlaceholdersVariacoes();
+
+  const botaoExcluir = document.getElementById("botao-excluir-produto");
+  botaoExcluir.hidden = !produto;
+  botaoExcluir.dataset.confirmar = "";
+  botaoExcluir.textContent = "Excluir produto";
+  botaoExcluir.disabled = false;
 
   janelaForm.showModal();
   document.getElementById("p-nome").focus();
@@ -219,9 +225,28 @@ async function aoSalvar(e) {
   }
 }
 
+// "Excluir produto": primeiro clique pede confirmação, o segundo apaga.
+async function aoExcluir(e) {
+  const botao = e.currentTarget;
+  if (!editando || !confirmarComSegundoClique(botao, "Clique de novo para excluir")) return;
+  botao.disabled = true;
+  try {
+    await excluirProduto(editando);
+  } catch (erro) {
+    console.error(erro);
+    document.getElementById("form-erro").textContent = `Não foi possível excluir: ${erro.message}`;
+    botao.disabled = false;
+    return;
+  }
+  janelaForm.close();
+  toast(`"${editando.nome}" excluído.`);
+  await carregar();
+}
+
 // ---------- Eventos ----------
 
 export function configurarFormulario() {
+  document.getElementById("botao-excluir-produto").addEventListener("click", aoExcluir);
   campoPreco.addEventListener("input", () => { atualizarLucroForm(); atualizarPlaceholdersVariacoes(); });
   campoCusto.addEventListener("input", () => { atualizarLucroForm(); atualizarPlaceholdersVariacoes(); });
   campoRotulo.addEventListener("change", atualizarPlaceholdersVariacoes);

@@ -27,6 +27,7 @@ const ACOES = {
 
 const abaPedidos = document.getElementById("aba-pedidos");
 let pedidos = [];
+let filtroAtual = "para-enviar";
 
 export function abaPedidosVisivel() {
   return !abaPedidos.hidden;
@@ -43,70 +44,65 @@ function linkWhatsApp(p) {
   return `https://wa.me/55${p.whatsapp}?text=${encodeURIComponent(texto)}`;
 }
 
-function pagamentoTexto(p) {
-  if (!p.pago_em) return "";
-  const metodo = p.metodo_pagamento === "pix" ? "Pix"
+function metodoTexto(p) {
+  if (!p.pago_em) return p.status === "aguardando_pagamento" ? "aguardando" : "";
+  return p.metodo_pagamento === "pix" ? "Pix"
     : p.metodo_pagamento === "credit_card" ? `Cartão${p.parcelas > 1 ? ` ${p.parcelas}x` : ""}`
     : (p.metodo_pagamento || "");
-  const recibo = p.recibo_url ? ` · <a href="${esc(p.recibo_url)}" target="_blank" rel="noopener">recibo</a>` : "";
-  return `<div class="item-meta">Pago em ${esc(dataHora(p.pago_em))} · ${esc(metodo)}${recibo}</div>`;
 }
 
+// Selo da situação: bordô = precisa de ação; cinza = resolvido.
+const SELO = {
+  pago: ["Pago · enviar", "selo-acao"],
+  pago_sem_estoque: ["Pago sem estoque", "selo-acao"],
+  aguardando_pagamento: ["Aguardando pagamento", "selo-espera"],
+  enviado: ["Enviado", "selo-neutro"],
+  entregue: ["Entregue", "selo-neutro"],
+  cancelado: ["Cancelado", "selo-apagado"],
+  expirado: ["Expirado", "selo-apagado"],
+};
+
 function htmlPedido(p) {
+  const [selo, classeSelo] = SELO[p.status] || [STATUS_PEDIDO[p.status] || p.status, "selo-neutro"];
   const itens = p.pedido_itens.map((i) =>
-    `<div>${i.quantidade}× ${esc(i.descricao)} <span class="item-meta">(${formatarPreco(i.preco_unitario)})</span></div>`).join("");
-  const entrega = p.entrega === "local"
-    ? `<strong>Entrega local</strong> <span class="etiqueta etiqueta-atencao">frete a combinar</span>`
-    : `<strong>${esc(p.frete_servico || "Correios")}</strong>${p.frete_prazo_dias ? ` <span class="item-meta">(${p.frete_prazo_dias} dias úteis)</span>` : ""}`;
-  const acoes = podeEditar()
-    ? (ACOES[p.status] || []).map((a) =>
-        `<button type="button" class="botao botao-contorno botao-pequeno" data-pedido="${p.id}" data-status="${a.status}"
-          ${a.confirmar ? `data-texto-confirmar="${esc(a.confirmar)}"` : ""}>${esc(a.texto)}</button>`).join("")
-    : "";
+    `<div class="ped-linha"><span>${i.quantidade}× ${esc(i.descricao)}</span><span>${formatarPreco(i.quantidade * Number(i.preco_unitario))}</span></div>`).join("");
+  const frete = p.entrega === "local"
+    ? `<div class="ped-linha ped-cinza"><span>Frete · entrega local</span><span>a combinar</span></div>`
+    : `<div class="ped-linha ped-cinza"><span>Frete · ${esc(p.frete_servico || "Correios")}${p.frete_prazo_dias ? ` (${p.frete_prazo_dias} dias úteis)` : ""}</span><span>${formatarPreco(p.frete)}</span></div>`;
+  const metodo = metodoTexto(p);
+  const acoes = podeEditar() ? (ACOES[p.status] || []) : [];
+  const botoes = acoes.map((a, n) =>
+    `<button type="button" class="botao ${n === 0 && a.status !== "cancelado" ? "botao-escuro" : "botao-contorno"}" data-pedido="${p.id}" data-status="${a.status}"
+      ${a.confirmar ? `data-texto-confirmar="${esc(a.confirmar)}"` : ""}>${esc(a.texto)}</button>`).join("");
   return `
-    <article class="cartao-pedido-painel status-${esc(p.status)}">
-      <header>
-        <div>
-          <strong class="numero-pedido">Pedido nº ${p.id}</strong>
-          <strong>${esc(p.nome)}</strong>
-          <span class="item-meta">· ${esc(dataHora(p.criado_em))} · código ${esc(p.codigo.slice(0, 8).toUpperCase())}</span>
-        </div>
-        <span class="etiqueta etiqueta-${esc(p.status)}">${esc(STATUS_PEDIDO[p.status] || p.status)}</span>
-      </header>
-      <div class="pedido-colunas">
-        <div>
-          <div class="item-meta">Cliente</div>
-          <a href="${esc(linkWhatsApp(p))}" target="_blank" rel="noopener">${esc(formatarTelefone(p.whatsapp))}</a>
-          ${p.aceita_novidades ? `<div class="item-meta">✓ aceita novidades</div>` : ""}
-        </div>
-        <div>
-          <div class="item-meta">Entrega</div>
-          ${entrega}
-          <div>${esc(p.endereco)}</div>
-          <div>${esc(p.cidade)}/${esc(p.uf)} · CEP ${esc(p.cep.replace(/^(\d{5})(\d{3})$/, "$1-$2"))}</div>
-          ${p.presente ? `<div>🎁 <strong>embalagem para presente</strong></div>` : ""}
-        </div>
-        <div>
-          <div class="item-meta">Itens</div>
-          ${itens}
-        </div>
-        <div class="pedido-valores">
-          <div class="item-meta">Valores</div>
-          <div>Produtos ${formatarPreco(p.subtotal)}</div>
-          ${p.entrega === "local" ? "" : `<div>Frete ${formatarPreco(p.frete)}</div>`}
-          <div><strong>Total ${formatarPreco(p.total)}</strong></div>
-          ${pagamentoTexto(p)}
-        </div>
+    <article class="pedido status-${esc(p.status)}">
+      <div class="ped-col ped-cliente">
+        <div class="ped-titulo"><strong>Pedido nº ${p.id}</strong><span class="selo-pedido ${classeSelo}">${esc(selo)}</span></div>
+        <span class="ped-cinza">${esc(dataHora(p.criado_em))} · código ${esc(p.codigo.slice(0, 8).toUpperCase())}</span>
+        <span class="ped-nome">${esc(p.nome)}</span>
+        <a href="${esc(linkWhatsApp(p))}" target="_blank" rel="noopener">${esc(formatarTelefone(p.whatsapp))} · conversar no WhatsApp</a>
+        ${p.aceita_novidades ? '<span class="ped-cinza">✓ aceita receber novidades</span>' : ""}
       </div>
-      ${p.observacao_loja ? `<p class="pedido-observacao">${esc(p.observacao_loja)}</p>` : ""}
-      ${acoes ? `<div class="pedido-acoes">${acoes}</div>` : ""}
+      <div class="ped-col ped-itens">
+        ${itens}
+        ${frete}
+        <div class="ped-linha ped-total"><span>Total${metodo ? ` · ${esc(metodo)}` : ""}</span><span>${formatarPreco(p.total)}</span></div>
+        <span class="ped-cinza ped-endereco">${esc(p.endereco)} · ${esc(p.cidade)}/${esc(p.uf)} · CEP ${esc(p.cep.replace(/^(\d{5})(\d{3})$/, "$1-$2"))}</span>
+        ${p.presente ? '<span class="ped-presente">🎁 Embalagem para presente</span>' : ""}
+        ${p.observacao_loja ? `<p class="pedido-observacao">${esc(p.observacao_loja)}</p>` : ""}
+      </div>
+      <div class="ped-col ped-acoes">
+        ${botoes || `<span class="ped-cinza ped-sem-acao">${p.status === "entregue" ? "Pedido concluído" : p.status === "cancelado" || p.status === "expirado" ? "Nada a fazer" : ""}</span>`}
+        ${p.pago_em ? `<span class="ped-cinza">Pago em ${esc(dataHora(p.pago_em))}</span>` : ""}
+        ${p.recibo_url ? `<a class="ped-recibo" href="${esc(p.recibo_url)}" target="_blank" rel="noopener">Ver recibo</a>` : ""}
+      </div>
     </article>`;
 }
 
 function renderizarPedidos() {
   const lista = document.getElementById("lista-pedidos");
   if (!pedidos.length) {
-    lista.innerHTML = `<p class="vazio">Nenhum pedido aqui.</p>`;
+    lista.innerHTML = `<p class="vazio">${filtroAtual === "para-enviar" ? "Nenhum pedido pago esperando envio." : "Nenhum pedido aqui."}</p>`;
     return;
   }
   lista.innerHTML = pedidos.map(htmlPedido).join("");
@@ -115,16 +111,17 @@ function renderizarPedidos() {
 export async function atualizarContadorPedidos() {
   try {
     const n = await contarPedidosParaEnviar();
-    document.getElementById("contador-pedidos").textContent = n ? ` (${n})` : "";
+    const contador = document.getElementById("contador-pedidos");
+    contador.textContent = n ? String(n) : "";
+    contador.title = n ? `${n} pedido${n === 1 ? "" : "s"} pago${n === 1 ? "" : "s"} esperando envio` : "";
   } catch (erro) {
     console.error(erro);
   }
 }
 
 export async function carregarPedidos() {
-  const filtro = document.getElementById("filtro-pedidos").value;
   try {
-    pedidos = await listarPedidos(FILTROS[filtro] ?? []);
+    pedidos = await listarPedidos(FILTROS[filtroAtual] ?? []);
   } catch (erro) {
     console.error(erro);
     toast("Erro ao carregar os pedidos. Rode o supabase/06_pedidos.sql no Supabase.", "erro");
@@ -135,7 +132,16 @@ export async function carregarPedidos() {
 }
 
 export function configurarPedidos() {
-  document.getElementById("filtro-pedidos").addEventListener("change", carregarPedidos);
+  document.getElementById("filtro-pedidos").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-filtro]");
+    if (!b) return;
+    filtroAtual = b.dataset.filtro;
+    document.querySelectorAll("#filtro-pedidos [data-filtro]").forEach((x) => {
+      x.classList.toggle("ativo", x === b);
+      x.setAttribute("aria-selected", String(x === b));
+    });
+    carregarPedidos();
+  });
   document.getElementById("atualizar-pedidos").addEventListener("click", carregarPedidos);
 
   document.getElementById("lista-pedidos").addEventListener("click", async (e) => {

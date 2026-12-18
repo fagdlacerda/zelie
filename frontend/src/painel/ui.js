@@ -6,6 +6,8 @@ const TELAS = ["config", "login", "sem-permissao", "painel"];
 
 export function mostrarTela(nome) {
   TELAS.forEach((t) => { document.getElementById(`tela-${t}`).hidden = t !== nome; });
+  // config, login e "sem permissão" ficam dentro da tela de entrada (logo + formulário)
+  document.getElementById("entrada").hidden = nome === "painel";
 }
 
 // Lê um campo numérico aceitando vírgula. Vazio = null.

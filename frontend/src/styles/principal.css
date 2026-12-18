@@ -1,5 +1,5 @@
 /* =====================================================================
-   Zeliê — visual do site (loja e painel).
+   Zeliê — visual da loja (index, pedido e privacidade).
    Este arquivo só junta as partes, NESTA ORDEM (a ordem importa:
    quando duas regras empatam, vale a que vem depois).
    ===================================================================== */
@@ -25,9 +25,4 @@
 @import "./loja/pagamento.css";
 @import "./loja/rodape.css";
 
-/* painel */
-@import "./painel/layout.css";
-@import "./painel/formulario.css";
-@import "./painel/estoque.css";
-@import "./painel/vendas.css";
-@import "./painel/pedidos.css";
+/* o painel (admin.html) tem a folha própria: painel.css */

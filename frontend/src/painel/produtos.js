@@ -1,112 +1,115 @@
-// Aba Produtos: lista com filtro por categoria, busca e situação; editar, mostrar/esconder e excluir.
+// Aba Produtos: grade de cartões (foto, nome, preço, estoque) com filtro por tipo,
+// busca, situação e ordem. Clicar num cartão abre a edição; mostrar/esconder e
+// excluir ficam lá dentro.
 
-import { alterarVisibilidade, excluirProduto } from "../api/produtos.js";
 import { esc } from "../comum/formato.js";
-import { toast } from "../comum/toast.js";
-import { dados, carregar, podeEditar } from "./estado.js";
-import { estoqueTotal, faixaPreco, resumoEstoque, fotoDoProduto } from "./calculos.js";
-import { miniatura, confirmarComSegundoClique } from "./ui.js";
+import { dados, podeEditar } from "./estado.js";
+import { estoqueTotal, faixaPreco, fotoDoProduto } from "./calculos.js";
+import { miniatura } from "./ui.js";
 import { abrirFormulario } from "./formulario.js";
 
-const lista = document.getElementById("lista-produtos");
+const grade = document.getElementById("lista-produtos");
 const chipsCategorias = document.getElementById("categorias-produtos");
 let categoriaEscolhida = null;   // id da categoria (null = todas)
 
-// Fileira "Tudo · Maquiagem (12) · Acessórios (3)…", como na loja.
+const ESTOQUE_BAIXO = 2;
+const precoMaximo = (p) => Math.max(Number(p.preco) || 0, ...(p.variacoes || []).map((v) => Number(v.preco) || 0));
+
+// "120 produtos · 99 aparecem na loja" (subtítulo da aba)
+export function resumoProdutos() {
+  const total = dados.produtos.length;
+  const naLoja = dados.produtos.filter((p) => p.visivel).length;
+  return `${total} produto${total === 1 ? "" : "s"} · ${naLoja} aparece${naLoja === 1 ? "" : "m"} na loja`;
+}
+
+// Pílulas "Todos 120 · Pijamas 28 · ..." (categorias vazias não aparecem)
 function renderizarCategorias() {
   const qtd = (id) => dados.produtos.filter((p) => p.categoria_id === id).length;
-  if (categoriaEscolhida !== null && !dados.categorias.some((c) => c.id === categoriaEscolhida)) categoriaEscolhida = null;
-  const chip = (id, nome, n) =>
-    `<button type="button" class="chip chip-pequeno ${categoriaEscolhida === id ? "ativo" : ""}" data-categoria="${id ?? ""}">${esc(nome)}<span class="chip-qtd">${n}</span></button>`;
-  chipsCategorias.innerHTML = chip(null, "Tudo", dados.produtos.length) +
-    dados.categorias.map((c) => chip(c.id, c.nome, qtd(c.id))).join("");
+  if (categoriaEscolhida !== null && !dados.categorias.some((c) => c.id === categoriaEscolhida && qtd(c.id) > 0)) {
+    categoriaEscolhida = null;
+  }
+  const pilula = (id, nome, n) =>
+    `<button type="button" class="chip ${categoriaEscolhida === id ? "ativo" : ""}" aria-pressed="${categoriaEscolhida === id}" data-categoria="${id ?? ""}">${esc(nome)}<span class="chip-qtd">${n}</span></button>`;
+  const comProdutos = dados.categorias.map((c) => [c, qtd(c.id)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  chipsCategorias.innerHTML = pilula(null, "Todos", dados.produtos.length) +
+    comProdutos.map(([c, n]) => pilula(c.id, c.nome, n)).join("");
+}
+
+function textoEstoque(p) {
+  const total = estoqueTotal(p);
+  if (total === null) return ["sem controle", ""];
+  if (total === 0) return ["Esgotado", "estoque-zero"];
+  return [`${total} em estoque`, total <= ESTOQUE_BAIXO ? "estoque-baixo" : ""];
+}
+
+export function cartaoProduto(p) {
+  const [estoque, classeEstoque] = textoEstoque(p);
+  const temPreco = faixaPreco(p) !== "sem preço";
+  const editavel = podeEditar();
+  const tag = editavel ? "button" : "div";
+  return `
+    <${tag} ${editavel ? `type="button" data-editar="${p.id}" aria-label="Editar ${esc(p.nome)}"` : ""} class="cartao-produto ${p.visivel ? "" : "escondido"}">
+      <span class="cartao-foto">
+        ${miniatura(fotoDoProduto(p), p.nome)}
+        ${p.visivel ? "" : '<span class="selo-admin oculto">Escondido</span>'}
+        ${editavel ? '<span class="cartao-editar" aria-hidden="true">Editar</span>' : ""}
+      </span>
+      <span class="cartao-nome">${esc(p.nome)}</span>
+      <span class="cartao-linha">
+        <span class="${temPreco ? "cartao-preco" : "sem-valor"}">${temPreco ? faixaPreco(p) : "sem preço"}</span>
+        <span class="cartao-estoque ${classeEstoque}">${estoque}</span>
+      </span>
+    </${tag}>`;
 }
 
 export function renderizarProdutos() {
   renderizarCategorias();
   const busca = document.getElementById("busca-produtos").value.trim().toLowerCase();
   const filtro = document.getElementById("filtro-produtos").value;
+  const ordem = document.getElementById("ordem-produtos").value;
 
   const filtrados = dados.produtos.filter((p) => {
     if (busca && !p.nome.toLowerCase().includes(busca)) return false;
     if (categoriaEscolhida !== null && p.categoria_id !== categoriaEscolhida) return false;
+    const total = estoqueTotal(p);
     if (filtro === "visiveis") return p.visivel;
     if (filtro === "ocultos") return !p.visivel;
-    if (filtro === "esgotados") return estoqueTotal(p) === 0;
+    if (filtro === "sem-foto") return !fotoDoProduto(p);
+    if (filtro === "esgotados") return total === 0;
+    if (filtro === "baixo") return total !== null && total > 0 && total <= ESTOQUE_BAIXO;
     return true;
   });
 
+  // a lista já vem do banco da mais nova para a mais antiga ("Mais recentes")
+  if (ordem === "nome") filtrados.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  if (ordem === "estoque") filtrados.sort((a, b) => (estoqueTotal(a) ?? Infinity) - (estoqueTotal(b) ?? Infinity));
+  if (ordem === "preco") filtrados.sort((a, b) => precoMaximo(b) - precoMaximo(a));
+
+  if (!document.getElementById("aba-produtos").hidden) {
+    document.getElementById("subtitulo-aba").textContent = resumoProdutos();
+  }
+
+  const resumo = document.getElementById("resumo-produtos");
+  const nomeCategoria = dados.categorias.find((c) => c.id === categoriaEscolhida)?.nome;
+  const dica = podeEditar() ? " · clique em um para editar" : "";
+  resumo.textContent = filtrados.length === dados.produtos.length
+    ? `Mostrando todos os ${filtrados.length} produtos${dica}`
+    : `Mostrando ${filtrados.length}${nomeCategoria ? ` em ${nomeCategoria}` : ""}${dica}`;
+
   if (dados.produtos.length === 0) {
-    lista.innerHTML = podeEditar()
+    resumo.textContent = "";
+    grade.innerHTML = podeEditar()
       ? '<p class="vazio">Nenhum produto ainda. Clique em <strong>+ Novo produto</strong>.</p>'
       : '<p class="vazio">Nenhum produto ainda.</p>';
     return;
   }
-  if (filtrados.length === 0) {
-    lista.innerHTML = '<p class="vazio">Nenhum produto com esse filtro.</p>';
-    return;
-  }
-
-  lista.innerHTML = filtrados.map((p) => {
-    const total = estoqueTotal(p);
-    const selos = [];
-    if (!p.visivel) selos.push('<span class="selo-admin oculto">Escondido</span>');
-    if (!(Number(p.preco) > 0)) selos.push('<span class="selo-admin alerta">Sem preço</span>');
-    if (total === 0) selos.push('<span class="selo-admin alerta">Esgotado</span>');
-    return `
-      <div class="item-admin ${p.visivel ? "" : "item-oculto"}">
-        <div class="miniatura">${miniatura(fotoDoProduto(p), p.nome)}</div>
-        <div>
-          <h3>${esc(p.nome)} ${selos.join(" ")}</h3>
-          <div class="item-meta">${esc(p.categorias?.nome || "Sem categoria")} · ${faixaPreco(p)}</div>
-          <div class="item-meta">${esc(resumoEstoque(p))}</div>
-        </div>
-        <div class="item-acoes">${podeEditar() ? `
-          <button class="botao botao-contorno botao-pequeno" type="button" data-editar="${p.id}">Editar</button>
-          <button class="botao botao-contorno botao-pequeno" type="button" data-visivel="${p.id}">${p.visivel ? "Esconder" : "Mostrar na loja"}</button>
-          <button class="botao botao-perigo botao-pequeno" type="button" data-excluir="${p.id}">Excluir</button>` : ""}
-        </div>
-      </div>`;
-  }).join("");
-}
-
-async function trocarVisibilidade(botao) {
-  const p = dados.produtos.find((x) => x.id === Number(botao.dataset.visivel));
-  if (!p.visivel && !(Number(p.preco) > 0)) {
-    toast("Defina o preço de venda antes de mostrar na loja (botão Editar).", "erro");
-    return;
-  }
-  botao.disabled = true;
-  try {
-    await alterarVisibilidade(p.id, !p.visivel);
-  } catch (erro) {
-    toast(`Erro: ${erro.message}`, "erro");
-    botao.disabled = false;
-    return;
-  }
-  toast(p.visivel ? `"${p.nome}" escondido da loja.` : `"${p.nome}" agora aparece na loja.`);
-  await carregar();
-}
-
-async function excluir(botao) {
-  if (!confirmarComSegundoClique(botao, "Confirmar exclusão?")) return;
-  const p = dados.produtos.find((x) => x.id === Number(botao.dataset.excluir));
-  botao.disabled = true;
-  try {
-    await excluirProduto(p);
-  } catch (erro) {
-    console.error(erro);
-    toast(`Não foi possível excluir: ${erro.message}`, "erro");
-    botao.disabled = false;
-    return;
-  }
-  toast(`"${p.nome}" excluído.`);
-  await carregar();
+  grade.innerHTML = filtrados.length ? filtrados.map(cartaoProduto).join("") : '<p class="vazio">Nenhum produto com esse filtro.</p>';
 }
 
 export function configurarProdutos() {
   document.getElementById("busca-produtos").addEventListener("input", renderizarProdutos);
   document.getElementById("filtro-produtos").addEventListener("change", renderizarProdutos);
+  document.getElementById("ordem-produtos").addEventListener("change", renderizarProdutos);
   chipsCategorias.addEventListener("click", (e) => {
     const botao = e.target.closest("[data-categoria]");
     if (!botao) return;
@@ -115,14 +118,9 @@ export function configurarProdutos() {
   });
   document.getElementById("botao-novo").addEventListener("click", () => abrirFormulario(null));
 
-  lista.addEventListener("click", async (e) => {
+  grade.addEventListener("click", (e) => {
     const editar = e.target.closest("[data-editar]");
-    if (editar) { abrirFormulario(dados.produtos.find((p) => p.id === Number(editar.dataset.editar))); return; }
-
-    const visivel = e.target.closest("[data-visivel]");
-    if (visivel) { await trocarVisibilidade(visivel); return; }
-
-    const botaoExcluir = e.target.closest("[data-excluir]");
-    if (botaoExcluir) await excluir(botaoExcluir);
+    if (editar) abrirFormulario(dados.produtos.find((p) => p.id === Number(editar.dataset.editar)));
   });
 }
+

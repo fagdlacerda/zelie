@@ -1,15 +1,16 @@
-// Ponto de entrada do painel (admin.html): login, permissão e abas.
+// Ponto de entrada do painel (admin.html): login, permissão e abas (menu lateral; no celular, barra embaixo).
 
 import { siteConfigurado } from "../api/cliente.js";
 import { usuarioLogado, entrarComSenha, meuPapel, sair, aoSair } from "../api/auth.js";
 import { aoAtualizarDados, carregar, definirPapel } from "./estado.js";
 import { mostrarTela } from "./ui.js";
-import { configurarProdutos, renderizarProdutos } from "./produtos.js";
+import { configurarProdutos, renderizarProdutos, resumoProdutos } from "./produtos.js";
 import { configurarFormulario } from "./formulario.js";
 import { configurarEstoque, renderizarEstoque } from "./estoque.js";
 import { configurarVendas, carregarVendas, abaVendasVisivel } from "./vendas.js";
 import { configurarRegistrarVenda } from "./registrar-venda.js";
 import { configurarCategorias, renderizarCategorias } from "./categorias.js";
+import { configurarRelatorios, carregarRelatorios, abaRelatoriosVisivel, subtituloRelatorio } from "./relatorios.js";
 import { configurarPedidos, carregarPedidos, abaPedidosVisivel, atualizarContadorPedidos } from "./pedidos.js";
 
 // ---------- Login e permissão ----------
@@ -33,6 +34,7 @@ async function entrar(usuario) {
   }
   definirPapel(papel);
   document.getElementById("email-logado").textContent = usuario.email;
+  document.getElementById("papel-logado").textContent = papel === "admin" ? "Pode ver e alterar tudo" : "Só visualiza";
   mostrarTela("painel");
   await carregar();
 }
@@ -63,16 +65,67 @@ async function aoEnviarLogin(e) {
 
 // ---------- Abas ----------
 
+const ABAS = {
+  pedidos: ["Pedidos do site", "Pedidos pagos pelo site esperando envio"],
+  produtos: ["Produtos", () => resumoProdutos()],
+  planilha: ["Estoque", "Uma linha por tamanho ou cor"],
+  vendas: ["Vendas", "Vendas registradas e pagas pelo site"],
+  relatorios: ["Relatórios", () => subtituloRelatorio()],
+  categorias: ["Categorias", "Clique numa categoria para ver os produtos dela"],
+};
+const menuMais = document.getElementById("menu-mais");
+const botaoMais = document.getElementById("botao-mais");
+
+function abrirMenuMais(abrir) {
+  menuMais.hidden = !abrir;
+  botaoMais.setAttribute("aria-expanded", String(abrir));
+}
+
+async function irParaAba(aba) {
+  Object.keys(ABAS).forEach((a) => { document.getElementById(`aba-${a}`).hidden = a !== aba; });
+  document.querySelectorAll(".abas [data-aba]").forEach((b) => {
+    const ativa = b.dataset.aba === aba;
+    b.classList.toggle("ativo", ativa);
+    if (ativa) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  // no celular, Estoque e Categorias ficam dentro do "Mais"
+  botaoMais.classList.toggle("ativo", ["planilha", "relatorios", "categorias"].includes(aba));
+  const [titulo, subtitulo] = ABAS[aba];
+  document.getElementById("titulo-aba").textContent = titulo;
+  document.getElementById("subtitulo-aba").textContent = typeof subtitulo === "function" ? subtitulo() : subtitulo;
+  document.getElementById("tela-painel").dataset.aba = aba;   // o CSS escolhe os botões do topo
+  abrirMenuMais(false);
+  window.scrollTo({ top: 0 });
+  if (aba === "vendas") await carregarVendas();
+  if (aba === "pedidos") await carregarPedidos();
+  if (aba === "relatorios") await carregarRelatorios();
+}
+
 function configurarAbas() {
-  document.querySelector(".abas").addEventListener("click", async (e) => {
+  document.addEventListener("click", (e) => {
     const botao = e.target.closest("[data-aba]");
-    if (!botao) return;
-    document.querySelectorAll("[data-aba]").forEach((b) => b.classList.toggle("ativo", b === botao));
-    ["produtos", "planilha", "pedidos", "vendas", "categorias"].forEach((aba) => {
-      document.getElementById(`aba-${aba}`).hidden = botao.dataset.aba !== aba;
-    });
-    if (botao.dataset.aba === "vendas") await carregarVendas();
-    if (botao.dataset.aba === "pedidos") await carregarPedidos();
+    if (botao) { irParaAba(botao.dataset.aba); return; }
+    if (e.target.closest("#botao-mais")) { abrirMenuMais(menuMais.hidden); return; }
+    if (!menuMais.hidden && !e.target.closest("#menu-mais")) abrirMenuMais(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !menuMais.hidden) { abrirMenuMais(false); botaoMais.focus(); }
+  });
+  // "Vender" (barra do celular) abre o mesmo "Registrar venda" do computador
+  document.getElementById("botao-vender-celular").addEventListener("click", () => {
+    document.getElementById("botao-registrar-venda").click();
+  });
+}
+
+// "Mostrar" / "Esconder" a senha
+function configurarMostrarSenha() {
+  const botao = document.getElementById("mostrar-senha");
+  const campo = document.getElementById("login-senha");
+  botao.addEventListener("click", () => {
+    const mostrar = campo.type === "password";
+    campo.type = mostrar ? "text" : "password";
+    botao.textContent = mostrar ? "Esconder" : "Mostrar";
+    botao.setAttribute("aria-pressed", String(mostrar));
   });
 }
 
@@ -93,6 +146,7 @@ aoAtualizarDados(renderizarProdutos);
 aoAtualizarDados(renderizarEstoque);
 aoAtualizarDados(renderizarCategorias);
 aoAtualizarDados(async () => { if (abaVendasVisivel()) await carregarVendas(); });
+aoAtualizarDados(async () => { if (abaRelatoriosVisivel()) await carregarRelatorios(); });
 aoAtualizarDados(async () => { if (abaPedidosVisivel()) await carregarPedidos(); else await atualizarContadorPedidos(); });
 
 document.getElementById("form-login").addEventListener("submit", aoEnviarLogin);
@@ -103,12 +157,14 @@ document.querySelectorAll("[data-sair]").forEach((b) =>
   })
 );
 configurarAbas();
+configurarMostrarSenha();
 configurarProdutos();
 configurarFormulario();
 configurarEstoque();
 configurarVendas();
 configurarRegistrarVenda();
 configurarCategorias();
+configurarRelatorios();
 configurarPedidos();
 
 iniciar();

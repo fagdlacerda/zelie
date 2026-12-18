@@ -1,0 +1,106 @@
+/* Acabamento do visual novo do painel, por cima dos componentes da loja:
+   cantos retos, botões em maiúsculas espaçadas, campos brancos, sem sombras.
+   (Os chips de filtro continuam redondos, em "pílula", como no desenho.) */
+
+/* ---------- Botões ---------- */
+
+.botao {
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 0;
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.botao-pequeno { min-height: 36px; padding: 0 14px; font-size: 0.7rem; letter-spacing: 0.12em; }
+.botao-largo { width: 100%; min-height: 54px; margin-top: 8px; }
+
+.botao-escuro { background: var(--preto); color: var(--branco); }
+.botao-escuro:hover:not(:disabled) { background: var(--preto-hover); }
+
+.botao-contorno { border-color: var(--preto); color: var(--preto); }
+.botao-contorno:hover:not(:disabled) { border-color: var(--preto); background: var(--creme-escuro); }
+
+.botao-perigo { border-color: var(--linha-forte); }
+
+.remover-linha { color: var(--texto-suave); }
+
+/* ---------- Chips (pílulas de filtro) ---------- */
+
+.chip {
+  border-color: var(--linha-forte);
+  color: var(--texto);
+  font-size: 0.88rem;
+  font-weight: 300;
+}
+.chip:hover { border-color: var(--preto); }
+.chip.ativo { background: var(--preto); border-color: var(--preto); color: var(--branco); }
+
+/* ---------- Campos ---------- */
+
+.campo label {
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--texto-medio);
+}
+.campo input, .campo select, .campo textarea,
+.form-inline input,
+.planilha-controles input, .planilha-controles select,
+.linha-variacao input, .item-venda input, .item-venda select {
+  border-radius: 0;
+  border-color: var(--linha-forte);
+  background: var(--branco);
+  min-height: 46px;
+  font-weight: 300;
+}
+.campo textarea { min-height: 110px; }
+.campo input:focus, .campo select:focus, .campo textarea:focus,
+.form-inline input:focus, .planilha-controles input:focus, .planilha-controles select:focus,
+.linha-variacao input:focus, .item-venda input:focus, .item-venda select:focus {
+  outline: none;
+  border-color: var(--preto);
+}
+
+/* ---------- Janelas, avisos, miudezas ---------- */
+
+dialog { border: none; border-radius: 0; }
+dialog::backdrop { background: rgba(17, 17, 17, 0.4); backdrop-filter: none; }
+.fechar { box-shadow: none; background: transparent; }
+
+.toast { border-radius: 0; background: var(--preto); }
+.toast-erro { background: var(--vinho); }
+
+.aviso { border-radius: 0; border-color: var(--linha-forte); }
+.sem-foto { background: var(--creme-escuro); }
+.seletor-qtd { border-radius: 0; border-color: var(--linha-forte); }
+.seletor-qtd button { color: var(--texto); }
+.seletor-qtd button:hover { background: var(--creme-escuro); }
+
+/* tudo o que tinha canto arredondado fica reto */
+.resumo-item, .tabela-wrap, .lucro-info, .foto-item, .foto-opcao,
+.linha-variacao, .item-venda, .miniatura-tabela, .cartao-pedido-painel,
+.pedido-observacao, .etiqueta, .etiqueta-margem { border-radius: 0; }
+
+/* ---------- Números (resumo) e tabelas ---------- */
+
+.resumo {
+  gap: 0;
+  border-top: 1px solid var(--linha);
+  border-bottom: 1px solid var(--linha);
+}
+.resumo-item { padding: 20px; border-right: 1px solid var(--linha); background: none; }
+.resumo-item:last-of-type { border-right: none; }
+.resumo-item span { font-size: 0.7rem; letter-spacing: 0.14em; }
+.resumo-item strong { font-family: var(--serif); font-size: 2rem; font-weight: 400; line-height: 1.1; }
+
+.planilha th {
+  background: var(--branco);
+  border-bottom: 1px solid var(--linha-forte);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
+.planilha td { border-top: 1px solid #efefef; }
+.planilha .col-nome { font-weight: 400; }

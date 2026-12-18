@@ -1,59 +1,79 @@
-/* Aba "Pedidos do site": um cartão por pedido. */
+/* Aba "Pedidos do site": filtro em abas e um cartão por pedido em 3 colunas
+   (cliente | itens e valores | ação). */
 
-.lista-pedidos { display: flex; flex-direction: column; gap: 14px; }
+.pedidos { display: flex; flex-direction: column; gap: 24px; }
+.pedidos[hidden] { display: none; }
 
-.cartao-pedido-painel {
-  background: var(--branco);
-  border: 1px solid var(--linha);
-  border-left: 4px solid var(--linha);
-  border-radius: var(--raio);
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.pedidos-topo { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--linha); }
+.filtro-abas { display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }
+.filtro-abas button {
+  flex: none;
+  border: none;
+  border-bottom: 1.5px solid transparent;
+  background: none;
+  padding: 0 0 12px;
+  margin-bottom: -1px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 300;
+  color: #8a8a8a;
+  cursor: pointer;
 }
-.cartao-pedido-painel.status-pago { border-left-color: var(--sucesso); }
-.cartao-pedido-painel.status-pago_sem_estoque { border-left-color: var(--erro); }
-.cartao-pedido-painel.status-cancelado,
-.cartao-pedido-painel.status-expirado { opacity: 0.7; }
+.filtro-abas button:hover { color: var(--texto); }
+.filtro-abas button.ativo { color: var(--texto); border-bottom-color: var(--preto); font-weight: 400; }
+.pedidos-topo .link-acao { min-height: 36px; margin-bottom: 6px; color: var(--texto-suave); }
 
-.cartao-pedido-painel header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lista-pedidos { display: flex; flex-direction: column; gap: 16px; }
 
-.pedido-colunas { display: grid; grid-template-columns: 1fr 1.4fr 1.6fr 1fr; gap: 14px; font-size: 0.9rem; }
-.pedido-colunas a { color: var(--vinho); }
-.pedido-valores { font-variant-numeric: tabular-nums; }
+.pedido { border: 1px solid var(--linha); display: grid; grid-template-columns: 1.1fr 1.3fr 1fr; }
+.pedido.status-pago, .pedido.status-pago_sem_estoque { border-left: 2px solid var(--vinho); }
+.pedido.status-cancelado, .pedido.status-expirado { opacity: 0.65; }
+.ped-col { padding: 24px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ped-col + .ped-col { border-left: 1px solid var(--linha); }
 
+.ped-titulo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ped-titulo strong { font-size: 1.12rem; font-weight: 500; }
+.ped-nome { font-size: 1rem; margin-top: 8px; }
+.ped-cliente a { color: var(--texto); font-size: 0.9rem; }
+.ped-cinza { color: var(--texto-suave); font-size: 0.88rem; }
+
+.selo-pedido { font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 8px; white-space: nowrap; }
+.selo-acao { background: var(--vinho); color: var(--branco); }
+.selo-espera { background: var(--atencao-fundo); color: var(--atencao-texto); }
+.selo-neutro { background: var(--creme-escuro); color: var(--texto); }
+.selo-apagado { background: var(--creme-escuro); color: var(--texto-suave); }
+
+.ped-itens { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.ped-linha { display: flex; justify-content: space-between; gap: 12px; }
+.ped-linha > span:last-child { white-space: nowrap; }
+.ped-total { border-top: 1px solid var(--linha); padding-top: 10px; margin-top: 4px; font-weight: 400; }
+.ped-total > span:last-child { color: var(--vinho); }
+.ped-endereco { margin-top: 6px; }
+.ped-presente { font-size: 0.9rem; }
 .pedido-observacao {
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: 10px;
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--atencao-texto);
   background: var(--atencao-fundo);
-  color: var(--atencao-texto);
+  color: var(--texto);
   white-space: pre-line;
   font-size: 0.88rem;
 }
-.pedido-acoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 
-.etiqueta {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 500;
-  background: var(--creme-escuro);
-  color: var(--texto-suave);
-  white-space: nowrap;
+.ped-acoes { justify-content: center; gap: 12px; text-align: center; }
+.ped-acoes .botao { width: 100%; }
+.ped-recibo { color: var(--texto-suave); font-size: 0.9rem; }
+
+@media (max-width: 1100px) {
+  .pedido { grid-template-columns: 1fr 1fr; }
+  .ped-acoes { grid-column: 1 / -1; border-left: none !important; border-top: 1px solid var(--linha); flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .ped-acoes .botao { width: auto; }
 }
-.etiqueta-pago, .etiqueta-entregue { background: var(--ok-fundo); color: var(--ok-texto); }
-.etiqueta-pago_sem_estoque { background: var(--erro-fundo); color: var(--erro); }
-.etiqueta-aguardando_pagamento, .etiqueta-atencao { background: var(--atencao-fundo); color: var(--atencao-texto); }
-.etiqueta-enviado { background: var(--rose-claro); color: var(--vinho); }
-
 @media (max-width: 860px) {
-  .pedido-colunas { grid-template-columns: 1fr 1fr; }
+  .filtro-abas { gap: 20px; }
+  .pedido { grid-template-columns: 1fr; }
+  .ped-col { padding: 16px; }
+  .ped-col + .ped-col { border-left: none; border-top: 1px solid var(--linha); }
+  .ped-acoes { flex-direction: column; align-items: stretch; }
+  .ped-acoes .botao { width: 100%; }
 }
-@media (max-width: 520px) {
-  .pedido-colunas { grid-template-columns: 1fr; }
-}
-
-.numero-pedido { color: var(--vinho); margin-right: 8px; font-size: 1.05rem; }

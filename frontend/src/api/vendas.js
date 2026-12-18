@@ -4,7 +4,7 @@ import { db, verificar } from "./cliente.js";
 
 export async function listarVendas(de, ate) {
   return verificar(await db.from("vendas")
-    .select("id, data, canal, forma_pagamento, cliente, observacao, cancelada, venda_itens(id, descricao, quantidade, preco_unitario, custo_unitario)")
+    .select("id, data, canal, forma_pagamento, cliente, observacao, cancelada, venda_itens(id, produto_id, variacao_id, descricao, quantidade, preco_unitario, custo_unitario)")
     .gte("data", de).lte("data", ate)
     .order("data", { ascending: false }).order("id", { ascending: false }));
 }

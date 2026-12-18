@@ -1,0 +1,43 @@
+/* Variáveis do PAINEL: mesmos nomes da loja (base/tokens.css), tons do visual novo.
+   Branco, preto e cinzas; bordô só no principal (preço, botão de registrar). */
+
+:root {
+  --vinho: #6e0a33;          /* bordô Zeliê: botão principal, preços, contador */
+  --vinho-escuro: #4f0724;   /* passar o mouse no botão bordô */
+  --preto: #111111;          /* textos, botões escuros, item ativo */
+  --preto-hover: #333333;
+
+  --branco: #ffffff;
+  --creme: #fafaf9;          /* fundo de linhas e caixas bem claras */
+  --creme-escuro: #f5f4f2;   /* gelo: atrás das fotos, item ativo do menu */
+  --rose-claro: #f5f4f2;
+  --rose: #111111;           /* borda ao focar campos, chips */
+  --rose-escuro: #111111;    /* links */
+  --nude: #c8c8c8;           /* inicial do produto sem foto */
+
+  --texto: #111111;
+  --texto-suave: #6b6b6b;
+  --texto-medio: #4a4a4a;
+  --linha: #e8e8e8;
+  --linha-forte: #d6d6d6;
+  --desativado: #b5b5b5;
+  --sem-valor: #b5b5b5;
+
+  --erro: #a8323a;
+  --erro-fundo: #fbf1f2;
+  --erro-borda: #e8c9cc;
+  --erro-hover: #fbf1f2;
+  --sucesso: #3f6b4b;
+  --ok-fundo: #eef4ef;
+  --ok-texto: #3f6b4b;
+  --atencao-fundo: #fbf6ea;
+  --atencao-texto: #9a6b00;  /* amarelo-escuro: estoque baixo, margem baixa */
+
+  --sans: "Jost", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --serif: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
+
+  --raio: 0;
+  --sombra: none;
+  --sombra-forte: 0 24px 60px rgba(17, 17, 17, 0.18);
+  --lateral: 248px;          /* largura do menu lateral */
+}

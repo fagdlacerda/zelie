@@ -1,135 +1,187 @@
-// Janela "Registrar venda": vários itens, preço ajustável, baixa o estoque no banco.
+// Tela "Registrar venda": à esquerda, busca e lista de produtos com um botão por
+// opção (tamanho/cor); à direita, os itens (−/+ limitado ao estoque, preço
+// editável), total, lucro estimado, canal, pagamento, data, cliente e observação.
+// O banco baixa o estoque (registrar_venda, tudo-ou-nada).
 
 import { registrarVenda } from "../api/vendas.js";
 import { esc, formatarPreco, dataLocal } from "../comum/formato.js";
 import { ordenarVariacoes, rotuloVariacao, precoDe } from "../comum/produto.js";
 import { toast } from "../comum/toast.js";
 import { dados, carregar, podeEditar } from "./estado.js";
-import { estoqueTotal } from "./calculos.js";
-import { lerNumero } from "./ui.js";
+import { custoDe, fotoDoProduto, faixaPreco } from "./calculos.js";
+import { lerNumero, miniatura } from "./ui.js";
 import { carregarVendas, abaVendasVisivel } from "./vendas.js";
 
 const janelaVenda = document.getElementById("janela-venda");
+const listaCatalogo = document.getElementById("rv-lista");
+const chipsCategorias = document.getElementById("rv-categorias");
+const campoBusca = document.getElementById("rv-busca");
 const itensVenda = document.getElementById("itens-venda");
 
-function abrir() {
-  if (!podeEditar()) return;
-  document.getElementById("form-venda").reset();
-  document.getElementById("v-data").value = dataLocal();
-  document.getElementById("venda-erro").textContent = "";
-  itensVenda.innerHTML = "";
-  adicionarItem();
-  janelaVenda.showModal();
+const MAX_NA_LISTA = 60;          // sem busca, mostra só os primeiros (a busca acha o resto)
+let categoria = null;             // id da categoria escolhida (null = todas)
+let itens = [];                   // { chave, p, v, qtd, preco }
+
+// Sem acento e minúsculo: "colonia" acha "Colônia".
+const normalizar = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+// Opções vendáveis de um produto. Produto sem opções = uma "Unidade" sem controle de estoque.
+function opcoesDe(p) {
+  const vs = ordenarVariacoes(p.variacoes);
+  if (!vs.length) return [{ v: null, rotulo: "Unidade", estoque: Infinity }];
+  return vs.map((v) => ({ v, rotulo: rotuloVariacao(v) || "Unidade", estoque: v.estoque || 0 }));
+}
+const chaveDe = (p, v) => `${p.id}:${v ? v.id : 0}`;
+
+// ---------- Esquerda: catálogo ----------
+
+function renderizarCategorias() {
+  const usadas = dados.categorias.filter((c) => dados.produtos.some((p) => p.categoria_id === c.id));
+  const pilula = (id, nome) =>
+    `<button type="button" class="chip ${categoria === id ? "ativo" : ""}" aria-pressed="${categoria === id}" data-categoria="${id ?? ""}">${esc(nome)}</button>`;
+  chipsCategorias.innerHTML = pilula(null, "Todos") + usadas.map((c) => pilula(c.id, c.nome)).join("");
 }
 
-function opcoesProdutoHtml() {
-  return '<option value="">Escolha o produto…</option>' + dados.categorias.map((c) => {
-    const ps = dados.produtos.filter((p) => p.categoria_id === c.id);
-    if (!ps.length) return "";
-    return `<optgroup label="${esc(c.nome)}">${ps.map((p) => {
-      const total = estoqueTotal(p);
-      const aviso = total === 0 ? " (esgotado)" : p.visivel ? "" : " (escondido)";
-      return `<option value="${p.id}" ${total === 0 ? "disabled" : ""}>${esc(p.nome)}${aviso}</option>`;
-    }).join("")}</optgroup>`;
-  }).join("");
-}
+function renderizarCatalogo() {
+  const termos = normalizar(campoBusca.value.trim()).split(/\s+/).filter(Boolean);
+  let lista = dados.produtos.filter((p) => {
+    if (categoria !== null && p.categoria_id !== categoria) return false;
+    const nome = normalizar(p.nome);
+    return termos.every((t) => nome.includes(t));
+  });
+  // os que têm estoque primeiro, depois por nome
+  const temEstoque = (p) => opcoesDe(p).some((o) => o.estoque > 0);
+  lista.sort((a, b) => (temEstoque(b) - temEstoque(a)) || a.nome.localeCompare(b.nome, "pt-BR"));
+  const total = lista.length;
+  lista = lista.slice(0, MAX_NA_LISTA);
 
-function adicionarItem() {
-  const linha = document.createElement("div");
-  linha.className = "item-venda";
-  linha.innerHTML = `
-    <label class="iv-produto"><span>Produto</span><select data-campo="produto">${opcoesProdutoHtml()}</select></label>
-    <label class="iv-opcao" hidden><span>Opção</span><select data-campo="opcao"></select></label>
-    <label class="iv-qtd"><span>Qtd</span><input type="number" min="1" step="1" value="1" data-campo="qtd"></label>
-    <label class="iv-preco"><span>Preço un. (R$)</span><input type="number" min="0" step="0.01" data-campo="preco"></label>
-    <div class="iv-subtotal"><span>Subtotal</span><strong data-subtotal>R$ 0,00</strong></div>
-    <button type="button" class="remover-linha" aria-label="Remover item" title="Remover">×</button>`;
-  itensVenda.appendChild(linha);
-  atualizarTotal();
-}
-
-function produtoDaLinha(linha) {
-  return dados.produtos.find((p) => p.id === Number(linha.querySelector('[data-campo="produto"]').value));
-}
-
-function variacaoDaLinha(linha, p) {
-  const id = Number(linha.querySelector('[data-campo="opcao"]').value);
-  return p && id ? p.variacoes.find((v) => v.id === id) : null;
-}
-
-function aoMudarItem(e) {
-  const linha = e.target.closest(".item-venda");
-  if (!linha) return;
-  const p = produtoDaLinha(linha);
-  const campoOpcao = linha.querySelector(".iv-opcao");
-  const selOpcao = linha.querySelector('[data-campo="opcao"]');
-  const inputPreco = linha.querySelector('[data-campo="preco"]');
-  const inputQtd = linha.querySelector('[data-campo="qtd"]');
-
-  if (e.target.dataset.campo === "produto") {
-    const vs = p ? ordenarVariacoes(p.variacoes) : [];
-    campoOpcao.hidden = vs.length === 0;
-    selOpcao.innerHTML = vs.length
-      ? (vs.length > 1 ? '<option value="">Escolha…</option>' : "") + vs.map((v) =>
-          `<option value="${v.id}" ${v.estoque > 0 ? "" : "disabled"}>${esc(rotuloVariacao(v) || "Unidade")} — ${v.estoque} em estoque</option>`).join("")
-      : "";
-    const v = variacaoDaLinha(linha, p);
-    inputPreco.value = p ? precoDe(p, v).toFixed(2) : "";
-    inputQtd.max = v ? v.estoque : "";
+  if (!total) {
+    listaCatalogo.innerHTML = '<p class="vazio">Nenhum produto com esse nome.</p>';
+    return;
   }
-  if (e.target.dataset.campo === "opcao") {
-    const v = variacaoDaLinha(linha, p);
-    if (p) inputPreco.value = precoDe(p, v).toFixed(2);
-    inputQtd.max = v ? v.estoque : "";
+  listaCatalogo.innerHTML = lista.map((p) => {
+    const botoes = opcoesDe(p).map((o) => {
+      const naVenda = itens.find((i) => i.chave === chaveDe(p, o.v));
+      const esgotada = o.estoque <= 0;
+      const qtd = o.estoque === Infinity ? "" : ` · ${o.estoque}`;
+      return `<button type="button" class="rv-opcao ${naVenda ? "marcada" : ""}" data-produto="${p.id}" data-variacao="${o.v ? o.v.id : ""}"
+        ${esgotada ? "disabled" : ""} aria-label="Colocar ${esc(p.nome)} ${esc(o.rotulo)} na venda">
+        ${naVenda ? `${naVenda.qtd}× ` : "+ "}${esc(o.rotulo)}<span>${qtd}</span></button>`;
+    }).join("");
+    return `
+      <div class="rv-produto ${p.visivel ? "" : "escondido"}">
+        <div class="rv-foto">${miniatura(fotoDoProduto(p), p.nome)}</div>
+        <div class="rv-produto-info">
+          <div class="rv-produto-linha"><span>${esc(p.nome)}${p.visivel ? "" : ' <span class="selo-admin oculto">Escondido</span>'}</span><span class="rv-preco">${faixaPreco(p)}</span></div>
+          <div class="rv-opcoes">${botoes}</div>
+        </div>
+      </div>`;
+  }).join("") + (total > lista.length ? `<p class="campo-ajuda">Mostrando ${lista.length} de ${total}. Digite o nome para achar os outros.</p>` : "");
+}
+
+// ---------- Direita: itens ----------
+
+function adicionar(p, v) {
+  const chave = chaveDe(p, v);
+  const item = itens.find((i) => i.chave === chave);
+  const estoque = v ? v.estoque : Infinity;
+  if (item) {
+    if (item.qtd >= estoque) { toast(`Só há ${estoque} em estoque.`, "erro"); return; }
+    item.qtd += 1;
+  } else {
+    itens.push({ chave, p, v, qtd: 1, preco: precoDe(p, v) });
+  }
+  renderizarItens();
+  renderizarCatalogo();
+}
+
+function renderizarItens() {
+  if (!itens.length) {
+    itensVenda.innerHTML = '<div class="rv-vazio">Escolha os produtos ao lado</div>';
+  } else {
+    itensVenda.innerHTML = itens.map((i, n) => {
+      const rotulo = i.v ? rotuloVariacao(i.v) : "";
+      const estoque = i.v ? i.v.estoque : Infinity;
+      const sobram = estoque === Infinity ? "" : `sobram ${estoque - i.qtd} em estoque`;
+      return `
+        <div class="rv-item" data-item="${n}">
+          <div class="rv-item-linha">
+            <span>${esc(i.p.nome)}${rotulo ? ` <span class="item-meta">· ${esc(rotulo)}</span>` : ""}</span>
+            <button type="button" class="rv-tirar" data-acao="tirar" aria-label="Tirar da venda">×</button>
+          </div>
+          <div class="rv-item-linha rv-item-contas">
+            <div class="rv-qtd">
+              <button type="button" data-acao="menos" aria-label="Menos um">−</button>
+              <span>${i.qtd}</span>
+              <button type="button" data-acao="mais" aria-label="Mais um" ${i.qtd >= estoque ? "disabled" : ""}>+</button>
+            </div>
+            <span class="item-meta">×</span>
+            <input class="rv-preco-un" inputmode="decimal" aria-label="Preço unitário" value="${i.preco.toFixed(2).replace(".", ",")}">
+            <strong class="rv-sub" data-sub>${formatarPreco(i.qtd * i.preco)}</strong>
+          </div>
+          ${sobram ? `<span class="rv-sobram">${sobram}</span>` : ""}
+        </div>`;
+    }).join("");
   }
   atualizarTotal();
 }
 
 function atualizarTotal() {
-  let total = 0;
-  itensVenda.querySelectorAll(".item-venda").forEach((linha) => {
-    const qtd = Number(linha.querySelector('[data-campo="qtd"]').value) || 0;
-    const preco = lerNumero(linha.querySelector('[data-campo="preco"]')) || 0;
-    linha.querySelector("[data-subtotal]").textContent = formatarPreco(qtd * preco);
-    total += qtd * preco;
-  });
+  let total = 0, lucro = 0, lucroConhecido = itens.length > 0;
+  for (const i of itens) {
+    total += i.qtd * i.preco;
+    const custo = custoDe(i.p, i.v);
+    if (custo === null || custo === undefined) lucroConhecido = false;
+    else lucro += i.qtd * (i.preco - custo);
+  }
   document.getElementById("venda-total").textContent = formatarPreco(total);
+  document.getElementById("venda-lucro").textContent = !itens.length ? ""
+    : lucroConhecido ? `Lucro estimado: ${formatarPreco(lucro)}` : "Lucro estimado: falta o custo de algum item";
 }
 
-// Lê e valida os itens. Devolve { itens } ou { erro }.
-function lerItens() {
-  const itens = [];
-  for (const linha of itensVenda.querySelectorAll(".item-venda")) {
-    const p = produtoDaLinha(linha);
-    if (!p) continue;
-    const temOpcoes = (p.variacoes || []).length > 0;
-    const v = variacaoDaLinha(linha, p);
-    const qtd = parseInt(linha.querySelector('[data-campo="qtd"]').value, 10);
-    const preco = lerNumero(linha.querySelector('[data-campo="preco"]'));
-    if (temOpcoes && !v) return { erro: `Escolha a opção de "${p.nome}".` };
-    if (!(qtd > 0)) return { erro: `Quantidade inválida em "${p.nome}".` };
-    if (v && qtd > v.estoque) return { erro: `"${p.nome}" (${rotuloVariacao(v)}) só tem ${v.estoque} em estoque.` };
-    if (preco === null || preco < 0) return { erro: `Preço inválido em "${p.nome}".` };
-    itens.push({ produto_id: p.id, variacao_id: v ? v.id : null, quantidade: qtd, preco_unitario: preco });
-  }
-  if (!itens.length) return { erro: "Adicione pelo menos um produto." };
-  return { itens };
+// ---------- Abrir e registrar ----------
+
+function escolherPilula(grupo, valor) {
+  const caixa = document.querySelector(`[data-grupo="${grupo}"]`);
+  caixa.querySelectorAll(".chip").forEach((b) => {
+    const marcado = b.textContent.trim() === valor;
+    b.classList.toggle("ativo", marcado);
+    b.setAttribute("aria-checked", String(marcado));
+  });
+  document.getElementById(grupo).value = valor;
+}
+
+function abrir() {
+  if (!podeEditar()) return;
+  document.getElementById("form-venda").reset();
+  escolherPilula("v-canal", "WhatsApp");
+  escolherPilula("v-pagamento", "Pix");
+  document.getElementById("v-data").value = dataLocal();
+  document.getElementById("venda-erro").textContent = "";
+  itens = [];
+  categoria = null;
+  campoBusca.value = "";
+  renderizarCategorias();
+  renderizarCatalogo();
+  renderizarItens();
+  janelaVenda.showModal();
+  campoBusca.focus();
 }
 
 async function aoRegistrar(e) {
   e.preventDefault();
   const erro = document.getElementById("venda-erro");
   erro.textContent = "";
-
-  const { itens, erro: problema } = lerItens();
-  if (problema) { erro.textContent = problema; return; }
+  if (!itens.length) { erro.textContent = "Escolha pelo menos um produto."; return; }
+  const ruim = itens.find((i) => !(i.preco >= 0));
+  if (ruim) { erro.textContent = `Preço inválido em "${ruim.p.nome}".`; return; }
 
   const botao = document.getElementById("botao-confirmar-venda");
   botao.disabled = true;
   botao.textContent = "Registrando…";
   try {
     await registrarVenda({
-      itens,
+      itens: itens.map((i) => ({ produto_id: i.p.id, variacao_id: i.v ? i.v.id : null, quantidade: i.qtd, preco_unitario: i.preco })),
       data: document.getElementById("v-data").value || dataLocal(),
       canal: document.getElementById("v-canal").value,
       formaPagamento: document.getElementById("v-pagamento").value,
@@ -145,24 +197,63 @@ async function aoRegistrar(e) {
     botao.textContent = "Registrar e baixar estoque";
   }
   janelaVenda.close();
-  toast("Venda registrada e estoque atualizado 💕");
+  toast("Venda registrada e estoque atualizado.");
   await carregar();
   if (abaVendasVisivel()) await carregarVendas();
 }
 
 export function configurarRegistrarVenda() {
   document.getElementById("botao-registrar-venda").addEventListener("click", abrir);
-  document.getElementById("add-item-venda").addEventListener("click", adicionarItem);
-  itensVenda.addEventListener("change", aoMudarItem);
-  itensVenda.addEventListener("input", atualizarTotal);
+  campoBusca.addEventListener("input", renderizarCatalogo);
+  // Enter na busca não registra a venda
+  campoBusca.addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
+
+  chipsCategorias.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-categoria]");
+    if (!b) return;
+    categoria = b.dataset.categoria ? Number(b.dataset.categoria) : null;
+    renderizarCategorias();
+    renderizarCatalogo();
+  });
+
+  listaCatalogo.addEventListener("click", (e) => {
+    const b = e.target.closest(".rv-opcao");
+    if (!b || b.disabled) return;
+    const p = dados.produtos.find((x) => x.id === Number(b.dataset.produto));
+    const v = b.dataset.variacao ? p.variacoes.find((x) => x.id === Number(b.dataset.variacao)) : null;
+    adicionar(p, v);
+  });
+
   itensVenda.addEventListener("click", (e) => {
-    if (!e.target.closest(".remover-linha")) return;
-    e.target.closest(".item-venda").remove();
-    if (!itensVenda.children.length) adicionarItem();
+    const b = e.target.closest("[data-acao]");
+    if (!b) return;
+    const i = itens[Number(b.closest("[data-item]").dataset.item)];
+    if (b.dataset.acao === "mais") { adicionar(i.p, i.v); return; }
+    if (b.dataset.acao === "menos" && i.qtd > 1) i.qtd -= 1;
+    else itens.splice(itens.indexOf(i), 1);
+    renderizarItens();
+    renderizarCatalogo();
+  });
+  // preço editável: atualiza o subtotal e o total enquanto digita
+  itensVenda.addEventListener("input", (e) => {
+    if (!e.target.matches(".rv-preco-un")) return;
+    const linha = e.target.closest("[data-item]");
+    const i = itens[Number(linha.dataset.item)];
+    const valor = lerNumero(e.target);
+    i.preco = valor === null ? NaN : valor;
+    linha.querySelector("[data-sub]").textContent = formatarPreco(i.preco >= 0 ? i.qtd * i.preco : 0);
     atualizarTotal();
   });
+
+  document.querySelectorAll("#form-venda [data-grupo]").forEach((caixa) => {
+    caixa.addEventListener("click", (e) => {
+      const b = e.target.closest(".chip");
+      if (b) escolherPilula(caixa.dataset.grupo, b.textContent.trim());
+    });
+  });
+
   janelaVenda.addEventListener("click", (e) => {
-    if (e.target === janelaVenda || e.target.closest("[data-fechar]")) janelaVenda.close();
+    if (e.target.closest("[data-fechar]")) janelaVenda.close();
   });
   document.getElementById("form-venda").addEventListener("submit", aoRegistrar);
 }
