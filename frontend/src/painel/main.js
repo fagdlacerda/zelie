@@ -109,6 +109,13 @@ function configurarAbas() {
     // só os botões do menu: a própria seção #tela-painel também tem data-aba (a aba aberta)
     const botao = e.target.closest("button[data-aba]");
     if (botao) { irParaAba(botao.dataset.aba); return; }
+    // logo: volta para a primeira aba do painel, sem recarregar a página
+    const logo = e.target.closest(".painel-logo");
+    if (logo && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
+      e.preventDefault();
+      irParaAba("pedidos");
+      return;
+    }
     if (e.target.closest("#botao-mais")) { abrirMenuMais(menuMais.hidden); return; }
     if (!menuMais.hidden && !e.target.closest("#menu-mais")) abrirMenuMais(false);
   });
