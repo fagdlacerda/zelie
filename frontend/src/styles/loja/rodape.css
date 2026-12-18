@@ -128,3 +128,8 @@
   .rodape-separador { height: 1px; width: 60%; justify-self: center; }
   .rodape-faixa { font-size: 1.02rem; border-radius: 22px; }
 }
+
+/* link discreto para a política de privacidade */
+.rodape-legal { text-align: center; margin: 18px 0 0; font-size: 0.8rem; position: relative; }
+.rodape-legal a { color: var(--texto-sobre-cetim); opacity: 0.8; }
+.rodape-legal a:hover { opacity: 1; }

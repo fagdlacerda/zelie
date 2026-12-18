@@ -11,6 +11,8 @@ const CHAVE_PRESENTE = "zelie-presente";
 let querPresente = false;
 try { querPresente = localStorage.getItem(CHAVE_PRESENTE) === "1"; } catch { /* sem storage */ }
 
+export const presenteEscolhido = () => querPresente;
+
 export function htmlOpcaoPresente(id) {
   return `<label class="opcao-presente" for="${id}">
     <input type="checkbox" id="${id}" data-presente ${querPresente ? "checked" : ""}>

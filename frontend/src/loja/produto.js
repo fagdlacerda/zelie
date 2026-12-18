@@ -27,6 +27,8 @@ export function abrirProduto(id) {
   const opcoes = opcoesDoProduto(p);
   const disponiveis = opcoes.filter((v) => v.estoque > 0);
   if (disponiveis.length === 1) opcaoEscolhida = disponiveis[0];
+  // sem opção para escolher, mas com uma variação (só guarda o estoque): usa ela
+  else if (!opcoes.length && (p.variacoes || []).length === 1) opcaoEscolhida = p.variacoes[0];
 
   conteudoJanela.innerHTML = `
     <div class="produto-detalhe">

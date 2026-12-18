@@ -41,6 +41,7 @@ function cabecalhosDeSeguranca(env) {
           "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
         },
         "/admin.html": { "X-Robots-Tag": "noindex, nofollow" },              // painel fora do Google
+        "/pedido.html": { "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" }, // código do pedido no endereço
         "/assets/*": { "Cache-Control": "public, max-age=31536000, immutable" }, // arquivos com hash no nome
       };
       const texto = Object.entries(regras)
@@ -51,7 +52,8 @@ function cabecalhosDeSeguranca(env) {
   };
 }
 
-// Duas páginas: a loja (index.html) e o painel (admin.html).
+// Páginas: a loja (index.html), o painel (admin.html), o pedido pago (pedido.html)
+// e a política de privacidade (privacidade.html).
 export default defineConfig(({ mode }) => ({
   plugins: [cabecalhosDeSeguranca(loadEnv(mode, import.meta.dirname, "VITE_"))],
   build: {
@@ -59,6 +61,8 @@ export default defineConfig(({ mode }) => ({
       input: {
         loja: resolve(import.meta.dirname, "index.html"),
         painel: resolve(import.meta.dirname, "admin.html"),
+        pedido: resolve(import.meta.dirname, "pedido.html"),
+        privacidade: resolve(import.meta.dirname, "privacidade.html"),
       },
       output: {
         // Separa as bibliotecas do código da loja (o navegador guarda em cache).

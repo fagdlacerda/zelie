@@ -1,0 +1,112 @@
+/* Pagamento pelo site: gaveta com dados, CEP, frete e resumo. */
+
+.sacola-ou {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 0;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+}
+.sacola-ou::before, .sacola-ou::after { content: ""; flex: 1; border-top: 1px solid var(--linha); }
+
+.link-voltar {
+  border: none;
+  background: none;
+  color: var(--vinho);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 6px 0;
+}
+
+#janela-pagamento .gaveta-topo h2 { font-size: 2rem; }
+
+.form-pagamento { display: flex; flex-direction: column; gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+.form-pagamento fieldset { border: none; margin: 0; padding: 0; min-width: 0; }
+.form-pagamento legend {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--vinho);
+  margin-bottom: 8px;
+}
+.form-pagamento .campo { margin-bottom: 12px; }
+.form-pagamento .erro-texto { margin: 0; }
+
+/* número + complemento lado a lado também no celular */
+.duas-colunas.duas-colunas-fixas { grid-template-columns: 1fr 1.6fr; gap: 0 12px; }
+
+.pagamento-local {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--rose-claro);
+  font-size: 0.9rem;
+}
+
+.opcoes-entrega { display: flex; flex-direction: column; gap: 8px; }
+.opcao-entrega {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--branco);
+  cursor: pointer;
+}
+.opcao-entrega:has(input:checked) { border-color: var(--rose); background: var(--creme); }
+.opcao-entrega input { width: 18px; height: 18px; accent-color: var(--vinho); flex-shrink: 0; }
+.opcao-entrega-texto { display: flex; flex-direction: column; flex: 1; gap: 2px; }
+.opcao-entrega-texto strong { font-weight: 500; }
+.opcao-entrega-preco { font-weight: 500; color: var(--vinho); white-space: nowrap; }
+
+.pagamento-resumo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--creme);
+  font-size: 0.92rem;
+}
+.pagamento-resumo > div { display: flex; justify-content: space-between; gap: 12px; }
+.pagamento-resumo .pagamento-total { border-top: 1px solid var(--linha); padding-top: 8px; margin-top: 2px; }
+.pagamento-resumo .pagamento-total strong { color: var(--vinho); font-size: 1.1rem; }
+.pagamento-resumo p { margin: 4px 0 0; }
+
+/* ---------- Páginas simples: pedido e política de privacidade ---------- */
+
+.pagina-simples { background: var(--fundo-vitrine); min-height: 100vh; display: flex; flex-direction: column; }
+.pagina-simples .topo-simples {
+  background: var(--cetim-escuro);
+  padding: 12px 20px;
+  display: flex;
+  justify-content: center;
+}
+.pagina-simples .topo-simples img { height: 44px; width: auto; }
+.pagina-simples main { flex: 1; width: min(680px, 100% - 32px); margin: 32px auto 48px; }
+
+.cartao-pedido {
+  background: var(--branco);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 32px 26px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+.cartao-pedido h1 { font-family: var(--serif); font-weight: 600; font-size: 2rem; color: var(--vinho); margin: 0; }
+.cartao-pedido .script { font-size: 2.4rem; margin: 0; color: var(--vinho); }
+.cartao-pedido p { margin: 0; max-width: 46ch; }
+.cartao-pedido .codigo-pedido { font-size: 0.8rem; color: var(--texto-suave); }
+.cartao-pedido .acoes { width: min(340px, 100%); margin-top: 8px; }
+
+.texto-legal { background: var(--branco); border-radius: var(--raio); box-shadow: var(--sombra); padding: 28px 26px; }
+.texto-legal h1 { font-family: var(--serif); font-weight: 600; font-size: 2rem; color: var(--vinho); margin: 0 0 4px; }
+.texto-legal h2 { font-family: var(--serif); font-weight: 600; font-size: 1.35rem; color: var(--vinho); margin: 24px 0 6px; }
+.texto-legal p, .texto-legal li { line-height: 1.6; }
+.texto-legal ul { padding-left: 20px; }
+.texto-legal a { color: var(--vinho); }

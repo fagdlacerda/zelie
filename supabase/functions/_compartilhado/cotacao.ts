@@ -59,9 +59,13 @@ export async function itensDoBanco(sacola: ItemSacola[]): Promise<ItemDoBanco[]>
     const p = data.find((x) => x.id === item.p);
     if (!p) throw new ErroCliente("Algum produto da sacola não está mais disponível.");
     const variacoes = p.variacoes ?? [];
-    const v = item.v === null ? null : variacoes.find((x) => x.id === item.v);
+    // Produto com uma única variação (sem tamanho/cor, só guarda o estoque):
+    // a loja não mostra opção, então a sacola vem sem ela. Usa essa variação.
+    const v = item.v === null
+      ? (variacoes.length === 1 ? variacoes[0] : null)
+      : variacoes.find((x) => x.id === item.v);
     if (item.v !== null && !v) throw new ErroCliente("Alguma opção da sacola não está mais disponível.");
-    if (item.v === null && variacoes.length > 0) throw new ErroCliente("Escolha a opção de cada produto.");
+    if (item.v === null && variacoes.length > 1) throw new ErroCliente("Escolha a opção de cada produto.");
     if (v && v.estoque < item.q) {
       throw new ErroCliente(`"${p.nome}" não tem mais essa quantidade em estoque.`);
     }

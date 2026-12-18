@@ -156,7 +156,10 @@ Deno.serve(async (req) => {
         .eq("id", pedidoId).then(() => {}, () => {});
     }
     if (e instanceof DadoInvalido) return json(req, { erro: e.message }, 400);
-    if (e instanceof ErroCliente) return json(req, { erro: e.message }, e.status);
+    if (e instanceof ErroCliente) {
+      console.warn(`Recusado (${e.status}): ${e.message}`);
+      return json(req, { erro: e.message }, e.status);
+    }
     console.error(e);
     return json(req, { erro: "Não foi possível criar o pedido agora. Tente de novo em instantes ou fale com a loja pelo WhatsApp." }, 502);
   }

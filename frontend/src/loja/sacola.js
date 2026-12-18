@@ -9,6 +9,7 @@ import { ICONE_WHATSAPP, ICONE_INSTAGRAM } from "../comum/icones.js";
 import { estado } from "./estado.js";
 import { fotoDe, htmlFoto } from "./regras.js";
 import { htmlOpcaoPresente, montarMensagem, enviarWhatsApp, enviarInstagram } from "./pedido.js";
+import { abrirPagamento, configurarPagamento } from "./pagamento.js";
 
 const CHAVE_SACOLA = "zelie-sacola";
 const janelaSacola = document.getElementById("janela-sacola");
@@ -38,6 +39,8 @@ function salvarSacola() {
 function itensDaSacola() {
   return sacola.map((item) => {
     const produto = estado.produtos.find((p) => p.id === item.p);
+    // guardado sem opção, mas o produto tem uma variação só (estoque): usa ela
+    if (produto && item.v === null && (produto.variacoes || []).length === 1) item.v = produto.variacoes[0].id;
     const variacao = produto && item.v ? produto.variacoes.find((v) => v.id === item.v) : null;
     return { item, produto, variacao, qtd: item.q };
   }).filter((x) => x.produto && (x.item.v === null || x.variacao));
@@ -123,17 +126,22 @@ function renderizarSacola() {
   document.getElementById("sacola-total").textContent = formatarPreco(total);
   document.getElementById("sacola-presente").innerHTML = htmlOpcaoPresente("presente-sacola");
   document.getElementById("sacola-envio").innerHTML =
+    `<button type="button" class="botao botao-principal" data-pagar>Pagar pelo site (Pix ou cartão)</button>
+     <p class="sacola-ou"><span>ou combine pela conversa</span></p>` +
     (CONFIG.whatsapp ? `<button type="button" class="botao botao-whatsapp" data-enviar="whatsapp">${ICONE_WHATSAPP} Enviar pedido pelo WhatsApp</button>` : "") +
     (CONFIG.instagram ? `<button type="button" class="botao botao-instagram" data-enviar="instagram">${ICONE_INSTAGRAM} Enviar pedido pelo Instagram</button>` : "");
   rodape.hidden = false;
 }
 
+function abrirSacola() {
+  conciliarSacola();
+  renderizarSacola();
+  janelaSacola.showModal();
+}
+
 export function configurarSacola() {
-  document.getElementById("botao-sacola").addEventListener("click", () => {
-    conciliarSacola();
-    renderizarSacola();
-    janelaSacola.showModal();
-  });
+  document.getElementById("botao-sacola").addEventListener("click", abrirSacola);
+  configurarPagamento({ itens: itensDaSacola, voltar: abrirSacola });
 
   janelaSacola.addEventListener("click", (e) => {
     if (e.target === janelaSacola || e.target.closest("[data-fechar]")) { janelaSacola.close(); return; }
@@ -157,6 +165,7 @@ export function configurarSacola() {
 
     const itens = itensDaSacola();
     if (!itens.length) return;
+    if (e.target.closest("[data-pagar]")) { janelaSacola.close(); abrirPagamento(); return; }
     if (e.target.closest("[data-enviar='whatsapp']")) enviarWhatsApp(montarMensagem(itens));
     if (e.target.closest("[data-enviar='instagram']")) enviarInstagram(montarMensagem(itens));
   });
