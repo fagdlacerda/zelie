@@ -19,7 +19,7 @@ export async function listarProdutosDaLoja() {
 // Painel: todos os produtos (inclusive escondidos), em ordem alfabética.
 export async function listarProdutosDoPainel() {
   return verificar(await db.from("produtos")
-    .select(`id, nome, preco, descricao, foto_url, fotos, categoria_id, visivel, rotulo_cor, categorias(nome), ${CAMPOS_VARIACOES}`)
+    .select(`id, nome, preco, descricao, foto_url, fotos, categoria_id, visivel, rotulo_cor, peso_g, categorias(nome), ${CAMPOS_VARIACOES}`)
     .order("nome"));
 }
 

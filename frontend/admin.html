@@ -75,6 +75,7 @@
       <div class="abas" role="tablist">
         <button class="chip ativo" type="button" data-aba="produtos">Produtos</button>
         <button class="chip" type="button" data-aba="planilha">Estoque</button>
+        <button class="chip" type="button" data-aba="pedidos">Pedidos do site<span id="contador-pedidos"></span></button>
         <button class="chip" type="button" data-aba="vendas">Vendas</button>
         <button class="chip" type="button" data-aba="categorias">Categorias</button>
       </div>
@@ -107,6 +108,23 @@
         </div>
         <p class="campo-ajuda" style="margin-top:10px">Uma linha por tamanho/cor. <span class="so-admin">Clique numa linha para editar o produto. </span>Clique no título de uma coluna para ordenar.
           Margem = lucro ÷ preço de venda.</p>
+      </div>
+
+      <!-- Pedidos pagos pelo site -->
+      <div id="aba-pedidos" hidden>
+        <div class="planilha-controles">
+          <select id="filtro-pedidos" aria-label="Quais pedidos">
+            <option value="para-enviar">Pagos: separar e enviar</option>
+            <option value="aguardando">Aguardando pagamento</option>
+            <option value="enviados">Enviados</option>
+            <option value="entregues">Entregues</option>
+            <option value="cancelados">Cancelados</option>
+            <option value="todos">Todos</option>
+          </select>
+          <button class="botao botao-contorno botao-pequeno" type="button" id="atualizar-pedidos">Atualizar</button>
+        </div>
+        <div class="lista-pedidos" id="lista-pedidos"></div>
+        <p class="campo-ajuda" style="margin-top:10px">O pagamento confirmado já baixou o estoque e aparece na aba Vendas. Entrega local: combine o valor do frete pelo WhatsApp. Devoluções de dinheiro são feitas no app da InfinitePay.</p>
       </div>
 
       <!-- Vendas -->
@@ -186,6 +204,12 @@
             <option value="Sabor">Sabor</option>
           </select>
         </div>
+      </div>
+
+      <div class="campo">
+        <label for="p-peso">Peso para o frete (gramas)</label>
+        <input id="p-peso" type="number" min="1" max="30000" step="1" inputmode="numeric" placeholder="Vazio = peso padrão da categoria">
+        <span class="campo-ajuda" id="p-peso-ajuda">Só precisa preencher se este produto for bem mais pesado ou leve que os outros da categoria (ex.: body splash de 250 ml ≈ 320 g).</span>
       </div>
 
       <div class="campo">

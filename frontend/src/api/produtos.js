@@ -18,7 +18,7 @@ export async function excluirProduto(produto) {
 /**
  * Cria ou atualiza um produto completo.
  * @param original        produto como estava antes (null = produto novo)
- * @param dados           { nome, preco, categoria_id, descricao, visivel, rotulo_cor }
+ * @param dados           { nome, preco, categoria_id, descricao, visivel, rotulo_cor, peso_g }
  * @param custo           custo padrão do produto (null = sem custo)
  * @param fotos           [{ url } já enviada | { arquivo } nova], na ordem (a 1ª é a principal)
  * @param variacoes       [{ id, tamanho, cor, estoque, preco, custo, fotoAtual, fotoNova }]

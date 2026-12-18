@@ -33,6 +33,7 @@ export function abrirFormulario(produto) {
   campoPreco.value = produto && Number(produto.preco) > 0 ? Number(produto.preco).toFixed(2) : "";
   campoCusto.value = produto && dados.custosProduto.has(produto.id) ? dados.custosProduto.get(produto.id).toFixed(2) : "";
   document.getElementById("p-descricao").value = produto?.descricao || "";
+  document.getElementById("p-peso").value = produto?.peso_g ?? "";
   document.getElementById("p-fotos").value = "";
   document.getElementById("form-erro").textContent = "";
 
@@ -153,8 +154,11 @@ function lerVariacoesDoForm() {
 // ---------- Salvar ----------
 
 // Devolve a mensagem de erro, ou null se estiver tudo certo.
-function validar({ nome, preco, custo, categoria_id, visivel }, variacoes) {
+function validar({ nome, preco, custo, categoria_id, visivel, peso_g }, variacoes) {
   if (!nome) return "Preencha o nome.";
+  if (peso_g !== null && !(Number.isInteger(peso_g) && peso_g >= 1 && peso_g <= 30000)) {
+    return "Peso inválido: use gramas, sem vírgula (ex.: 320), ou deixe vazio.";
+  }
   if (preco !== null && !(preco >= 0)) return "Preço de venda inválido.";
   if (visivel && !(preco > 0)) return "Para mostrar na loja, preencha o preço de venda (ou desmarque \"Mostrar na loja\").";
   if (custo !== null && !(custo >= 0)) return "Preço de custo inválido.";
@@ -183,6 +187,7 @@ async function aoSalvar(e) {
     categoria_id: Number(document.getElementById("p-categoria").value) || null,
     descricao: document.getElementById("p-descricao").value.trim() || null,
     rotulo_cor: campoRotulo.value || null,
+    peso_g: lerNumero(document.getElementById("p-peso")),
   };
   const variacoes = lerVariacoesDoForm();
 
@@ -193,10 +198,10 @@ async function aoSalvar(e) {
   botao.disabled = true;
   botao.textContent = "Salvando…";
   try {
-    const { nome, preco, categoria_id, descricao, visivel, rotulo_cor } = campos;
+    const { nome, preco, categoria_id, descricao, visivel, rotulo_cor, peso_g } = campos;
     await salvarProduto({
       original: editando,
-      dados: { nome, preco: preco ?? 0, categoria_id, descricao, visivel, rotulo_cor },
+      dados: { nome, preco: preco ?? 0, categoria_id, descricao, visivel, rotulo_cor, peso_g },
       custo: campos.custo,
       fotos: fotosForm,
       variacoes,

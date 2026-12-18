@@ -10,6 +10,7 @@ import { configurarEstoque, renderizarEstoque } from "./estoque.js";
 import { configurarVendas, carregarVendas, abaVendasVisivel } from "./vendas.js";
 import { configurarRegistrarVenda } from "./registrar-venda.js";
 import { configurarCategorias, renderizarCategorias } from "./categorias.js";
+import { configurarPedidos, carregarPedidos, abaPedidosVisivel, atualizarContadorPedidos } from "./pedidos.js";
 
 // ---------- Login e permissão ----------
 
@@ -67,10 +68,11 @@ function configurarAbas() {
     const botao = e.target.closest("[data-aba]");
     if (!botao) return;
     document.querySelectorAll("[data-aba]").forEach((b) => b.classList.toggle("ativo", b === botao));
-    ["produtos", "planilha", "vendas", "categorias"].forEach((aba) => {
+    ["produtos", "planilha", "pedidos", "vendas", "categorias"].forEach((aba) => {
       document.getElementById(`aba-${aba}`).hidden = botao.dataset.aba !== aba;
     });
     if (botao.dataset.aba === "vendas") await carregarVendas();
+    if (botao.dataset.aba === "pedidos") await carregarPedidos();
   });
 }
 
@@ -91,6 +93,7 @@ aoAtualizarDados(renderizarProdutos);
 aoAtualizarDados(renderizarEstoque);
 aoAtualizarDados(renderizarCategorias);
 aoAtualizarDados(async () => { if (abaVendasVisivel()) await carregarVendas(); });
+aoAtualizarDados(async () => { if (abaPedidosVisivel()) await carregarPedidos(); else await atualizarContadorPedidos(); });
 
 document.getElementById("form-login").addEventListener("submit", aoEnviarLogin);
 document.querySelectorAll("[data-sair]").forEach((b) =>
@@ -106,5 +109,6 @@ configurarEstoque();
 configurarVendas();
 configurarRegistrarVenda();
 configurarCategorias();
+configurarPedidos();
 
 iniciar();

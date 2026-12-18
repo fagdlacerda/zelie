@@ -1,0 +1,59 @@
+/* Aba "Pedidos do site": um cartão por pedido. */
+
+.lista-pedidos { display: flex; flex-direction: column; gap: 14px; }
+
+.cartao-pedido-painel {
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--linha);
+  border-radius: var(--raio);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cartao-pedido-painel.status-pago { border-left-color: var(--sucesso); }
+.cartao-pedido-painel.status-pago_sem_estoque { border-left-color: var(--erro); }
+.cartao-pedido-painel.status-cancelado,
+.cartao-pedido-painel.status-expirado { opacity: 0.7; }
+
+.cartao-pedido-painel header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.pedido-colunas { display: grid; grid-template-columns: 1fr 1.4fr 1.6fr 1fr; gap: 14px; font-size: 0.9rem; }
+.pedido-colunas a { color: var(--vinho); }
+.pedido-valores { font-variant-numeric: tabular-nums; }
+
+.pedido-observacao {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--atencao-fundo);
+  color: var(--atencao-texto);
+  white-space: pre-line;
+  font-size: 0.88rem;
+}
+.pedido-acoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.etiqueta {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: var(--creme-escuro);
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+.etiqueta-pago, .etiqueta-entregue { background: var(--ok-fundo); color: var(--ok-texto); }
+.etiqueta-pago_sem_estoque { background: var(--erro-fundo); color: var(--erro); }
+.etiqueta-aguardando_pagamento, .etiqueta-atencao { background: var(--atencao-fundo); color: var(--atencao-texto); }
+.etiqueta-enviado { background: var(--rose-claro); color: var(--vinho); }
+
+@media (max-width: 860px) {
+  .pedido-colunas { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) {
+  .pedido-colunas { grid-template-columns: 1fr; }
+}
+
+.numero-pedido { color: var(--vinho); margin-right: 8px; font-size: 1.05rem; }
