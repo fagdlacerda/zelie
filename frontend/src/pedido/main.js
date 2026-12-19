@@ -6,6 +6,7 @@ import { CONFIG } from "../config.js";
 import { esc, formatarPreco } from "../comum/formato.js";
 import { htmlFoto } from "../loja/regras.js";
 import { confirmarPagamento, statusPedido } from "../api/pagamento.js";
+import "../novo/brilhos.js";
 import { concluirPedido, lerResumo, ultimoPedido } from "./resumo.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

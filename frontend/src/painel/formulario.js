@@ -18,8 +18,20 @@ const campoRotulo = document.getElementById("p-rotulo-cor");
 let editando = null;  // produto sendo editado (null = novo)
 let fotosForm = [];   // fotos no formulário: { url } (já enviada) ou { arquivo, previa } (nova)
 
-export function abrirFormulario(produto, categoriaId = null) {
-  if (!podeEditar()) return;
+let abrindo = false;
+
+// Busca os dados de novo antes de abrir: a tela pode estar aberta há horas, e salvar
+// com valores antigos desfaria a baixa de estoque de uma venda ou a mudança de outra pessoa.
+export async function abrirFormulario(produto, categoriaId = null) {
+  if (!podeEditar() || abrindo) return;
+  if (produto) {
+    abrindo = true;
+    const ok = await carregar();
+    abrindo = false;
+    if (!ok) return;
+    produto = dados.produtos.find((p) => p.id === produto.id);
+    if (!produto) { toast("Esse produto não existe mais.", "erro"); return; }
+  }
   if (dados.categorias.length === 0) {
     toast("Cadastre uma categoria antes (aba Categorias).", "erro");
     return;

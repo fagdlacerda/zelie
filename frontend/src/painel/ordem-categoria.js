@@ -1,5 +1,5 @@
-// Categorias: ordem em que os produtos aparecem na loja. A 1ª posição é o produto
-// grande da tela da categoria. Dá para arrastar (computador) ou usar os botões.
+// Categorias: ordem em que os produtos aparecem na loja, todos do
+// mesmo tamanho. Dá para arrastar (computador) ou usar os botões.
 // Nada vai para a loja antes de clicar em "Salvar ordem".
 
 import { salvarOrdemDaCategoria } from "../api/categorias.js";
@@ -36,7 +36,7 @@ const mudou = (catId) => rascunhos.has(catId) && !iguais(ordemAtual(catId), orde
 
 // Só grava posição até o último produto fora da ordem automática (mais novo primeiro):
 // o resto continua automático, e produto novo entra nessa parte. O 1º fica sempre
-// fixo: um produto novo não toma o lugar do grande que a dona escolheu.
+// fixo: um produto novo não toma o lugar do que a dona escolheu.
 export function idsParaGravar(lista) {
   let k = lista.length;
   while (k > 0 && (k === lista.length || lista[k - 1] > lista[k])) k--;
@@ -46,17 +46,17 @@ export function idsParaGravar(lista) {
 // ---------- Desenho ----------
 
 function cartaoOrdem(p, i, total) {
-  return `<li class="ord-item ${i === 0 ? "ord-grande" : ""}" draggable="true" data-ordem="${p.id}">
+  return `<li class="ord-item" draggable="true" data-ordem="${p.id}">
       <span class="ord-foto">
         ${miniatura(fotoDoProduto(p), p.nome)}
-        <span class="ord-numero">${i === 0 ? "1 · Grande" : i + 1}</span>
+        <span class="ord-numero">${i + 1}</span>
       </span>
       <button type="button" class="ord-nome" data-editar="${p.id}" title="Editar este produto">${esc(p.nome)}</button>
       <span class="ord-preco">${faixaPreco(p)}</span>
       <span class="ord-botoes">
         <button type="button" data-mover="-1" aria-label="Mover ${esc(p.nome)} para antes" ${i === 0 ? "disabled" : ""}>‹</button>
         <button type="button" data-mover="1" aria-label="Mover ${esc(p.nome)} para depois" ${i === total - 1 ? "disabled" : ""}>›</button>
-        ${i === 0 ? "" : `<button type="button" class="ord-destacar" data-mover="inicio" aria-label="Deixar ${esc(p.nome)} grande">Deixar grande</button>`}
+        ${i === 0 ? "" : `<button type="button" class="ord-destacar" data-mover="inicio" aria-label="Pôr ${esc(p.nome)} em primeiro">Pôr em 1º</button>`}
       </span>
     </li>`;
 }
@@ -75,7 +75,7 @@ export function htmlProdutosDaCategoria(catId) {
     <div class="ord-cabecalho">
       <div>
         <span class="rotulo-pequeno">Ordem na loja</span>
-        <p class="campo-ajuda">Arraste ou use os botões para mudar de lugar. O primeiro aparece grande (se a categoria tiver 5 produtos ou mais). Os que você não mexer vêm depois, do mais novo para o mais antigo.</p>
+        <p class="campo-ajuda">Arraste ou use os botões para mudar de lugar. Os que você não mexer vêm depois, do mais novo para o mais antigo.</p>
       </div>
       <div class="ord-acoes">
         ${pendente ? '<button type="button" class="link-acao" data-ordem-acao="desfazer">Desfazer</button>'

@@ -27,6 +27,7 @@ export function aoAtualizarDados(callback) {
   ouvintes.push(callback);
 }
 
+// Devolve false se não conseguiu buscar.
 export async function carregar() {
   try {
     const [categorias, produtos, custos] = await Promise.all([
@@ -39,7 +40,8 @@ export async function carregar() {
   } catch (erro) {
     console.error(erro);
     toast("Erro ao carregar. Rode o supabase/02_seguranca_e_funcoes.sql atualizado no Supabase.", "erro");
-    return;
+    return false;
   }
   for (const callback of ouvintes) await callback();
+  return true;
 }

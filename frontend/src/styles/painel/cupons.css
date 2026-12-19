@@ -25,3 +25,11 @@
   .cupom { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .cupom-acoes { justify-content: flex-start; }
 }
+
+.cupom-form [hidden] { display: none; }
+.cupom-escolhidos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.cupom-escolhidos .chip { white-space: normal; text-align: left; height: auto; }
+.cupom-produtos { max-height: 260px; overflow-y: auto; border: 1px solid var(--linha-forte); border-top: none; background: var(--branco); }
+.cupom-produtos .campo-ajuda { padding: 12px; margin: 0; }
+.cupom-form .cupom-produto { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-bottom: 1px solid var(--linha); font-size: 0.9rem; letter-spacing: 0; text-transform: none; color: var(--texto); cursor: pointer; }
+.cupom-form .cupom-produto input { width: 18px; height: 18px; min-height: 0; flex: none; margin: 0; accent-color: var(--preto); }

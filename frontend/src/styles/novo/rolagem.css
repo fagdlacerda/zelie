@@ -1,0 +1,37 @@
+/* Barra branca do alto da página (menu, busca e sacola) e o cabeçalho que some ao
+   descer e volta ao subir (novo/rolagem.js). */
+
+.pp-busca-topo {
+  display: grid; grid-template-columns: minmax(44px, 1fr) minmax(0, 620px) minmax(44px, 1fr); align-items: center; gap: 24px;
+  padding: 30px max(32px, calc((100% - 1440px) / 2 + 32px)); background: var(--branco);
+}
+
+.pp-campo-busca {
+  min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 18px;
+  border: 1px solid var(--linha-forte); text-decoration: none; cursor: text;
+}
+
+.pp-campo-busca:hover { border-color: var(--preto); }
+
+.pp-campo-busca svg { flex: 0 0 18px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+
+.pp-campo-busca span { color: var(--texto-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pp-topo { transition: transform 0.3s ease; will-change: transform; }
+
+/* solto no meio da página, uma sombra separa o cabeçalho do que passa por baixo */
+.pp-topo:not(.no-alto, .escondido) { box-shadow: 0 4px 18px rgba(17, 17, 17, 0.22); }
+
+/* quem navega pelo teclado nunca fica com o foco num cabeçalho escondido */
+.pp-topo.escondido:not(:has(:focus-visible)) { transform: translateY(calc(-100% - 2px)); }
+
+.pp-topo-esq, .pp-topo > .pp-sacola { transition: opacity 0.25s, visibility 0.25s; }
+
+.pp-topo.no-alto .pp-topo-esq, .pp-topo.no-alto > .pp-sacola { opacity: 0; visibility: hidden; }
+
+@media (max-width: 860px) {
+  .pp-busca-topo { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; padding: 18px 12px; }
+  .pp-campo-busca { padding: 0 14px; font-size: 0.95rem; }
+}
+
+@media (prefers-reduced-motion: reduce) { .pp-topo, .pp-topo-esq, .pp-topo > .pp-sacola { transition: none; } }

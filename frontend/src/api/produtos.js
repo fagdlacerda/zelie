@@ -15,6 +15,14 @@ export async function excluirProduto(produto) {
   for (const v of produto.variacoes || []) await apagarFoto(v.foto_url);
 }
 
+// Só os campos que mudaram. Assim, salvar não regrava por cima do que mudou no
+// banco com o formulário aberto (ex.: o estoque baixado por uma venda do site).
+function mudancas(antes, depois) {
+  const iguais = (a, b) => a === b || JSON.stringify(a ?? null) === JSON.stringify(b ?? null) ||
+    (typeof b === "number" && a !== null && a !== undefined && Number(a) === b);
+  return Object.fromEntries(Object.entries(depois).filter(([campo, valor]) => !iguais(antes[campo], valor)));
+}
+
 /**
  * Cria ou atualiza um produto completo.
  * @param original        produto como estava antes (null = produto novo)
@@ -33,7 +41,9 @@ export async function salvarProduto({ original, dados, custo, fotos, variacoes, 
   // 2) produto
   let id = original?.id;
   if (id) {
-    verificar(await db.from("produtos").update({ ...dados, foto_url, fotos: urls }).eq("id", id));
+    const novos = mudancas(original, dados);
+    if (JSON.stringify(urls) !== JSON.stringify(fotosDoProduto(original))) Object.assign(novos, { foto_url, fotos: urls });
+    if (Object.keys(novos).length) verificar(await db.from("produtos").update(novos).eq("id", id));
   } else {
     id = verificar(await db.from("produtos").insert({ ...dados, foto_url, fotos: urls }).select("id").single()).id;
   }
@@ -61,7 +71,8 @@ export async function salvarProduto({ original, dados, custo, fotos, variacoes, 
 
     let vid = v.id;
     if (vid) {
-      verificar(await db.from("variacoes").update(linha).eq("id", vid));
+      const novos = mudancas(original.variacoes.find((x) => x.id === vid), linha);
+      if (Object.keys(novos).length) verificar(await db.from("variacoes").update(novos).eq("id", vid));
     } else {
       vid = verificar(await db.from("variacoes").insert({ ...linha, produto_id: id }).select("id").single()).id;
     }

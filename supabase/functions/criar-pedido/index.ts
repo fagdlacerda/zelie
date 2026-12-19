@@ -22,10 +22,10 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { cepValido } from "../_compartilhado/frete.ts";
-import { buscarCep, itensDoBanco, opcoesDeEntrega, validarSacola } from "../_compartilhado/cotacao.ts";
+import { type ItemDoBanco, buscarCep, itensDoBanco, opcoesDeEntrega, validarSacola } from "../_compartilhado/cotacao.ts";
 import { ErroCliente, cabecalhosCors, json, lerJson } from "../_compartilhado/http.ts";
 import {
-  DadoInvalido, VALOR_MINIMO, acharLink, calcularEmbrulho, enderecoEmTexto, itensInfinitePay, totais,
+  DadoInvalido, VALOR_MINIMO, acharLink, calcularEmbrulho, centavos, enderecoEmTexto, itensInfinitePay, totais,
   validarEndereco, validarNome, validarWhatsapp,
 } from "../_compartilhado/pedido.ts";
 
@@ -49,13 +49,17 @@ async function configEmbrulho(pedido: unknown) {
 }
 
 // Cupom: quem diz se vale e quanto desconta é a função do banco (a mesma que a sacola consulta).
-async function aplicarCupom(codigo: unknown, subtotal: number) {
+// produtos = os que recebem o desconto (null = todos).
+async function aplicarCupom(codigo: unknown, itens: ItemDoBanco[]) {
   if (codigo === undefined || codigo === null || codigo === "") return null;
-  const { data, error } = await db.rpc("conferir_cupom", { p_codigo: String(codigo).slice(0, 40), p_subtotal: subtotal });
+  const { data, error } = await db.rpc("conferir_cupom_itens", {
+    p_codigo: String(codigo).slice(0, 40),
+    p_itens: itens.map((i) => ({ p: i.produtoId, valor: centavos(i.preco) * i.quantidade / 100 })),
+  });
   if (error) throw error;
   const c = data[0];
   if (c.motivo) throw new DadoInvalido(c.motivo);
-  return { codigo: c.codigo as string, desconto: Number(c.desconto) };
+  return { codigo: c.codigo as string, desconto: Number(c.desconto), produtos: c.produtos as number[] | null };
 }
 
 // Para onde a cliente volta depois de pagar: o próprio site que chamou (se for permitido).
@@ -111,7 +115,7 @@ Deno.serve(async (req) => {
     const { opcoes } = await opcoesDeEntrega(cep, doCep, itens);
     const opcao = opcoes.find((o) => o.id === servico);
     if (!opcao) throw new ErroCliente("Escolha a forma de entrega de novo (o frete pode ter mudado).");
-    const cupom = await aplicarCupom(corpo.cupom, totais(itens, 0).subtotal);
+    const cupom = await aplicarCupom(corpo.cupom, itens);
     const valores = totais(itens, opcao.preco, embrulho?.total ?? 0, cupom?.desconto ?? 0);
     if (valores.total < VALOR_MINIMO) throw new ErroCliente("O valor mínimo para pagar pelo site é R$ 1,00.");
 
@@ -139,7 +143,7 @@ Deno.serve(async (req) => {
       frete_servico: opcao.nome, frete_prazo_dias: opcao.prazo_dias, presente,
       // só grava as colunas do embrulho quando a cliente pediu
       ...(embrulho ? { embrulhos: embrulho.quantos, embrulho_total: embrulho.total, embrulho: embrulho.detalhe } : {}),
-      ...(cupom ? { cupom: cupom.codigo, desconto: cupom.desconto } : {}),
+      ...(cupom ? { cupom: cupom.codigo, desconto: cupom.desconto, cupom_produtos: cupom.produtos } : {}),
       subtotal: valores.subtotal, frete: valores.frete, total: valores.total,
     }).select("id, codigo").single();
     if (erroPedido) throw erroPedido;

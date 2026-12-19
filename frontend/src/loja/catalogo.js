@@ -1,4 +1,4 @@
-// Tela de categoria (catalogo.html): abas de categoria, filtro de tamanho, ordem e
+// Tela de categoria (catalogo.html): categorias à esquerda, filtro de tamanho, ordem e
 // grade de produtos. O endereço diz o que está aberto (?categoria=7 ou ?busca=gloss),
 // então dá para mandar o link, e o "voltar" do navegador funciona.
 
@@ -13,10 +13,9 @@ import { faixaDePreco, opcoesDoProduto } from "./regras.js";
 const $ = (id) => document.getElementById(id);
 const grade = $("grade");
 
-// O 1º produto ocupa 4 espaços: 21 produtos = 6 linhas certinhas de 4 no computador.
-const PRIMEIRA_LEVA = 21;
-const PROXIMAS = 20;
-const MINIMO_PARA_DESTAQUE = 5;   // com menos que isso, todos do mesmo tamanho
+// 24 fecha linhas certinhas com 4, 3 ou 2 colunas.
+const PRIMEIRA_LEVA = 24;
+const PROXIMAS = 24;
 
 // Só tamanho de roupa vira filtro (P, M, G, 6, 8, 10...); "200ml" e "9cm" não.
 const TAMANHO_DE_ROUPA = /^(PP|P|M|G|GG|XG|XGG|U|ÚNICO|\d{1,2})$/i;
@@ -108,10 +107,9 @@ function desenharGrade(lista) {
       : `<p class="vazio">Novidades chegando em breve.</p>`;
     return;
   }
-  const comDestaque = filtrada.length >= MINIMO_PARA_DESTAQUE;
-  grade.className = `cat-grade${filtrada.length < 4 ? " cat-poucos" : ""}`;
+  grade.className = "cat-grade";
   grade.innerHTML = filtrada.slice(0, estado.mostrar)
-    .map((p, i) => cartaoProduto(p, { detalhe: detalheDoCartao(p), grande: comDestaque && i === 0 })).join("");
+    .map((p) => cartaoProduto(p, { detalhe: detalheDoCartao(p) })).join("");
 }
 
 export function desenharCatalogo() {

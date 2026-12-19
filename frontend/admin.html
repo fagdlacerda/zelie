@@ -15,13 +15,12 @@
 
   <!-- Entrada: configuração, login e "sem permissão" -->
   <div class="entrada" id="entrada" hidden>
-    <div class="entrada-visual" aria-hidden="true">
-      <img src="/img/logo-bordo.png" alt="" width="765" height="351">
+    <div class="entrada-visual">
+      <img src="/img/logo-prata-783.webp" alt="Zeliê" width="783" height="373">
       <p>Sua essência em cada detalhe.</p>
     </div>
     <div class="entrada-conteudo">
       <div class="entrada-marca">
-        <img src="/img/logo-bordo.png" alt="Zeliê" width="765" height="351">
         <span class="rotulo-pequeno">Painel das donas</span>
       </div>
 
@@ -66,7 +65,7 @@
   <section id="tela-painel" class="painel" data-aba="pedidos" hidden>
     <aside class="painel-lateral">
       <a class="painel-logo" href="admin.html" title="Início do painel (Pedidos)">
-        <img src="/img/logo-bordo.png" alt="Zeliê" width="765" height="351">
+        <img src="/img/logo-prata-480.webp" alt="Zeliê" width="783" height="373">
         <span class="rotulo-pequeno">Painel</span>
       </a>
 
@@ -295,6 +294,25 @@
               <label for="cupom-limite">Quantos usos</label>
               <input id="cupom-limite" type="number" inputmode="numeric" min="1" step="1" placeholder="sem limite">
             </div>
+          </div>
+          <div class="campo">
+            <label for="cupom-alcance">Vale para</label>
+            <select id="cupom-alcance">
+              <option value="tudo">Todos os produtos</option>
+              <option value="marca">Uma marca</option>
+              <option value="produtos">Produtos que eu escolher</option>
+            </select>
+          </div>
+          <div class="campo" id="cupom-campo-marca" hidden>
+            <label for="cupom-marca">Marca</label>
+            <select id="cupom-marca"></select>
+            <span class="campo-ajuda">Vale para os produtos com essa marca preenchida no cadastro.</span>
+          </div>
+          <div class="campo" id="cupom-campo-produtos" hidden>
+            <label for="cupom-busca">Produtos</label>
+            <div class="cupom-escolhidos" id="cupom-escolhidos" aria-live="polite"></div>
+            <input id="cupom-busca" type="search" autocomplete="off" placeholder="Buscar por nome ou marca">
+            <div class="cupom-produtos" id="cupom-produtos" role="group" aria-label="Produtos do cupom"></div>
           </div>
           <p class="erro-texto" id="cupom-erro" role="alert"></p>
           <button class="botao botao-escuro" type="submit" id="cupom-criar">Criar cupom</button>

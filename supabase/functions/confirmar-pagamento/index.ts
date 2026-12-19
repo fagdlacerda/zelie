@@ -15,11 +15,16 @@
 // Publicar SEM exigir a chave do Supabase (a InfinitePay não manda):
 //   npx supabase@latest functions deploy confirmar-pagamento --no-verify-jwt ...
 //
-// Segredos: INFINITEPAY_HANDLE (o mesmo da "criar-pedido"), ORIGENS_PERMITIDAS.
+// Segredos: INFINITEPAY_HANDLE (o mesmo da "criar-pedido"), ORIGENS_PERMITIDAS;
+// opcionais: TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID (sem eles, só não há aviso).
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import { ErroCliente, cabecalhosCors, json, lerJson } from "../_compartilhado/http.ts";
 import { centavos } from "../_compartilhado/pedido.ts";
+import { avisarTelegram, textoDoAviso } from "../_compartilhado/telegram.ts";
+
+// Do Supabase: deixa uma tarefa terminar depois que a resposta já foi enviada.
+declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
@@ -52,6 +57,23 @@ async function consultarPagamento(corpo: Record<string, string>) {
     success?: boolean; paid?: boolean; amount?: number; paid_amount?: number;
     installments?: number; capture_method?: string;
   };
+}
+
+// Avisa as donas. Roda depois da resposta e engole qualquer erro.
+async function avisarDonas(codigo: string, resultado: string) {
+  try {
+    const token = (Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "").trim();
+    const conversa = (Deno.env.get("TELEGRAM_CHAT_ID") ?? "").trim();
+    if (!token || !conversa) return;
+    const { data: p, error } = await db.from("pedidos")
+      .select("id, total, entrega, frete_servico, embrulhos, pedido_itens(quantidade)").eq("codigo", codigo).single();
+    if (error) throw error;
+    const pecas = p.pedido_itens.reduce((s: number, i: { quantidade: number }) => s + i.quantidade, 0);
+    const texto = textoDoAviso(resultado, { ...p, total: Number(p.total), pecas });
+    if (texto) await avisarTelegram(token, conversa, texto);
+  } catch (e) {
+    console.error("Aviso não enviado:", e);
+  }
 }
 
 Deno.serve(async (req) => {
@@ -101,6 +123,9 @@ Deno.serve(async (req) => {
     if (erroConfirma) throw erroConfirma;
     if (resultado === "pagamento_repetido") console.error(`Pedido ${codigo} pago de novo (transação ${transacao}).`);
     if (resultado === "pago_sem_estoque") console.error(`Pedido ${codigo} pago SEM estoque.`);
+
+    // "ja_confirmado" não avisa de novo (webhook e pedido.html podem chegar juntos).
+    if (resultado !== "ja_confirmado") EdgeRuntime.waitUntil(avisarDonas(codigo, resultado));
 
     const { data: final } = await db.from("pedidos").select("status").eq("codigo", codigo).single();
     return json(req, { status: final?.status ?? resultado });

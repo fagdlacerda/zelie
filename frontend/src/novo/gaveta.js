@@ -55,7 +55,8 @@ export function abrirGaveta() {
 
 export function configurarGaveta() {
   criar();
-  document.getElementById("botao-sacola").addEventListener("click", (e) => { e.preventDefault(); abrirGaveta(); });
+  document.querySelectorAll("[data-abrir-sacola]").forEach((b) =>
+    b.addEventListener("click", (e) => { e.preventDefault(); abrirGaveta(); }));
 }
 
 // Chamado quando a página termina de carregar o catálogo.

@@ -8,7 +8,7 @@
   <meta property="og:title" content="Zeliê — Sua essência em cada detalhe">
   <meta property="og:description" content="Moda, beleza e perfumaria escolhidas com carinho, em Goiânia.">
   <meta property="og:image" content="/img/logo.png">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#6e0a33">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,21 +21,36 @@
 
   <div class="faixa-aviso">Goiânia e Aparecida: entrega no mesmo dia para pedidos até 16h</div>
 
-  <header class="pp-topo">
+  <header class="pp-topo no-alto">
     <div class="pp-topo-esq">
-      <button type="button" class="pp-icone" id="botao-menu" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false">
+      <button type="button" class="pp-icone" data-abrir-menu aria-label="Menu" aria-haspopup="dialog" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
       </button>
-      <a class="pp-icone" id="botao-busca" href="catalogo.html" aria-label="Buscar produto">
+      <a class="pp-icone" data-abrir-busca href="catalogo.html" aria-label="Buscar produto">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       </a>
     </div>
-    <a class="pp-logo" href="./" aria-current="page"><img src="/img/logo-bordo.png" alt="Zeliê — início" width="765" height="351"></a>
-    <a class="pp-sacola" href="catalogo.html#sacola" id="botao-sacola" aria-label="Sacola">
+    <a class="pp-logo" href="./" aria-current="page"><img src="/img/logo-prata-480.webp" alt="Zeliê — início" width="783" height="373"></a>
+    <a class="pp-sacola" href="catalogo.html#sacola" data-abrir-sacola aria-label="Sacola">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-      <span id="contador-sacola"></span>
+      <span data-contador-sacola></span>
     </a>
   </header>
+
+  <!-- Só no alto da página; depois de rolar, menu, lupa e sacola ficam no cabeçalho (novo/rolagem.js) -->
+  <div class="pp-busca-topo">
+    <button type="button" class="pp-icone" data-abrir-menu aria-label="Menu" aria-haspopup="dialog" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+    </button>
+    <a class="pp-campo-busca" href="catalogo.html" data-abrir-busca>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <span>O que você procura?</span>
+    </a>
+    <a class="pp-sacola" href="catalogo.html#sacola" data-abrir-sacola aria-label="Sacola">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span data-contador-sacola></span>
+    </a>
+  </div>
 
 
   <main id="conteudo" class="pagina-larga">
@@ -105,7 +120,7 @@
     </div>
     <div class="pp-rodape-base">
       <span id="rodape-siga"></span>
-      <img src="/img/logo-bordo.png" alt="Zeliê" width="765" height="351">
+      <img src="/img/logo-prata-480.webp" alt="Zeliê" width="783" height="373">
       <span>© <span id="ano"></span> Zeliê</span>
     </div>
   </footer>

@@ -7,7 +7,7 @@
 
 /* ---------- Topo simples: voltar + logo ---------- */
 
-.cp-topo { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px 48px; border-bottom: 1px solid var(--linha); background: var(--branco); }
+.cp-topo { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px 48px; }
 
 .cp-voltar { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.95rem; text-decoration: none; }
 
@@ -185,6 +185,10 @@
 .cp-cupom-linha input::placeholder { text-transform: none; }
 
 .cp-cupom-linha .pp-botao-contorno { width: auto; min-height: 48px; padding: 0 20px; flex: none; }
+
+.cp-cupom-onde { margin: 0; font-size: 0.875rem; color: var(--cinza); }
+
+.cp-cupom-onde:empty { display: none; }
 
 .cp-cupom-ok { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 2px 16px; border: 1px solid var(--linha-forte); background: var(--branco); }
 

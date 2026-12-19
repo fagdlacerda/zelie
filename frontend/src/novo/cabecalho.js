@@ -6,13 +6,16 @@ import { CONFIG } from "../config.js";
 import { esc, formatarPreco } from "../comum/formato.js";
 import { faixaDePreco, fotoDe } from "../loja/regras.js";
 import { lerSacola, totalDeItens } from "../loja/sacola-guardada.js";
+import "./brilhos.js";
+import "./rolagem.js";
 import { buscarProdutos, categoriasComTotal, linkDaBusca, linkDaCategoria } from "./busca.js";
 
 export function atualizarContador() {
   const total = totalDeItens(lerSacola());
-  if (!document.getElementById("contador-sacola")) return;   // página de compra: topo sem sacola
-  document.getElementById("contador-sacola").textContent = total ? String(total) : "";
-  document.getElementById("botao-sacola").setAttribute("aria-label", `Sacola (${total} ${total === 1 ? "item" : "itens"})`);
+  // cada botão existe duas vezes: no cabeçalho e na barra branca do alto da página
+  document.querySelectorAll("[data-contador-sacola]").forEach((el) => { el.textContent = total ? String(total) : ""; });
+  document.querySelectorAll("[data-abrir-sacola]").forEach((el) =>
+    el.setAttribute("aria-label", `Sacola (${total} ${total === 1 ? "item" : "itens"})`));
 }
 
 const linkWhatsApp = () => CONFIG.whatsapp ? `https://wa.me/${String(CONFIG.whatsapp).replace(/\D/g, "")}` : "";
@@ -77,21 +80,23 @@ function mostrarResultados(texto) {
 
 export function configurarMenu() {
   const menu = criarMenu();
-  const botao = document.getElementById("botao-menu");
+  const botoes = document.querySelectorAll("[data-abrir-menu]");
+  const marcarAberto = (aberto) => botoes.forEach((b) => b.setAttribute("aria-expanded", String(aberto)));
   const campo = document.getElementById("menu-busca");
 
   const abrir = (focarBusca) => {
     menu.showModal();
-    botao.setAttribute("aria-expanded", "true");
+    marcarAberto(true);
     if (focarBusca) campo.focus();
     else menu.querySelector(".pp-menu-fechar").focus();   // no celular, não abre o teclado sozinho
   };
 
-  botao.addEventListener("click", () => abrir(false));
-  // a lupa é um link para o catálogo; com o menu pronto, abre direto na busca
-  document.getElementById("botao-busca").addEventListener("click", (e) => { e.preventDefault(); abrir(true); });
+  botoes.forEach((b) => b.addEventListener("click", () => abrir(false)));
+  // a lupa e a barra de busca são links para o catálogo; com o menu pronto, abrem direto na busca
+  document.querySelectorAll("[data-abrir-busca]").forEach((b) =>
+    b.addEventListener("click", (e) => { e.preventDefault(); abrir(true); }));
   menu.addEventListener("close", () => {
-    botao.setAttribute("aria-expanded", "false");
+    marcarAberto(false);
     campo.value = "";
     mostrarResultados("");
   });

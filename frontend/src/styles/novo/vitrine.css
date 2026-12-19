@@ -10,6 +10,8 @@
 @import "../componentes/miudezas.css";
 @import "./menu.css";
 @import "./gaveta.css";
+@import "./brilhos.css";
+@import "./rolagem.css";
 
 body.pagina-produto { background: var(--branco); color: var(--texto); font-weight: 300; }
 
@@ -23,10 +25,19 @@ body.pagina-produto { background: var(--branco); color: var(--texto); font-weigh
 
 .faixa-aviso { background: var(--preto); color: var(--branco); text-align: center; padding: 12px 24px; font-size: 0.88rem; font-weight: 400; }
 
+/* Cabeçalho e rodapé: logo prata em fundo bordô. Aqui dentro as cores de texto e de
+   linha viram claras, então links, ícones e textos acompanham sozinhos. */
+.pp-topo, .cp-topo, .pp-rodape {
+  --texto: #ffffff;
+  --texto-suave: #e6d3db;
+  --linha: rgba(255, 255, 255, 0.24);
+  background: var(--vinho); color: var(--texto);
+}
+
 .pp-topo {
   position: sticky; top: 0; z-index: 20;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center;
-  padding: 14px 32px; background: var(--branco); border-bottom: 1px solid var(--linha);
+  padding: 14px 32px;
 }
 
 .pp-topo-esq { display: flex; gap: 8px; align-items: center; }
@@ -60,13 +71,13 @@ body.pagina-produto { background: var(--branco); color: var(--texto); font-weigh
 
 /* Largura máxima da página: com zoom menor (Ctrl −) ou tela muito larga, tudo
    encolhe junto e a página fica centralizada. */
-.pp-produto, .pp-relacionados, .pp-rodape, .pagina-larga { width: 100%; max-width: 1440px; margin-left: auto; margin-right: auto; }
+.pp-produto, .pp-relacionados, .pagina-larga { width: 100%; max-width: 1440px; margin-left: auto; margin-right: auto; }
 
 .pp-vantagens { max-width: calc(1440px - 64px); }
 
 @media (min-width: 1505px) { .pp-vantagens { margin-left: auto; margin-right: auto; } }
 
-.pp-topo, .pp-caminho { padding-left: max(32px, calc((100% - 1440px) / 2 + 32px)); padding-right: max(32px, calc((100% - 1440px) / 2 + 32px)); }
+.pp-topo, .pp-caminho, .pp-rodape { padding-left: max(32px, calc((100% - 1440px) / 2 + 32px)); padding-right: max(32px, calc((100% - 1440px) / 2 + 32px)); }
 
 .pp-sem-foto {
   display: flex; align-items: center; justify-content: center; background: var(--creme-escuro);
@@ -120,7 +131,7 @@ body.pagina-produto { background: var(--branco); color: var(--texto); font-weigh
 
 .pp-vantagens div + div { border-left: 1px solid var(--linha); }
 
-.pp-rodape { padding: 72px 32px 40px; display: flex; flex-direction: column; gap: 64px; }
+.pp-rodape { margin-top: 56px; padding-top: 72px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 64px; }
 
 .pp-rodape-colunas { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; }
 

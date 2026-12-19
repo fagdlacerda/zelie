@@ -1,0 +1,33 @@
+/* Pontinhos de luz no cabeçalho (novo/brilhos.js). Só opacidade e tamanho mudam: é leve. */
+
+.cp-topo { position: relative; }
+
+/* dentro do cabeçalho: brilhos embaixo, logo e ícones em cima */
+.pp-topo, .cp-topo { isolation: isolate; }
+
+.pp-topo > :not(.brilhos), .cp-topo > :not(.brilhos) { position: relative; z-index: 1; }
+
+.brilhos { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+
+/* uma estrela: miolo claro com halo + dois raios finos em cruz */
+.brilhos i {
+  position: absolute; margin: -8px 0 0 -8px; opacity: 0.12;
+  background:
+    radial-gradient(closest-side, #ffffff, rgba(255, 255, 255, 0)) center / 100% 9% no-repeat,
+    radial-gradient(closest-side, #ffffff, rgba(255, 255, 255, 0)) center / 9% 100% no-repeat,
+    radial-gradient(closest-side, #ffffff 12%, rgba(255, 214, 230, 0.45) 26%, rgba(255, 214, 230, 0) 75%);
+  animation: brilhar 3.5s ease-in-out infinite;
+}
+
+@keyframes brilhar {
+  0%, 100% { opacity: 0.12; transform: scale(0.45); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@media (max-width: 860px) {
+  .brilhos i:nth-child(n + 10) { display: none; }
+  .cp-topo .brilhos i:nth-child(5) { display: none; }   /* cairia em cima de "Continuar comprando" */
+}
+
+/* quem pediu menos movimento no aparelho vê as luzes paradas */
+@media (prefers-reduced-motion: reduce) { .brilhos i { animation: none; opacity: 0.55; } }
