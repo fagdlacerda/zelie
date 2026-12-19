@@ -134,7 +134,7 @@
         <div class="filtros-linha">
           <div class="campo-busca">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-            <input type="search" id="busca-produtos" placeholder="Buscar pelo nome" aria-label="Buscar produto">
+            <input type="search" id="busca-produtos" placeholder="Buscar pelo nome ou marca" aria-label="Buscar produto">
           </div>
           <select id="filtro-produtos" aria-label="Situação">
             <option value="">Todas as situações</option>
@@ -144,6 +144,7 @@
             <option value="esgotados">Sem estoque</option>
             <option value="baixo">Estoque baixo (1 ou 2)</option>
           </select>
+          <select id="marca-produtos" aria-label="Marca"></select>
           <select id="ordem-produtos" aria-label="Ordenar">
             <option value="recentes">Mais recentes</option>
             <option value="nome">Nome (A–Z)</option>
@@ -295,6 +296,13 @@
             <option value="Sabor">Sabor</option>
           </select>
         </div>
+      </div>
+
+      <div class="campo">
+        <label for="p-marca">Marca</label>
+        <input id="p-marca" maxlength="60" list="lista-marcas" autocomplete="off" placeholder="Ex.: Forbelle">
+        <datalist id="lista-marcas"></datalist>
+        <span class="campo-ajuda">Só aparece no painel, para vocês se organizarem.</span>
       </div>
 
       <div class="campo">

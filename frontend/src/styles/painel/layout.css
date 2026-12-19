@@ -516,7 +516,7 @@ button.cartao-produto { cursor: pointer; }
   /* filtros e pílulas deslizam para o lado */
   #aba-produtos .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
   #aba-produtos .chip { flex: none; }
-  .filtros-linha select { flex: 1 1 0; min-width: 0; }
+  .filtros-linha select { flex: 1 1 40%; min-width: 0; }
   .painel[data-aba="produtos"] .botao-novo { min-height: 44px; padding: 0 16px; }
 }
 

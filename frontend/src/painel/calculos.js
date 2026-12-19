@@ -46,3 +46,8 @@ export function faixaPreco(p) {
 export function fotoDoProduto(p) {
   return fotosDoProduto(p)[0] || (p.variacoes || []).map((v) => v.foto_url).find(Boolean) || null;
 }
+
+// Marcas já usadas nos produtos, em ordem alfabética.
+export function marcas() {
+  return [...new Set(dados.produtos.map((p) => p.marca).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+}

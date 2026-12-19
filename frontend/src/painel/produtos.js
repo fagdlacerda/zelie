@@ -4,7 +4,7 @@
 
 import { esc } from "../comum/formato.js";
 import { dados, podeEditar } from "./estado.js";
-import { estoqueTotal, faixaPreco, fotoDoProduto } from "./calculos.js";
+import { marcas, estoqueTotal, faixaPreco, fotoDoProduto } from "./calculos.js";
 import { miniatura } from "./ui.js";
 import { abrirFormulario } from "./formulario.js";
 
@@ -33,6 +33,16 @@ function renderizarCategorias() {
   const comProdutos = dados.categorias.map((c) => [c, qtd(c.id)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
   chipsCategorias.innerHTML = pilula(null, "Todos", dados.produtos.length) +
     comProdutos.map(([c, n]) => pilula(c.id, c.nome, n)).join("");
+}
+
+// "sem" = produtos sem marca informada; as marcas vão com "m:" na frente
+function renderizarMarcas() {
+  const select = document.getElementById("marca-produtos");
+  const atual = select.value;
+  select.innerHTML = '<option value="">Todas as marcas</option>' +
+    marcas().map((m) => `<option value="m:${esc(m)}">${esc(m)}</option>`).join("") + '<option value="sem">Sem marca</option>';
+  select.value = atual;
+  if (select.selectedIndex < 0) select.value = "";
 }
 
 function textoEstoque(p) {
@@ -64,12 +74,15 @@ export function cartaoProduto(p) {
 
 export function renderizarProdutos() {
   renderizarCategorias();
+  renderizarMarcas();
+  const marca = document.getElementById("marca-produtos").value;
   const busca = document.getElementById("busca-produtos").value.trim().toLowerCase();
   const filtro = document.getElementById("filtro-produtos").value;
   const ordem = document.getElementById("ordem-produtos").value;
 
   const filtrados = dados.produtos.filter((p) => {
-    if (busca && !p.nome.toLowerCase().includes(busca)) return false;
+    if (busca && !`${p.nome} ${p.marca || ""}`.toLowerCase().includes(busca)) return false;
+    if (marca && (marca === "sem" ? p.marca : `m:${p.marca}` !== marca)) return false;
     if (categoriaEscolhida !== null && p.categoria_id !== categoriaEscolhida) return false;
     const total = estoqueTotal(p);
     if (filtro === "visiveis") return p.visivel;
@@ -109,6 +122,7 @@ export function renderizarProdutos() {
 export function configurarProdutos() {
   document.getElementById("busca-produtos").addEventListener("input", renderizarProdutos);
   document.getElementById("filtro-produtos").addEventListener("change", renderizarProdutos);
+  document.getElementById("marca-produtos").addEventListener("change", renderizarProdutos);
   document.getElementById("ordem-produtos").addEventListener("change", renderizarProdutos);
   chipsCategorias.addEventListener("click", (e) => {
     const botao = e.target.closest("[data-categoria]");

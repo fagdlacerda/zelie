@@ -5,7 +5,7 @@ import { esc, formatarPreco, formatarPct } from "../comum/formato.js";
 import { ordenarVariacoes, fotosDoProduto } from "../comum/produto.js";
 import { toast } from "../comum/toast.js";
 import { dados, carregar, podeEditar } from "./estado.js";
-import { calcularLucro, classeMargem } from "./calculos.js";
+import { calcularLucro, classeMargem, marcas } from "./calculos.js";
 import { lerNumero, confirmarComSegundoClique } from "./ui.js";
 
 const janelaForm = document.getElementById("janela-form");
@@ -34,6 +34,8 @@ export function abrirFormulario(produto, categoriaId = null) {
   campoCusto.value = produto && dados.custosProduto.has(produto.id) ? dados.custosProduto.get(produto.id).toFixed(2) : "";
   document.getElementById("p-descricao").value = produto?.descricao || "";
   document.getElementById("p-peso").value = produto?.peso_g ?? "";
+  document.getElementById("p-marca").value = produto?.marca ?? "";
+  document.getElementById("lista-marcas").innerHTML = marcas().map((m) => `<option value="${esc(m)}"></option>`).join("");
   document.getElementById("p-fotos").value = "";
   document.getElementById("form-erro").textContent = "";
 
@@ -160,6 +162,12 @@ function lerVariacoesDoForm() {
 // ---------- Salvar ----------
 
 // Devolve a mensagem de erro, ou null se estiver tudo certo.
+// "forbelle " vira "Forbelle" se essa marca já existir (não cria duplicada)
+function lerMarca() {
+  const texto = document.getElementById("p-marca").value.trim().replace(/\s+/g, " ");
+  return marcas().find((m) => m.toLowerCase() === texto.toLowerCase()) ?? (texto || null);
+}
+
 function validar({ nome, preco, custo, categoria_id, visivel, peso_g }, variacoes) {
   if (!nome) return "Preencha o nome.";
   if (peso_g !== null && !(Number.isInteger(peso_g) && peso_g >= 1 && peso_g <= 30000)) {
@@ -194,6 +202,7 @@ async function aoSalvar(e) {
     descricao: document.getElementById("p-descricao").value.trim() || null,
     rotulo_cor: campoRotulo.value || null,
     peso_g: lerNumero(document.getElementById("p-peso")),
+    marca: lerMarca(),
   };
   const variacoes = lerVariacoesDoForm();
 
@@ -204,10 +213,10 @@ async function aoSalvar(e) {
   botao.disabled = true;
   botao.textContent = "Salvando…";
   try {
-    const { nome, preco, categoria_id, descricao, visivel, rotulo_cor, peso_g } = campos;
+    const { nome, preco, categoria_id, descricao, visivel, rotulo_cor, peso_g, marca } = campos;
     await salvarProduto({
       original: editando,
-      dados: { nome, preco: preco ?? 0, categoria_id, descricao, visivel, rotulo_cor, peso_g },
+      dados: { nome, preco: preco ?? 0, categoria_id, descricao, visivel, rotulo_cor, peso_g, marca },
       custo: campos.custo,
       fotos: fotosForm,
       variacoes,
