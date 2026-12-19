@@ -41,6 +41,7 @@ function cabecalhosDeSeguranca(env) {
           "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
         },
         "/admin.html": { "X-Robots-Tag": "noindex, nofollow" },              // painel fora do Google
+        "/pagamento.html": { "X-Robots-Tag": "noindex, nofollow" },
         "/pedido.html": { "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" }, // código do pedido no endereço
         "/assets/*": { "Cache-Control": "public, max-age=31536000, immutable" }, // arquivos com hash no nome
       };
@@ -52,7 +53,7 @@ function cabecalhosDeSeguranca(env) {
   };
 }
 
-// Páginas: a home (index.html), o catálogo com sacola e pagamento (catalogo.html), a página do produto (produto.html?id=N), o painel (admin.html), o pedido pago (pedido.html)
+// Páginas: a home (index.html), o catálogo (catalogo.html), a compra: sacola e pagamento (pagamento.html), a página do produto (produto.html?id=N), o painel (admin.html), o pedido pago (pedido.html)
 // e a política de privacidade (privacidade.html).
 export default defineConfig(({ mode }) => ({
   plugins: [cabecalhosDeSeguranca(loadEnv(mode, import.meta.dirname, "VITE_"))],
@@ -63,6 +64,7 @@ export default defineConfig(({ mode }) => ({
         loja: resolve(import.meta.dirname, "catalogo.html"),
         produto: resolve(import.meta.dirname, "produto.html"),
         painel: resolve(import.meta.dirname, "admin.html"),
+        compra: resolve(import.meta.dirname, "pagamento.html"),
         pedido: resolve(import.meta.dirname, "pedido.html"),
         privacidade: resolve(import.meta.dirname, "privacidade.html"),
       },

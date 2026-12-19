@@ -10,6 +10,7 @@ import { buscarProdutos, categoriasComTotal, linkDaBusca, linkDaCategoria } from
 
 export function atualizarContador() {
   const total = totalDeItens(lerSacola());
+  if (!document.getElementById("contador-sacola")) return;   // página de compra: topo sem sacola
   document.getElementById("contador-sacola").textContent = total ? String(total) : "";
   document.getElementById("botao-sacola").setAttribute("aria-label", `Sacola (${total} ${total === 1 ? "item" : "itens"})`);
 }

@@ -1,9 +1,8 @@
 // Página do produto (produto.html?id=N), no visual novo: fotos grandes à esquerda,
 // nome, opções e compra à direita; "Combina com você" embaixo.
-// A sacola é a mesma do catálogo (localStorage); clicar na sacola leva ao catálogo,
-// onde ela abre (catalogo.html#sacola) com o frete e o pagamento.
+// A sacola pequena abre aqui mesmo (novo/gaveta.js); frete, pagamento e WhatsApp
+// ficam na página de compra (pagamento.html).
 
-import { CONFIG } from "../config.js";
 import { siteConfigurado } from "../api/cliente.js";
 import { listarCategorias, listarProdutosDaLoja } from "../api/catalogo.js";
 import { esc, formatarPreco } from "../comum/formato.js";
@@ -13,7 +12,7 @@ import { opcoesDoProduto, fotosDe, rotuloOpcoes, temEstoque } from "../loja/regr
 import { lerSacola, gravarSacola, somarNaSacola } from "../loja/sacola-guardada.js";
 import { atualizarContador, configurarMenu, montarMenuERodape } from "../novo/cabecalho.js";
 import { cartaoProduto } from "../novo/cartao.js";
-import { montarMensagem, enviarWhatsApp, htmlOpcaoPresente, definirPresente } from "../loja/pedido.js";
+import { abrirGaveta, configurarGaveta, produtosDaGaveta } from "../novo/gaveta.js";
 
 const principal = document.getElementById("produto");
 const caminho = document.getElementById("caminho");
@@ -79,7 +78,7 @@ function htmlAbas() {
     ? esc(produto.descricao)
     : "Fale com a gente pelo WhatsApp para saber mais sobre este produto.";
   const entrega = "Goiânia e Aparecida de Goiânia: entrega no mesmo dia para pedidos até 16h, com o frete combinado pelo WhatsApp.\n\n" +
-    "Outras cidades: Correios (PAC ou SEDEX), com o frete calculado na sacola pelo CEP.";
+    "Outras cidades: Correios (PAC ou SEDEX), com o frete calculado pelo CEP na hora da compra.";
   return `
     <div class="pp-abas">
       <div class="pp-abas-botoes" role="tablist">
@@ -112,13 +111,10 @@ function renderizarProduto() {
       <div id="opcoes">${htmlOpcoes()}</div>
       <div class="pp-botoes">
         <button type="button" class="pp-botao-sacola" data-adicionar><span>Adicionar à sacola</span><span data-preco-botao></span></button>
-        ${CONFIG.whatsapp ? '<button type="button" class="pp-botao-contorno" id="pedir-whatsapp">Pedir pelo WhatsApp</button>' : ""}
-        <p class="pp-adicionado" id="adicionado" hidden>Na sacola! <a href="catalogo.html#sacola">Ver sacola e pagar →</a></p>
       </div>
-      ${htmlOpcaoPresente("presente-produto")}
       <div class="pp-infos">
         <span>Pagamento por Pix ou cartão</span>
-        <span>Frete calculado na sacola pelo CEP</span>
+        <span>Frete calculado pelo CEP na hora da compra</span>
       </div>
       ${htmlAbas()}
     </div>`;
@@ -135,8 +131,6 @@ function atualizarBotoes() {
     b.querySelector("[data-preco-botao]").textContent = preco !== null || !opcoesDoProduto(produto).length
       ? formatarPreco(preco ?? Number(produto.preco)) : "";
   });
-  const whats = document.getElementById("pedir-whatsapp");
-  if (whats) whats.disabled = falta;
 }
 
 // celular: tracinhos acompanham a foto que está na tela
@@ -167,8 +161,8 @@ function adicionar() {
   const { limitado, limite } = somarNaSacola(sacola, produto, escolhida, 1);
   gravarSacola(sacola);
   atualizarContador();
-  toast(limitado ? `Você já tem as ${limite} unidades desta opção na sacola.` : "Adicionado à sacola.");
-  document.getElementById("adicionado").hidden = false;
+  if (limitado) toast(limite === 1 ? "A última unidade já está na sua sacola." : `Você já tem as ${limite} unidades desta opção na sacola.`);
+  abrirGaveta();
 }
 
 // ---------- Combina com você ----------
@@ -192,6 +186,7 @@ function mostrarErro(texto) {
 async function iniciar() {
   atualizarContador();
   configurarMenu();
+  configurarGaveta();
   if (!siteConfigurado) { mostrarErro("O site ainda não foi configurado."); return; }
 
   const id = Number(new URLSearchParams(location.search).get("id"));
@@ -205,6 +200,7 @@ async function iniciar() {
   // mesma regra da vitrine: só aparece o que tem preço e estoque
   todos = todos.filter((p) => Number(p.preco) > 0 && temEstoque(p));
   montarMenuERodape(categorias, todos);
+  produtosDaGaveta(todos);
 
   produto = todos.find((p) => p.id === id);
   if (!produto) {
@@ -238,11 +234,6 @@ document.addEventListener("click", (e) => {
 
   if (e.target.closest("[data-adicionar]")) { adicionar(); return; }
 
-  if (e.target.closest("#pedir-whatsapp") && !precisaEscolher()) {
-    enviarWhatsApp(montarMensagem([{ produto, variacao: escolhida, qtd: 1 }]));
-    return;
-  }
-
   const aba = e.target.closest('[role="tab"]');
   if (aba) {
     document.querySelectorAll('.pp-abas [role="tab"]').forEach((b) => {
@@ -252,12 +243,6 @@ document.addEventListener("click", (e) => {
       document.getElementById(b.getAttribute("aria-controls")).hidden = !ativa;
     });
   }
-});
-
-// embalagem para presente: lembrada no navegador (a vitrine e a mensagem usam a mesma escolha)
-document.addEventListener("change", (e) => {
-  if (!e.target.matches("[data-presente]")) return;
-  definirPresente(e.target.checked);
 });
 
 

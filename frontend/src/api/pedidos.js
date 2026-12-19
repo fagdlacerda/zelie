@@ -17,7 +17,7 @@ export const STATUS_PEDIDO = {
 export async function listarPedidos(statuses = []) {
   let consulta = db.from("pedidos")
     .select(`id, codigo, criado_em, status, nome, whatsapp, aceita_novidades, entrega, cep, endereco,
-             cidade, uf, frete_servico, frete_prazo_dias, presente, subtotal, frete, total,
+             cidade, uf, frete_servico, frete_prazo_dias, presente, embrulhos, embrulho_total, embrulho, cupom, desconto, subtotal, frete, total,
              pago_em, valor_pago, metodo_pagamento, parcelas, recibo_url, venda_id, observacao_loja,
              pedido_itens(id, descricao, quantidade, preco_unitario)`)
     .order("criado_em", { ascending: false })

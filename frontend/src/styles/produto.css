@@ -79,14 +79,6 @@
 
 .pp-aviso .pp-botao-contorno { width: auto; }
 
-.pp-adicionado { margin: 0; font-size: 0.95rem; }
-
-.pp-adicionado a { color: var(--vinho); }
-
-.opcao-presente { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; cursor: pointer; }
-
-.opcao-presente input { width: 18px; height: 18px; accent-color: var(--preto); }
-
 .pp-infos {
   width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 8px;
   font-size: 0.88rem; color: var(--texto-suave); border-top: 1px solid var(--linha); padding-top: 20px;

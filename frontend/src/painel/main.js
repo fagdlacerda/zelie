@@ -13,6 +13,8 @@ import { configurarCategorias, renderizarCategorias } from "./categorias.js";
 import { configurarPaginaInicial, carregarPaginaInicialDoPainel } from "./pagina-inicial.js";
 import { configurarRelatorios, carregarRelatorios, abaRelatoriosVisivel, subtituloRelatorio } from "./relatorios.js";
 import { configurarPedidos, carregarPedidos, abaPedidosVisivel, atualizarContadorPedidos } from "./pedidos.js";
+import { carregarCupons, configurarCupons } from "./cupons.js";
+import { carregarAjusteEmbrulho, configurarAjusteEmbrulho } from "./ajuste-embrulho.js";
 
 // ---------- Login e permissão ----------
 
@@ -73,6 +75,7 @@ const ABAS = {
   vendas: ["Vendas", "Vendas registradas e pagas pelo site"],
   relatorios: ["Relatórios", () => subtituloRelatorio()],
   categorias: ["Categorias", "Clique numa categoria para ver os produtos dela"],
+  cupons: ["Cupons", "Códigos de desconto para a compra pelo site"],
   inicio: ["Página inicial", "O que aparece na primeira página da loja. Mudou, salvou: a loja já mostra."],
 };
 const menuMais = document.getElementById("menu-mais");
@@ -91,7 +94,7 @@ async function irParaAba(aba) {
     if (ativa) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
   // no celular, Estoque e Categorias ficam dentro do "Mais"
-  botaoMais.classList.toggle("ativo", ["planilha", "relatorios", "categorias", "inicio"].includes(aba));
+  botaoMais.classList.toggle("ativo", ["planilha", "relatorios", "categorias", "cupons", "inicio"].includes(aba));
   const [titulo, subtitulo] = ABAS[aba];
   document.getElementById("titulo-aba").textContent = titulo;
   document.getElementById("subtitulo-aba").textContent = typeof subtitulo === "function" ? subtitulo() : subtitulo;
@@ -99,7 +102,8 @@ async function irParaAba(aba) {
   abrirMenuMais(false);
   window.scrollTo({ top: 0 });
   if (aba === "vendas") await carregarVendas();
-  if (aba === "pedidos") await carregarPedidos();
+  if (aba === "pedidos") await Promise.all([carregarPedidos(), carregarAjusteEmbrulho()]);
+  if (aba === "cupons") await carregarCupons();
   if (aba === "relatorios") await carregarRelatorios();
   if (aba === "inicio") await carregarPaginaInicialDoPainel();
 }
@@ -158,7 +162,7 @@ aoAtualizarDados(renderizarEstoque);
 aoAtualizarDados(renderizarCategorias);
 aoAtualizarDados(async () => { if (abaVendasVisivel()) await carregarVendas(); });
 aoAtualizarDados(async () => { if (abaRelatoriosVisivel()) await carregarRelatorios(); });
-aoAtualizarDados(async () => { if (abaPedidosVisivel()) await carregarPedidos(); else await atualizarContadorPedidos(); });
+aoAtualizarDados(async () => { if (abaPedidosVisivel()) await Promise.all([carregarPedidos(), carregarAjusteEmbrulho()]); else await atualizarContadorPedidos(); });
 
 document.getElementById("form-login").addEventListener("submit", aoEnviarLogin);
 document.querySelectorAll("[data-sair]").forEach((b) =>
@@ -178,5 +182,7 @@ configurarCategorias();
 configurarPaginaInicial();
 configurarRelatorios();
 configurarPedidos();
+configurarAjusteEmbrulho();
+configurarCupons();
 
 iniciar();

@@ -1,6 +1,6 @@
 /* =====================================================================
    Zeliê — visual do PAINEL (admin.html), novo visual minimalista
-   (dez/2026; desenhos em docs/design). A loja continua com principal.css.
+   (dez/2026; desenhos em docs/design). A loja usa styles/novo/vitrine.css.
    Ordem importa: quando duas regras empatam, vale a que vem depois.
    ===================================================================== */
 
@@ -22,6 +22,7 @@
 @import "./painel/estoque.css";
 @import "./painel/vendas.css";
 @import "./painel/pedidos.css";
+@import "./painel/cupons.css";
 @import "./painel/inicio.css";
 @import "./painel/ordem.css";
 

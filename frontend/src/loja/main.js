@@ -1,4 +1,4 @@
-// Ponto de entrada do catálogo (catalogo.html): tela de categoria, sacola e pagamento.
+// Ponto de entrada do catálogo (catalogo.html): tela de categoria e sacola pequena.
 
 import { siteConfigurado } from "../api/cliente.js";
 import { listarCategorias, listarProdutosDaLoja } from "../api/catalogo.js";
@@ -6,8 +6,7 @@ import { atualizarContador, configurarMenu, montarMenuERodape, montarRodape } fr
 import { estado } from "./estado.js";
 import { temEstoque } from "./regras.js";
 import { abrirDoEndereco, configurarCatalogo, mostrarAviso } from "./catalogo.js";
-import { configurarSacola, conciliarSacola, abrirSacola } from "./sacola.js";
-import { configurarPedido } from "./pedido.js";
+import { configurarGaveta, produtosDaGaveta } from "../novo/gaveta.js";
 
 async function iniciar() {
   montarRodape();
@@ -31,14 +30,8 @@ async function iniciar() {
   // na loja só entra o que tem preço e estoque
   estado.produtos = produtos.filter((p) => Number(p.preco) > 0 && temEstoque(p));
   montarMenuERodape(categorias, estado.produtos);
-  conciliarSacola();
   abrirDoEndereco();
-
-  // a home e a página do produto mandam para cá ao clicar na sacola
-  if (location.hash === "#sacola") {
-    history.replaceState(history.state, "", location.pathname + location.search);
-    abrirSacola();
-  }
+  produtosDaGaveta(estado.produtos);
 }
 
 // links antigos (site/#produto-12) vão para a página do produto
@@ -47,6 +40,5 @@ if (produtoAntigo) location.replace(`produto.html?id=${produtoAntigo[1]}`);
 
 configurarMenu();
 configurarCatalogo();
-configurarSacola();
-configurarPedido();
+configurarGaveta();
 iniciar();

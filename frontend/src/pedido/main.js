@@ -4,51 +4,66 @@
 
 import { CONFIG } from "../config.js";
 import { esc, formatarPreco } from "../comum/formato.js";
-import { ICONE_WHATSAPP } from "../comum/icones.js";
+import { htmlFoto } from "../loja/regras.js";
 import { confirmarPagamento, statusPedido } from "../api/pagamento.js";
+import { concluirPedido, lerResumo, ultimoPedido } from "./resumo.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const caixa = document.getElementById("pedido");
+const lateral = document.getElementById("pedido-resumo");
 const parametros = new URLSearchParams(location.search);
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
-
-function lerUltimoPedido() {
-  try { return localStorage.getItem("zelie-ultimo-pedido"); } catch { return null; }
-}
+const curto = (codigo) => codigo.slice(0, 8).toUpperCase();
 
 function linkWhatsApp(texto) {
   const numero = String(CONFIG.whatsapp).replace(/\D/g, "");
   return numero ? `https://wa.me/${numero}?text=${encodeURIComponent(texto)}` : "";
 }
 
-function mostrar({ titulo, script, textos, codigo, whatsapp }) {
-  const link = whatsapp ? linkWhatsApp(whatsapp) : "";
+function mostrar({ titulo, textos = [], passos = [], whatsapp, recarregar = false }) {
+  const link = linkWhatsApp(whatsapp);
   caixa.innerHTML = `
-    ${script ? `<p class="script">${esc(script)}</p>` : ""}
-    <h1>${esc(titulo)}</h1>
-    ${textos.map((t) => `<p>${t}</p>`).join("")}
-    ${codigo ? `<p class="codigo-pedido">Código do pedido: ${esc(codigo.slice(0, 8).toUpperCase())}</p>` : ""}
-    <div class="acoes">
-      ${link ? `<a class="botao botao-whatsapp" href="${esc(link)}" target="_blank" rel="noopener">${ICONE_WHATSAPP} Falar com a loja</a>` : ""}
-      <a class="botao botao-contorno" href="/">Voltar à loja</a>
+    <div class="pd-cabeca">
+      <h1>${esc(titulo)}</h1>
+      ${textos.map((t) => `<p>${esc(t)}</p>`).join("")}
+    </div>
+    ${passos.length ? `<ol class="pd-passos">${passos.map(([t, d]) => `<li><div><strong>${esc(t)}</strong><span>${esc(d)}</span></div></li>`).join("")}</ol>` : ""}
+    <div class="pd-botoes">
+      ${recarregar ? `<button type="button" class="sc-botao" id="recarregar">Conferir de novo</button>` : `<a class="sc-botao" href="catalogo.html">Continuar comprando</a>`}
+      ${link ? `<a class="pp-botao-contorno" href="${esc(link)}" target="_blank" rel="noopener">Falar com a loja no WhatsApp</a>` : ""}
     </div>`;
+  document.getElementById("recarregar")?.addEventListener("click", () => location.reload());
 }
 
-function esvaziarSacola() {
-  try {
-    localStorage.removeItem("zelie-sacola");
-    localStorage.removeItem("zelie-ultimo-pedido");
-  } catch { /* sem storage */ }
+function mostrarResumo(codigo, pedido, pago) {
+  const resumo = lerResumo(codigo);
+  const local = pedido.entrega === "local";
+  lateral.innerHTML = `
+    <h2>Seu pedido</h2>
+    <p class="cp-suave">Código ${esc(curto(codigo))}</p>
+    ${(resumo?.itens ?? []).map((i) => `
+      <div class="pd-item">
+        <span class="sc-foto">${htmlFoto(i.foto, i.nome)}</span>
+        <span class="pd-item-nome"><span>${esc(i.nome)}</span><small>${esc([i.opcao, `${i.qtd} un.`].filter(Boolean).join(" · "))}</small></span>
+        <span>${formatarPreco(i.total)}</span>
+      </div>`).join("")}
+    <div class="cp-resumo">
+      ${resumo?.cupom ? `<div><span>Cupom ${esc(resumo.cupom.codigo)}</span><span>− ${formatarPreco(resumo.cupom.desconto)}</span></div>` : ""}
+      ${resumo?.embrulho ? `<div><span>${esc(resumo.embrulho.texto)}</span><span>${resumo.embrulho.total > 0 ? formatarPreco(resumo.embrulho.total) : "grátis"}</span></div>` : ""}
+      ${local ? `<div><span>Entrega</span><span>a combinar no WhatsApp</span></div>`
+        : resumo?.frete != null ? `<div><span>Frete</span><span>${formatarPreco(resumo.frete)}</span></div>` : ""}
+      <div class="cp-total"><span>${pago ? "Total pago" : "Total"}</span><strong>${formatarPreco(pedido.total)}</strong></div>
+    </div>`;
+  lateral.hidden = false;
 }
 
 async function iniciar() {
-  const codigo = parametros.get("c") || parametros.get("order_nsu") || lerUltimoPedido() || "";
+  const codigo = parametros.get("c") || parametros.get("order_nsu") || ultimoPedido() || "";
   if (!UUID.test(codigo)) {
     mostrar({ titulo: "Pedido não encontrado", textos: ["Se você acabou de pagar, fale com a gente pelo WhatsApp que a gente confere."], whatsapp: "Olá! Fiz um pedido pelo site e queria confirmar." });
     return;
   }
-  const curto = codigo.slice(0, 8).toUpperCase();
-  const msgWhats = `Olá! Fiz o pedido ${curto} pelo site da Zeliê.`;
+  const whatsapp = `Olá! Fiz o pedido ${curto(codigo)} pelo site da Zeliê.`;
 
   // Voltou da InfinitePay: pede ao servidor para conferir (reserva do aviso automático).
   const transacao = parametros.get("transaction_nsu");
@@ -68,45 +83,45 @@ async function iniciar() {
   }
 
   if (!pedido) {
-    mostrar({ titulo: "Não conseguimos ver seu pedido agora", textos: ["Tente recarregar a página daqui a pouco. Se já pagou, fique tranquila: fale com a gente pelo WhatsApp."], codigo, whatsapp: msgWhats });
+    mostrar({ titulo: "Não conseguimos ver seu pedido agora", textos: ["Tente de novo daqui a pouco. Se já pagou, fique tranquila: fale com a gente pelo WhatsApp."], whatsapp, recarregar: true });
     return;
   }
 
   const local = pedido.entrega === "local";
+  const pago = ["pago", "enviado", "entregue", "pago_sem_estoque"].includes(pedido.status);
+  if (pago) concluirPedido(codigo);
+  mostrarResumo(codigo, pedido, pago);
+  document.title = `${pago ? "Pagamento confirmado" : "Seu pedido"} — Zeliê`;
+
   switch (pedido.status) {
     case "pago":
-    case "enviado":
-    case "entregue":
-      esvaziarSacola();
       mostrar({
-        script: "Obrigada!",
-        titulo: "Pagamento confirmado",
-        textos: [
-          `Recebemos seu pagamento de <strong>${esc(formatarPreco(pedido.total))}</strong>. 💕`,
+        titulo: "Obrigada!",
+        textos: ["Seu pagamento foi confirmado e já recebemos o seu pedido."],
+        passos: [
+          ["Pagamento confirmado", "Não precisa mandar o comprovante."],
+          ["Vamos separar seu pedido", "Embalamos tudo com carinho."],
           local
-            ? "Vamos te chamar no WhatsApp para combinar o valor e o horário da entrega."
-            : "Vamos separar e enviar pelos Correios. Mandamos o código de rastreio no seu WhatsApp.",
+            ? ["Combinamos a entrega", "Vamos te chamar no WhatsApp para acertar o valor e o horário."]
+            : ["Envio pelos Correios", "Mandamos o código de rastreio no seu WhatsApp."],
         ],
-        codigo, whatsapp: msgWhats,
+        whatsapp,
       });
+      break;
+    case "enviado":
+      mostrar({ titulo: "Seu pedido está a caminho", textos: [local ? "Ele já saiu para a entrega." : "Ele já foi enviado pelos Correios. O código de rastreio vai pelo seu WhatsApp."], whatsapp });
+      break;
+    case "entregue":
+      mostrar({ titulo: "Pedido entregue", textos: ["Esperamos que você ame cada detalhe. Obrigada por comprar com a gente!"], whatsapp });
       break;
     case "pago_sem_estoque":
-      esvaziarSacola();
-      mostrar({
-        titulo: "Pagamento recebido",
-        textos: ["Seu pagamento entrou, mas um dos produtos acabou bem nessa hora. 😔", "Vamos te chamar no WhatsApp para trocar ou devolver o valor, como você preferir."],
-        codigo, whatsapp: msgWhats,
-      });
+      mostrar({ titulo: "Pagamento recebido", textos: ["Seu pagamento entrou, mas um dos produtos acabou bem nessa hora.", "Vamos te chamar no WhatsApp para trocar ou devolver o valor, como você preferir."], whatsapp });
       break;
     case "aguardando_pagamento":
-      mostrar({
-        titulo: "Ainda não recebemos a confirmação",
-        textos: ["Se você pagou com Pix ou cartão, a confirmação pode levar alguns minutos. Recarregue esta página daqui a pouco.", "Se não chegou a pagar, é só voltar à loja e tentar de novo."],
-        codigo, whatsapp: msgWhats,
-      });
+      mostrar({ titulo: "Ainda não recebemos a confirmação", textos: ["Se você já pagou, a confirmação pode levar alguns minutos.", "Se não chegou a pagar, seus produtos continuam na sacola: é só voltar e tentar de novo."], whatsapp, recarregar: true });
       break;
     default:
-      mostrar({ titulo: "Pedido cancelado", textos: ["Este pedido não foi pago. Você pode voltar à loja e fazer um novo."], codigo, whatsapp: msgWhats });
+      mostrar({ titulo: "Pedido cancelado", textos: ["Este pedido não está mais valendo. Você pode voltar à loja e fazer um novo."], whatsapp });
   }
 }
 

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sua sacola — Zeliê</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/compra.css">
+</head>
+<body class="pagina-produto">
+  <header class="cp-topo">
+    <a class="cp-voltar" href="catalogo.html">← <span>Continuar comprando</span></a>
+    <a class="pp-logo" href="./"><img src="/img/logo-bordo.png" alt="Zeliê — início" width="765" height="351"></a>
+  </header>
+
+  <main class="cp-colunas">
+    <section class="cp-sacola" aria-labelledby="titulo-sacola">
+      <div class="cp-titulo">
+        <h1 id="titulo-sacola" tabindex="-1">Sua sacola</h1>
+        <span class="cp-suave" id="sacola-quantos" aria-live="polite"></span>
+      </div>
+      <p class="cp-aviso" id="sacola-aviso" role="status" hidden>Alguns produtos esgotaram ou mudaram de estoque. Atualizamos a sua sacola.</p>
+      <div class="cp-itens" id="sacola-itens"><p class="sc-vazia">Carregando…</p></div>
+      <div class="cp-fim" id="sacola-fim" hidden>
+        <p class="cp-subtotal"><span>Produtos</span><span id="sacola-subtotal"></span></p>
+      </div>
+
+      <div class="emb" id="embrulho" hidden>
+        <label class="emb-quer"><input type="checkbox" id="embrulho-quer" autocomplete="off"><span>Quero embrulho para presente<small id="embrulho-preco"></small></span></label>
+        <div class="emb-escolhas" id="embrulho-escolhas" hidden>
+          <div role="group" aria-labelledby="embrulho-titulo-itens">
+            <h2 id="embrulho-titulo-itens">O que vai embrulhado?</h2>
+            <div id="embrulho-itens"></div>
+          </div>
+          <div id="embrulho-modos" role="radiogroup" aria-labelledby="embrulho-titulo-modos">
+            <h2 id="embrulho-titulo-modos">Como embrulhar?</h2>
+            <div class="emb-modos">
+              <label><input type="radio" name="embrulho-modo" value="junto" autocomplete="off"><span>Tudo junto<small></small></span></label>
+              <label><input type="radio" name="embrulho-modo" value="cada" autocomplete="off"><span>Um para cada<small></small></span></label>
+              <label><input type="radio" name="embrulho-modo" value="jeito" autocomplete="off"><span>Do meu jeito<small></small></span></label>
+            </div>
+            <div class="emb-quantos" id="embrulho-quantos" hidden>
+              <span>Quantos embrulhos?</span>
+              <div class="sc-qtd">
+                <button type="button" id="embrulho-menos" aria-label="Menos embrulhos">−</button>
+                <span id="embrulho-quantos-valor" aria-live="polite"></span>
+                <button type="button" id="embrulho-mais" aria-label="Mais embrulhos">+</button>
+              </div>
+            </div>
+            <p class="cp-ajuda" id="embrulho-limite"></p>
+          </div>
+          <div class="cp-campo">
+            <label class="emb-titulo" for="embrulho-recado" id="embrulho-recado-titulo"></label>
+            <textarea id="embrulho-recado" rows="3" maxlength="500" autocomplete="off"></textarea>
+          </div>
+          <p class="emb-soma" id="embrulho-soma" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cp-painel" id="painel-compra" aria-label="Finalizar a compra" hidden>
+      <div class="cp-escolha" id="escolha-compra" role="radiogroup" aria-label="Como você quer comprar?">
+        <label><input type="radio" name="modo" value="site" autocomplete="off" checked><span>Pagar pelo site</span></label>
+        <label><input type="radio" name="modo" value="conversa" autocomplete="off"><span>Combinar no WhatsApp</span></label>
+      </div>
+
+      <div class="cp-pilha" id="modo-conversa" hidden>
+        <p>A gente recebe a sua sacola pronta e combina o pagamento e a entrega com você. Não precisa preencher nada.</p>
+        <p class="cp-erro" id="conversa-erro" role="alert"></p>
+        <button type="button" class="sc-botao" id="enviar-whatsapp">Enviar sacola pelo WhatsApp</button>
+      </div>
+
+      <div id="modo-site">
+        <form id="form-pagamento" class="cp-form" novalidate>
+          <fieldset>
+            <legend>Seus dados</legend>
+            <div class="cp-campo">
+              <label for="pag-nome">Nome</label>
+              <input id="pag-nome" name="nome" autocomplete="name" maxlength="100" required>
+            </div>
+            <div class="cp-campo">
+              <label for="pag-whatsapp">WhatsApp com DDD</label>
+              <input id="pag-whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="(62) 99999-9999" aria-describedby="ajuda-whatsapp" required>
+              <span class="cp-ajuda" id="ajuda-whatsapp">Para a loja falar com você sobre o pedido.</span>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Entrega</legend>
+            <div class="cp-campo">
+              <label for="pag-cep">CEP</label>
+              <input id="pag-cep" name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" aria-describedby="pagamento-cep-status" required>
+              <span class="cp-ajuda" id="pagamento-cep-status" aria-live="polite"></span>
+            </div>
+            <div class="cp-endereco" id="pagamento-endereco" hidden>
+              <p id="pagamento-local"></p>
+              <div class="cp-campo" id="campo-rua" hidden>
+                <label for="pag-rua">Rua</label>
+                <input id="pag-rua" name="rua" autocomplete="address-line1" maxlength="120">
+              </div>
+              <div class="cp-campo" id="campo-bairro" hidden>
+                <label for="pag-bairro">Bairro</label>
+                <input id="pag-bairro" name="bairro" maxlength="80">
+              </div>
+              <div class="cp-dupla">
+                <div class="cp-campo">
+                  <label for="pag-numero">Número</label>
+                  <input id="pag-numero" name="numero" maxlength="20" required>
+                </div>
+                <div class="cp-campo">
+                  <label for="pag-complemento">Complemento</label>
+                  <input id="pag-complemento" name="complemento" autocomplete="address-line2" maxlength="60" placeholder="opcional">
+                </div>
+              </div>
+              <div class="cp-opcoes" id="pagamento-opcoes" role="radiogroup" aria-label="Forma de entrega"></div>
+            </div>
+          </fieldset>
+
+          <div class="cp-cupom">
+            <div class="cp-campo" id="cupom-campo">
+              <label for="pag-cupom">Cupom de desconto</label>
+              <div class="cp-cupom-linha">
+                <input id="pag-cupom" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="opcional" aria-describedby="cupom-aviso">
+                <button type="button" class="pp-botao-contorno" id="cupom-aplicar">Aplicar</button>
+              </div>
+            </div>
+            <div class="cp-cupom-ok" id="cupom-aplicado" hidden>
+              <span id="cupom-texto"></span>
+              <button type="button" class="sc-remover" id="cupom-remover" aria-label="Remover cupom">Remover</button>
+            </div>
+            <p class="cp-erro" id="cupom-aviso" role="alert"></p>
+          </div>
+
+          <div class="cp-resumo" id="pagamento-resumo" aria-live="polite"></div>
+          <label class="cp-marcar" for="pag-novidades">
+            <input type="checkbox" id="pag-novidades" name="novidades">
+            <span>Quero receber novidades e promoções da Zeliê pelo WhatsApp</span>
+          </label>
+          <p class="cp-erro" id="pagamento-erro" role="alert"></p>
+          <button type="submit" class="sc-botao" id="pagamento-enviar" disabled>Ir para o pagamento</button>
+          <p class="cp-ajuda">Você paga com Pix ou cartão na página segura da InfinitePay. Usamos seus dados só para o pedido e a entrega: <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/src/pagamento/main.js"></script>
+</body>
+</html>

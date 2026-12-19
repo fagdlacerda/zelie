@@ -66,7 +66,7 @@ function renderizarResumo() {
     faturamento += t.total;
     lucro += t.lucro;
     v.venda_itens.forEach((i) => {
-      itens += i.quantidade;
+      if (i.produto_id || i.descricao !== "Embrulho para presente") itens += i.quantidade;   // embrulho não é peça
       if (i.custo_unitario !== null) faturamentoComCusto += i.quantidade * Number(i.preco_unitario);
     });
   });

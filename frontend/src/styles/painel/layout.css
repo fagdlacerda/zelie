@@ -409,6 +409,7 @@ code.bloco {
 .painel:not([data-aba="produtos"]) .botao-novo { display: none; }
 .painel[data-aba="categorias"] #botao-registrar-venda,
 .painel[data-aba="relatorios"] #botao-registrar-venda,
+.painel[data-aba="cupons"] #botao-registrar-venda,
 .painel[data-aba="inicio"] #botao-registrar-venda { display: none; }
 .botao-novo span { font-size: 1.25rem; font-weight: 300; letter-spacing: 0; margin-right: 6px; }
 

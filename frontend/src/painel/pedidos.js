@@ -62,6 +62,19 @@ const SELO = {
   expirado: ["Expirado", "selo-apagado"],
 };
 
+const MODO_EMBRULHO = { junto: "tudo junto", cada: "um embrulho para cada", jeito: "do jeito da cliente (veja o recado)" };
+
+function htmlPresente(p) {
+  const e = p.embrulho;
+  if (!e) return p.presente ? '<span class="ped-presente">🎁 Embalagem para presente</span>' : "";   // pedidos antigos
+  return `<div class="ped-embrulho">
+    <strong>Para presente: ${p.embrulhos} embrulho${p.embrulhos === 1 ? "" : "s"}</strong>
+    ${(e.itens || []).map((i) => `<span>${Number(i.quantidade)}× ${esc(i.descricao)}</span>`).join("")}
+    ${(e.itens || []).reduce((s, i) => s + Number(i.quantidade), 0) > 1 ? `<span class="ped-cinza">Como: ${esc(MODO_EMBRULHO[e.modo] || "")}</span>` : ""}
+    ${e.recado ? `<p>Recado: “${esc(e.recado)}”</p>` : ""}
+  </div>`;
+}
+
 function htmlPedido(p) {
   const [selo, classeSelo] = SELO[p.status] || [STATUS_PEDIDO[p.status] || p.status, "selo-neutro"];
   const itens = p.pedido_itens.map((i) =>
@@ -69,6 +82,8 @@ function htmlPedido(p) {
   const frete = p.entrega === "local"
     ? `<div class="ped-linha ped-cinza"><span>Frete · entrega local</span><span>a combinar</span></div>`
     : `<div class="ped-linha ped-cinza"><span>Frete · ${esc(p.frete_servico || "Correios")}${p.frete_prazo_dias ? ` (${p.frete_prazo_dias} dias úteis)` : ""}</span><span>${formatarPreco(p.frete)}</span></div>`;
+  const embrulhos = p.embrulhos > 0
+    ? `<div class="ped-linha"><span>${p.embrulhos} embrulho${p.embrulhos === 1 ? "" : "s"} para presente</span><span>${Number(p.embrulho_total) > 0 ? formatarPreco(p.embrulho_total) : "grátis"}</span></div>` : "";
   const metodo = metodoTexto(p);
   const acoes = podeEditar() ? (ACOES[p.status] || []) : [];
   const botoes = acoes.map((a, n) =>
@@ -85,10 +100,12 @@ function htmlPedido(p) {
       </div>
       <div class="ped-col ped-itens">
         ${itens}
+        ${Number(p.desconto) > 0 ? `<div class="ped-linha"><span>Cupom ${esc(p.cupom)}</span><span>− ${formatarPreco(p.desconto)}</span></div>` : ""}
+        ${embrulhos}
         ${frete}
         <div class="ped-linha ped-total"><span>Total${metodo ? ` · ${esc(metodo)}` : ""}</span><span>${formatarPreco(p.total)}</span></div>
         <span class="ped-cinza ped-endereco">${esc(p.endereco)} · ${esc(p.cidade)}/${esc(p.uf)} · CEP ${esc(p.cep.replace(/^(\d{5})(\d{3})$/, "$1-$2"))}</span>
-        ${p.presente ? '<span class="ped-presente">🎁 Embalagem para presente</span>' : ""}
+        ${htmlPresente(p)}
         ${p.observacao_loja ? `<p class="pedido-observacao">${esc(p.observacao_loja)}</p>` : ""}
       </div>
       <div class="ped-col ped-acoes">
@@ -124,7 +141,7 @@ export async function carregarPedidos() {
     pedidos = await listarPedidos(FILTROS[filtroAtual] ?? []);
   } catch (erro) {
     console.error(erro);
-    toast("Erro ao carregar os pedidos. Rode o supabase/06_pedidos.sql no Supabase.", "erro");
+    toast("Erro ao carregar os pedidos. Rode o supabase/16_embrulho_e_cupons.sql no Supabase.", "erro");
     return;
   }
   renderizarPedidos();

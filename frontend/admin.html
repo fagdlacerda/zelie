@@ -91,6 +91,7 @@
         </button>
         <button class="aba so-computador" type="button" data-aba="relatorios"><span class="aba-nome">Relatórios</span></button>
         <button class="aba so-computador" type="button" data-aba="categorias"><span class="aba-nome">Categorias</span></button>
+        <button class="aba so-computador" type="button" data-aba="cupons"><span class="aba-nome">Cupons</span></button>
         <button class="aba so-computador" type="button" data-aba="inicio"><span class="aba-nome">Página inicial</span></button>
         <button class="aba so-celular" type="button" id="botao-mais" aria-expanded="false" aria-controls="menu-mais">
           <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>
@@ -111,6 +112,7 @@
       <button type="button" data-aba="planilha"><span>Estoque</span><small>Quantidades, custo e lucro</small></button>
       <button type="button" data-aba="relatorios"><span>Relatórios</span><small>Gráficos e mais vendidos</small></button>
       <button type="button" data-aba="categorias"><span>Categorias</span><small>Tipos de produto</small></button>
+      <button type="button" data-aba="cupons"><span>Cupons</span><small>Códigos de desconto</small></button>
       <button type="button" data-aba="inicio"><span>Página inicial</span><small>O que aparece na home da loja</small></button>
       <a href="./" target="_blank" rel="noopener"><span>Ver a loja ↗</span><small>O site como a cliente vê</small></a>
       <button type="button" data-sair><span>Sair</span></button>
@@ -184,7 +186,27 @@
           </div>
           <button class="link-acao" type="button" id="atualizar-pedidos">Atualizar</button>
         </div>
+        <div class="pedidos-corpo">
         <div class="lista-pedidos" id="lista-pedidos" aria-live="polite"></div>
+        <form class="ajuste-embrulho" id="form-embrulho" aria-labelledby="titulo-embrulho" novalidate>
+          <h2 id="titulo-embrulho">Embrulho para presente</h2>
+          <fieldset id="campos-embrulho" disabled>
+            <label class="ajuste-ligar"><span>Oferecer na loja<small id="embrulho-situacao">Carregando…</small></span><input type="checkbox" role="switch" id="embrulho-ativo"></label>
+            <div class="campo">
+              <label for="embrulho-preco">Preço de cada embrulho (R$)</label>
+              <input id="embrulho-preco" inputmode="decimal" autocomplete="off" maxlength="9">
+              <span class="campo-ajuda">Pedidos já feitos não mudam. Com 0, o embrulho é grátis.</span>
+            </div>
+            <div class="campo">
+              <label for="embrulho-max">Quantos itens cabem em cada um</label>
+              <input id="embrulho-max" type="number" inputmode="numeric" min="1" max="99" step="1">
+              <span class="campo-ajuda">Passou disso, o site cobra mais um embrulho.</span>
+            </div>
+            <p class="erro-texto" id="embrulho-erro" role="alert"></p>
+            <button type="submit" class="botao botao-escuro so-admin" id="embrulho-salvar">Salvar</button>
+          </fieldset>
+        </form>
+        </div>
         <p class="campo-ajuda">O pagamento confirmado já baixou o estoque e aparece na aba Vendas. Entrega local: combine o valor do frete pelo WhatsApp. Devoluções de dinheiro são feitas no app da InfinitePay.</p>
       </div>
 
@@ -239,6 +261,46 @@
           <div class="cat-lista" id="lista-categorias" role="listbox" aria-label="Categorias"></div>
         </div>
         <section class="cat-detalhe" id="detalhe-categoria" aria-live="polite"></section>
+      </div>
+
+      <!-- Cupons: criar à esquerda, lista à direita -->
+      <div id="aba-cupons" class="cupons" hidden>
+        <form class="cupom-form so-admin" id="form-cupom" novalidate>
+          <h2>Novo cupom</h2>
+          <div class="campo">
+            <label for="cupom-codigo">Código que a cliente digita</label>
+            <input id="cupom-codigo" maxlength="20" autocomplete="off" spellcheck="false" placeholder="ZELIE10">
+            <span class="campo-ajuda">Só letras sem acento e números, de 3 a 20.</span>
+          </div>
+          <div class="duas-colunas">
+            <div class="campo">
+              <label for="cupom-tipo">Tipo</label>
+              <select id="cupom-tipo"><option value="percentual">Por cento (%)</option><option value="valor">Reais (R$)</option></select>
+            </div>
+            <div class="campo">
+              <label for="cupom-valor">Desconto</label>
+              <input id="cupom-valor" inputmode="decimal" autocomplete="off" placeholder="10">
+            </div>
+          </div>
+          <div class="campo">
+            <label for="cupom-minimo">Compra mínima em produtos (R$)</label>
+            <input id="cupom-minimo" inputmode="decimal" autocomplete="off" placeholder="sem mínimo">
+          </div>
+          <div class="duas-colunas">
+            <div class="campo">
+              <label for="cupom-validade">Vale até</label>
+              <input id="cupom-validade" type="date">
+            </div>
+            <div class="campo">
+              <label for="cupom-limite">Quantos usos</label>
+              <input id="cupom-limite" type="number" inputmode="numeric" min="1" step="1" placeholder="sem limite">
+            </div>
+          </div>
+          <p class="erro-texto" id="cupom-erro" role="alert"></p>
+          <button class="botao botao-escuro" type="submit" id="cupom-criar">Criar cupom</button>
+          <p class="campo-ajuda">O desconto vale só para os produtos: não desconta do frete nem do embrulho.</p>
+        </form>
+        <div class="cupom-lista" id="lista-cupons" aria-live="polite"></div>
       </div>
 
       <!-- Página inicial: os 3 blocos da home à esquerda, o bloco escolhido à direita -->

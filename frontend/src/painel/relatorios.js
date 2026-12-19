@@ -66,6 +66,7 @@ function nomeMes(d) {
 
 // ---------- Contas ----------
 
+const EMBRULHO = "Embrulho para presente";   // nome do item que o banco cria na venda (16_embrulho_e_cupons.sql)
 const valida = (v) => !v.cancelada;
 const naFaixa = (v, de, ate) => { const d = deIso(v.data); return d >= de && d <= ate; };
 
@@ -190,6 +191,7 @@ function htmlRanking(titulo, sub, mapa, formatar) {
 function htmlMaisVendidos(vendas) {
   const porProduto = new Map();
   for (const v of vendas) for (const i of v.venda_itens) {
+    if (!i.produto_id && i.descricao === EMBRULHO) continue;   // serviço, não produto
     const chave = i.produto_id ?? `d:${i.descricao}`;
     const atual = porProduto.get(chave) || { nome: dados.produtos.find((p) => p.id === i.produto_id)?.nome || i.descricao, qtd: 0, valor: 0 };
     atual.qtd += i.quantidade;
@@ -252,7 +254,7 @@ function renderizar() {
     pagamentos.set(forma, (pagamentos.get(forma) || 0) + 1);
     for (const i of v.venda_itens) {
       const p = dados.produtos.find((x) => x.id === i.produto_id);
-      const cat = dados.categorias.find((c) => c.id === p?.categoria_id)?.nome || "Produto excluído";
+      const cat = dados.categorias.find((c) => c.id === p?.categoria_id)?.nome || (i.descricao === EMBRULHO ? "Embrulhos" : "Produto excluído");
       categorias.set(cat, (categorias.get(cat) || 0) + i.quantidade * Number(i.preco_unitario));
     }
   }

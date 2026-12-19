@@ -6,7 +6,9 @@
 //     "cliente": { "nome": "Maria", "whatsapp": "(62) 99999-8888", "aceita_novidades": false },
 //     "entrega": { "cep": "01310100", "servico": "pac", "numero": "100", "complemento": "",
 //                  "rua": "", "bairro": "" },          // rua/bairro só se o CEP não trouxer
-//     "presente": false
+//     "embrulho": { "itens": [{ "p": 12, "v": 40, "q": 1 }], "modo": "junto|cada|jeito",
+//                   "quantos": 2, "recado": "...", "preco": 8 },  // ou null (sem embrulho)
+//     "cupom": "ZELIE10"             // ou null
 //   }
 //   -> { codigo, link, total, frete_a_combinar }
 //
@@ -23,7 +25,7 @@ import { cepValido } from "../_compartilhado/frete.ts";
 import { buscarCep, itensDoBanco, opcoesDeEntrega, validarSacola } from "../_compartilhado/cotacao.ts";
 import { ErroCliente, cabecalhosCors, json, lerJson } from "../_compartilhado/http.ts";
 import {
-  DadoInvalido, VALOR_MINIMO, acharLink, enderecoEmTexto, itensInfinitePay, totais,
+  DadoInvalido, VALOR_MINIMO, acharLink, calcularEmbrulho, enderecoEmTexto, itensInfinitePay, totais,
   validarEndereco, validarNome, validarWhatsapp,
 } from "../_compartilhado/pedido.ts";
 
@@ -37,6 +39,24 @@ const API_INFINITEPAY = "https://api.checkout.infinitepay.io";
 const MAX_PEDIDOS_ABERTOS = 5; // por WhatsApp, na última hora (evita encher o banco)
 
 const origens = (Deno.env.get("ORIGENS_PERMITIDAS") ?? "").split(",").map((o) => o.trim()).filter(Boolean);
+
+// Preço e regras do embrulho que as donas escolheram no painel. Só consulta se a cliente pediu.
+async function configEmbrulho(pedido: unknown) {
+  if (pedido === undefined || pedido === null) return null;
+  const { data, error } = await db.from("embrulho_config").select("ativo, preco, max_itens").eq("id", 1).maybeSingle();
+  if (error) throw error;
+  return data && { ...data, preco: Number(data.preco) };
+}
+
+// Cupom: quem diz se vale e quanto desconta é a função do banco (a mesma que a sacola consulta).
+async function aplicarCupom(codigo: unknown, subtotal: number) {
+  if (codigo === undefined || codigo === null || codigo === "") return null;
+  const { data, error } = await db.rpc("conferir_cupom", { p_codigo: String(codigo).slice(0, 40), p_subtotal: subtotal });
+  if (error) throw error;
+  const c = data[0];
+  if (c.motivo) throw new DadoInvalido(c.motivo);
+  return { codigo: c.codigo as string, desconto: Number(c.desconto) };
+}
 
 // Para onde a cliente volta depois de pagar: o próprio site que chamou (se for permitido).
 function enderecoDoSite(req: Request): string {
@@ -68,7 +88,7 @@ Deno.serve(async (req) => {
   try {
     // 1. Ler e conferir os dados da cliente
     const corpo = await lerJson(req) as {
-      itens?: unknown; presente?: unknown;
+      itens?: unknown; presente?: unknown; embrulho?: unknown; cupom?: unknown;
       cliente?: { nome?: unknown; whatsapp?: unknown; aceita_novidades?: unknown };
       entrega?: { cep?: unknown; servico?: unknown; numero?: unknown; complemento?: unknown; rua?: unknown; bairro?: unknown };
     };
@@ -77,19 +97,22 @@ Deno.serve(async (req) => {
     const nome = validarNome(cliente.nome);
     const whatsapp = validarWhatsapp(cliente.whatsapp);
     const aceitaNovidades = cliente.aceita_novidades === true; // só se marcou a caixinha
-    const presente = corpo.presente === true;
     const cep = String(dadosEntrega.cep ?? "").replace(/\D/g, "");
     if (!cepValido(cep)) throw new ErroCliente("Digite um CEP com 8 números.");
     const servico = String(dadosEntrega.servico ?? "");
     const sacola = validarSacola(corpo.itens);
 
     // 2. Recalcular tudo pelo banco e pelo CEP
-    const [doCep, itens] = await Promise.all([buscarCep(cep), itensDoBanco(sacola)]);
+    const [doCep, itens, config] = await Promise.all([buscarCep(cep), itensDoBanco(sacola), configEmbrulho(corpo.embrulho)]);
+    const embrulho = calcularEmbrulho(corpo.embrulho, itens, config);
+    // "presente: true" sozinho = página antiga ainda aberta no navegador (não cobrava)
+    const presente = embrulho !== null || corpo.presente === true;
     const endereco = validarEndereco(dadosEntrega, doCep);
     const { opcoes } = await opcoesDeEntrega(cep, doCep, itens);
     const opcao = opcoes.find((o) => o.id === servico);
     if (!opcao) throw new ErroCliente("Escolha a forma de entrega de novo (o frete pode ter mudado).");
-    const valores = totais(itens, opcao.preco);
+    const cupom = await aplicarCupom(corpo.cupom, totais(itens, 0).subtotal);
+    const valores = totais(itens, opcao.preco, embrulho?.total ?? 0, cupom?.desconto ?? 0);
     if (valores.total < VALOR_MINIMO) throw new ErroCliente("O valor mínimo para pagar pelo site é R$ 1,00.");
 
     // 3. Pagamento pelo site ligado?
@@ -114,6 +137,9 @@ Deno.serve(async (req) => {
       entrega: opcao.id === "local" ? "local" : "correios",
       cep, endereco: enderecoEmTexto(endereco), cidade: doCep.cidade, uf: doCep.uf,
       frete_servico: opcao.nome, frete_prazo_dias: opcao.prazo_dias, presente,
+      // só grava as colunas do embrulho quando a cliente pediu
+      ...(embrulho ? { embrulhos: embrulho.quantos, embrulho_total: embrulho.total, embrulho: embrulho.detalhe } : {}),
+      ...(cupom ? { cupom: cupom.codigo, desconto: cupom.desconto } : {}),
       subtotal: valores.subtotal, frete: valores.frete, total: valores.total,
     }).select("id, codigo").single();
     if (erroPedido) throw erroPedido;
@@ -130,7 +156,7 @@ Deno.serve(async (req) => {
     const link = await criarLink({
       handle,
       order_nsu: pedido.codigo,
-      items: itensInfinitePay(itens, valores.frete, opcao.nome, presente),
+      items: itensInfinitePay(itens, valores.frete, opcao.nome, presente && !embrulho, embrulho, cupom),
       redirect_url: `${site}/pedido.html?c=${pedido.codigo}`,
       webhook_url: `${SUPABASE_URL}/functions/v1/confirmar-pagamento`,
       customer: { name: nome, phone_number: `+55${whatsapp}` },

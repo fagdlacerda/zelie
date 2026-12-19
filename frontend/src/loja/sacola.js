@@ -1,30 +1,32 @@
-// Sacola: guardada no navegador da cliente.
-// Formato: [{ p: produto_id, v: variacao_id | null, q: quantidade }]
+// A sacola ligada ao catálogo: itens com preço e estoque atuais, quantidade e
+// remover. Usada pela gaveta (novo/gaveta.js) e pela página de compra (pagamento.html).
+// O que fica no navegador é só { p: produto_id, v: variacao_id | null, q: quantidade }.
 
-import { CONFIG } from "../config.js";
 import { esc, formatarPreco } from "../comum/formato.js";
 import { rotuloVariacao, precoDe } from "../comum/produto.js";
-import { toast } from "../comum/toast.js";
-import { ICONE_WHATSAPP, ICONE_INSTAGRAM } from "../comum/icones.js";
-import { estado } from "./estado.js";
-import { fotoDe, htmlFoto } from "./regras.js";
-import { htmlOpcaoPresente, montarMensagem, enviarWhatsApp, enviarInstagram } from "./pedido.js";
-import { abrirPagamento, configurarPagamento } from "./pagamento.js";
-import { lerSacola, gravarSacola } from "./sacola-guardada.js";
 import { atualizarContador } from "../novo/cabecalho.js";
+import { fotoDe, htmlFoto, temEstoque } from "./regras.js";
+import { lerSacola, gravarSacola } from "./sacola-guardada.js";
 
-const janelaSacola = document.getElementById("janela-sacola");
 let sacola = lerSacola();
+let produtos = null;   // null = o catálogo ainda está carregando
 
-function salvarSacola() {
+export const sacolaPronta = () => produtos !== null;
+
+// só o que aparece na loja pode ser comprado (com preço e estoque)
+export function definirProdutos(lista) {
+  produtos = lista.filter((p) => Number(p.preco) > 0 && temEstoque(p));
+}
+
+function salvar() {
   gravarSacola(sacola);
   atualizarContador();
 }
 
-// Liga cada item da sacola ao produto atual do catálogo (preço e estoque atualizados).
-function itensDaSacola() {
+// Liga cada item ao produto atual: [{ item, produto, variacao, qtd }]
+export function itensDaSacola() {
   return sacola.map((item) => {
-    const produto = estado.produtos.find((p) => p.id === item.p);
+    const produto = (produtos || []).find((p) => p.id === item.p);
     // guardado sem opção, mas o produto tem uma variação só (estoque): usa ela
     if (produto && item.v === null && (produto.variacoes || []).length === 1) item.v = produto.variacoes[0].id;
     const variacao = produto && item.v ? produto.variacoes.find((v) => v.id === item.v) : null;
@@ -32,99 +34,76 @@ function itensDaSacola() {
   }).filter((x) => x.produto && (x.item.v === null || x.variacao));
 }
 
-// Tira da sacola o que esgotou ou saiu do catálogo e ajusta quantidades ao estoque.
-export function conciliarSacola() {
-  const antes = JSON.stringify(sacola);
+// Lê de novo o navegador (pode ter mudado em outra página), tira o que esgotou e
+// ajusta as quantidades ao estoque. Devolve true se algo precisou mudar.
+export function recarregarSacola() {
+  sacola = lerSacola();
+  if (!produtos) return false;
+  const quantos = (s) => s.map((i) => `${i.p}:${i.q}`).join();
+  const antes = quantos(sacola);
   sacola = itensDaSacola()
     .map(({ item, variacao }) => ({ ...item, q: variacao ? Math.min(item.q, variacao.estoque) : item.q }))
     .filter((item) => item.q > 0);
-  if (JSON.stringify(sacola) !== antes) salvarSacola();
+  salvar();
+  return quantos(sacola) !== antes;
 }
 
-function renderizarSacola() {
-  const corpo = document.getElementById("sacola-itens");
-  const rodape = document.getElementById("sacola-rodape");
-  const itens = itensDaSacola();
+export const totalDosProdutos = (itens = itensDaSacola()) =>
+  itens.reduce((s, x) => s + precoDe(x.produto, x.variacao) * x.qtd, 0);
 
-  if (!itens.length) {
-    corpo.innerHTML = `
-      <div class="sacola-vazia">
-        <p class="script">Sua sacola está vazia</p>
-        <p>Escolha seus favoritos na loja e eles aparecem aqui.</p>
-        <button type="button" class="botao botao-contorno" data-fechar>Continuar comprando</button>
-      </div>`;
-    rodape.hidden = true;
-    return;
-  }
+// "G" sozinho fica solto embaixo do nome: tamanho de roupa vira "Tamanho G"
+export function textoDaOpcao(variacao) {
+  const texto = (variacao && rotuloVariacao(variacao)) || "";
+  return /^(\d{1,2}|PP|P|M|G{1,3}|U|Único)\b(?!\s*(ml|g|un))/i.test(texto) ? `Tamanho ${texto}` : texto;
+}
 
-  corpo.innerHTML = itens.map(({ produto, variacao, qtd, item }) => {
+const limiteDe = (variacao) => (variacao ? variacao.estoque : 99);
+
+export function htmlItens(itens) {
+  return itens.map(({ produto, variacao, qtd, item }) => {
     const preco = precoDe(produto, variacao);
+    const opcao = textoDaOpcao(variacao);
+    const nome = esc(produto.nome);
     return `
-      <div class="sacola-item" data-item="${item.p}:${item.v ?? ""}">
-        <div class="miniatura-tabela">${htmlFoto(fotoDe(produto, variacao), produto.nome)}</div>
-        <div class="sacola-item-info">
-          <strong>${esc(produto.nome)}</strong>
-          ${variacao && rotuloVariacao(variacao) ? `<span class="item-meta">${esc(rotuloVariacao(variacao))}</span>` : ""}
-          <span class="item-meta">${formatarPreco(preco)} cada</span>
-          <div class="sacola-item-acoes">
-            <div class="seletor-qtd seletor-qtd-pequeno">
-              <button type="button" data-menos aria-label="Diminuir">−</button>
-              <span>${qtd}</span>
-              <button type="button" data-mais aria-label="Aumentar">+</button>
+      <div class="sc-item" data-item="${item.p}:${item.v ?? ""}">
+        <a class="sc-foto" href="produto.html?id=${produto.id}" tabindex="-1" aria-hidden="true">${htmlFoto(fotoDe(produto, variacao), "")}</a>
+        <div class="sc-info">
+          <div class="sc-linha"><a class="sc-nome" href="produto.html?id=${produto.id}">${nome}</a><span class="sc-total">${formatarPreco(preco * qtd)}</span></div>
+          ${opcao ? `<span class="sc-meta">${esc(opcao)}</span>` : ""}
+          ${qtd > 1 ? `<span class="sc-meta">${formatarPreco(preco)} cada</span>` : ""}
+          <div class="sc-acoes">
+            <div class="sc-qtd">
+              <button type="button" data-acao="menos" aria-label="Diminuir quantidade de ${nome}" ${qtd <= 1 ? "disabled" : ""}>−</button>
+              <span aria-live="polite">${qtd}</span>
+              <button type="button" data-acao="mais" aria-label="Aumentar quantidade de ${nome}" ${qtd >= limiteDe(variacao) ? "disabled" : ""}>+</button>
             </div>
-            <button type="button" class="link-remover" data-remover>Remover</button>
+            <button type="button" class="sc-remover" data-acao="remover" aria-label="Remover ${nome}">Remover</button>
           </div>
+          ${variacao && qtd >= variacao.estoque ? `<span class="sc-meta">${variacao.estoque === 1 ? "Última unidade" : `Só temos ${variacao.estoque} unidades`}</span>` : ""}
         </div>
-        <div class="sacola-item-total">${formatarPreco(preco * qtd)}</div>
       </div>`;
   }).join("");
-
-  const total = itens.reduce((s, x) => s + precoDe(x.produto, x.variacao) * x.qtd, 0);
-  document.getElementById("sacola-total").textContent = formatarPreco(total);
-  document.getElementById("sacola-presente").innerHTML = htmlOpcaoPresente("presente-sacola");
-  document.getElementById("sacola-envio").innerHTML =
-    `<button type="button" class="botao botao-principal" data-pagar>Pagar pelo site (Pix ou cartão)</button>
-     <p class="sacola-ou"><span>ou combine pela conversa</span></p>` +
-    (CONFIG.whatsapp ? `<button type="button" class="botao botao-whatsapp" data-enviar="whatsapp">${ICONE_WHATSAPP} Enviar pedido pelo WhatsApp</button>` : "") +
-    (CONFIG.instagram ? `<button type="button" class="botao botao-instagram" data-enviar="instagram">${ICONE_INSTAGRAM} Enviar pedido pelo Instagram</button>` : "");
-  rodape.hidden = false;
 }
 
-export function abrirSacola() {
-  sacola = lerSacola();   // pode ter mudado na página do produto ou em outra aba
-  conciliarSacola();
-  renderizarSacola();
-  janelaSacola.showModal();
-}
-
-export function configurarSacola() {
-  document.getElementById("botao-sacola").addEventListener("click", abrirSacola);
-  configurarPagamento({ itens: itensDaSacola, voltar: abrirSacola });
-
-  janelaSacola.addEventListener("click", (e) => {
-    if (e.target === janelaSacola || e.target.closest("[data-fechar]")) { janelaSacola.close(); return; }
-
-    const linha = e.target.closest("[data-item]");
-    if (linha) {
-      const [p, v] = linha.dataset.item.split(":").map((x) => (x === "" ? null : Number(x)));
-      const item = sacola.find((i) => i.p === p && i.v === v);
-      const dados = itensDaSacola().find((x) => x.item === item);
-      if (item && e.target.closest("[data-mais]")) {
-        const limite = dados?.variacao ? dados.variacao.estoque : 99;
-        if (item.q < limite) item.q++;
-        else toast("Não temos mais unidades desta opção.");
-      }
-      if (item && e.target.closest("[data-menos]")) item.q = Math.max(1, item.q - 1);
-      if (item && e.target.closest("[data-remover]")) sacola = sacola.filter((i) => i !== item);
-      salvarSacola();
-      renderizarSacola();
-      return;
-    }
-
-    const itens = itensDaSacola();
-    if (!itens.length) return;
-    if (e.target.closest("[data-pagar]")) { janelaSacola.close(); abrirPagamento(); return; }
-    if (e.target.closest("[data-enviar='whatsapp']")) enviarWhatsApp(montarMensagem(itens));
-    if (e.target.closest("[data-enviar='instagram']")) enviarInstagram(montarMensagem(itens));
-  });
+// Clique em − + ou Remover dentro de `lista`: muda a sacola, chama redesenhar() e
+// devolve true. Devolve false se o clique não era em um desses botões.
+export function cliqueNosItens(e, lista, redesenhar) {
+  const botao = e.target.closest("[data-acao]");
+  const linha = e.target.closest("[data-item]");
+  if (!botao || !linha) return false;
+  const { acao } = botao.dataset;
+  const chave = linha.dataset.item;
+  const dados = itensDaSacola().find(({ item }) => `${item.p}:${item.v ?? ""}` === chave);
+  if (!dados) return true;
+  const { item, variacao } = dados;
+  if (acao === "mais") item.q = Math.min(item.q + 1, limiteDe(variacao));
+  if (acao === "menos") item.q = Math.max(item.q - 1, 1);
+  if (acao === "remover") sacola = sacola.filter((i) => i !== item);
+  salvar();
+  redesenhar();
+  // a lista foi refeita: devolve o foco para o mesmo botão (teclado e leitor de tela)
+  const nova = [...lista.querySelectorAll("[data-item]")].find((l) => l.dataset.item === chave);
+  const alvo = nova?.querySelector(`[data-acao="${acao}"]:not(:disabled)`) ?? nova?.querySelector("[data-acao]:not(:disabled)");
+  alvo?.focus();
+  return true;
 }

@@ -10,6 +10,7 @@ import { esc } from "../comum/formato.js";
 import { temEstoque, fotoDe } from "../loja/regras.js";
 import { atualizarContador, configurarMenu, montarMenuERodape } from "../novo/cabecalho.js";
 import { cartaoProduto } from "../novo/cartao.js";
+import { configurarGaveta, produtosDaGaveta } from "../novo/gaveta.js";
 
 // quantos produtos cada bloco mostra (o desenho foi feito para isso)
 const QUANTOS = { 1: 4, 2: 3, 3: 3 };
@@ -234,6 +235,7 @@ async function iniciar() {
   if (redirecionarLinkAntigo()) return;
   atualizarContador();
   configurarMenu();
+  configurarGaveta();
   if (!siteConfigurado) { semConteudo(); return; }
   let blocos;
   try {
@@ -246,6 +248,7 @@ async function iniciar() {
   // mesma regra da vitrine: só aparece o que tem preço e estoque; mais novos primeiro
   todos = todos.filter((p) => Number(p.preco) > 0 && temEstoque(p)).sort((a, b) => b.id - a.id);
   montarMenuERodape(categorias, todos);
+  produtosDaGaveta(todos);
   for (const b of blocos) {
     if (b.id === 1) montarBloco1(b); else montarBlocoSimples(b);
   }

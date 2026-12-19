@@ -1,14 +1,8 @@
 /* =====================================================================
-   Zeliê — tela de categoria (catalogo.html), no visual novo, com as gavetas
-   da sacola e do pagamento (mesma estrutura de antes, cores e cantos novos).
+   Zeliê — tela de categoria (catalogo.html), no visual novo, e a sacola pequena.
    ===================================================================== */
 
 @import "./novo/vitrine.css";
-@import "./componentes/botoes.css";
-@import "./componentes/campos.css";
-@import "./componentes/janelas.css";
-@import "./loja/sacola.css";
-@import "./loja/pagamento.css";
 
 /* ---------- Título e abas de categoria ---------- */
 
@@ -77,32 +71,6 @@
 .cat-mais { display: flex; width: auto; min-height: 56px; padding: 0 36px; margin: 0 auto 88px; }
 
 .cat-grade + .cat-mais[hidden] { display: none; }
-
-/* ---------- Gavetas da sacola e do pagamento ---------- */
-
-.pagina-categoria dialog:not(.pp-menu) { border: none; border-radius: 0; font-weight: 300; }
-
-.pagina-categoria dialog:not(.pp-menu)::backdrop { background: rgba(17, 17, 17, 0.35); backdrop-filter: none; }
-
-.pagina-categoria .script { font-family: var(--serif); color: var(--texto); line-height: 1.1; }
-
-.pagina-categoria .gaveta-topo h2, #janela-pagamento .gaveta-topo h2 { font-size: 1.9rem; font-weight: 400; }
-
-.pagina-categoria :is(.botao, .campo input, .opcao-presente, .opcao-entrega, .pagamento-local, .pagamento-resumo, .seletor-qtd, .miniatura-tabela, textarea) { border-radius: 0; }
-
-.pagina-categoria .botao { min-height: 50px; font-weight: 400; letter-spacing: 0; }
-
-.pagina-categoria :is(.botao-whatsapp, .botao-instagram, .botao-contorno) {
-  background: var(--branco); color: var(--texto); border-color: var(--preto); text-shadow: none;
-}
-
-.pagina-categoria :is(.botao-whatsapp, .botao-instagram, .botao-contorno):hover:not(:disabled) { background: var(--creme-escuro); border-color: var(--preto); }
-
-.pagina-categoria .campo input { background: var(--branco); border-color: var(--linha-forte); }
-
-.pagina-categoria .opcao-presente { border: 1px solid var(--linha); }
-
-.pagina-categoria .form-pagamento legend { font-weight: 400; font-size: 1.5rem; color: var(--texto); }
 
 /* ---------- Celular ---------- */
 

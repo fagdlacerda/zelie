@@ -9,6 +9,7 @@
 @import "../base/reset.css";
 @import "../componentes/miudezas.css";
 @import "./menu.css";
+@import "./gaveta.css";
 
 body.pagina-produto { background: var(--branco); color: var(--texto); font-weight: 300; }
 
