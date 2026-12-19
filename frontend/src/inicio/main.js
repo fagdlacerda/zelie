@@ -20,7 +20,7 @@ let abas = [];           // abas do bloco 1
 
 const $ = (id) => document.getElementById(id);
 const texto = (id, valor) => { $(id).textContent = valor || ""; };
-const linkCategoria = (id) => (id && categorias.some((c) => c.id === id) ? `catalogo.html?categoria=${id}#catalogo` : "catalogo.html#catalogo");
+const linkCategoria = (id) => (id && categorias.some((c) => c.id === id) ? `catalogo.html?categoria=${id}` : "catalogo.html");
 
 // Os produtos escolhidos, na ordem, que ainda estão disponíveis. Se algum
 // esgotou ou foi escondido, completa com os mais novos da categoria (com foto).
@@ -58,7 +58,7 @@ function escolherAba(i, focar = false) {
     b.tabIndex = i === j ? 0 : -1;
     if (i === j && focar) b.focus();
   });
-  $("queridinhos").innerHTML = aba.mostrar.map(cartaoProduto).join("");
+  $("queridinhos").innerHTML = aba.mostrar.map((p) => cartaoProduto(p)).join("");
   const link = $("link-queridinhos");
   link.href = linkCategoria(aba.categoria_id);
   link.textContent = `Descubra a seleção de ${aba.nome.toLowerCase()}`;
@@ -95,7 +95,7 @@ function montarBlocoSimples(b) {
   $(`b${n}-link`).href = linkCategoria(b.botao_categoria_id);
   foto(`foto-${n}`, b.foto_url, b.foto_posicao, b.foto_posicao_celular);
   const mostrar = produtosParaMostrar(b.produtos, b.botao_categoria_id, QUANTOS[n]);
-  $(`b${n}-produtos`).innerHTML = mostrar.map(cartaoProduto).join("");
+  $(`b${n}-produtos`).innerHTML = mostrar.map((p) => cartaoProduto(p)).join("");
   // bloco sem nenhum produto disponível não aparece
   $(`bloco-${n}`).hidden = !mostrar.length;
 }

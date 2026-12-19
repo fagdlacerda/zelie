@@ -23,6 +23,7 @@
 @import "./painel/vendas.css";
 @import "./painel/pedidos.css";
 @import "./painel/inicio.css";
+@import "./painel/ordem.css";
 
 /* por último: o acabamento do visual novo (cantos retos, botões em maiúsculas...) */
 @import "./painel/acabamento.css";

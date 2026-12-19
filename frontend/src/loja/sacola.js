@@ -10,14 +10,15 @@ import { estado } from "./estado.js";
 import { fotoDe, htmlFoto } from "./regras.js";
 import { htmlOpcaoPresente, montarMensagem, enviarWhatsApp, enviarInstagram } from "./pedido.js";
 import { abrirPagamento, configurarPagamento } from "./pagamento.js";
-import { lerSacola, gravarSacola, somarNaSacola, totalDeItens } from "./sacola-guardada.js";
+import { lerSacola, gravarSacola } from "./sacola-guardada.js";
+import { atualizarContador } from "../novo/cabecalho.js";
 
 const janelaSacola = document.getElementById("janela-sacola");
 let sacola = lerSacola();
 
 function salvarSacola() {
   gravarSacola(sacola);
-  atualizarContadorSacola();
+  atualizarContador();
 }
 
 // Liga cada item da sacola ao produto atual do catálogo (preço e estoque atualizados).
@@ -40,29 +41,6 @@ export function conciliarSacola() {
   if (JSON.stringify(sacola) !== antes) salvarSacola();
 }
 
-export function adicionarNaSacola(produto, variacao, qtd) {
-  const { limitado, limite } = somarNaSacola(sacola, produto, variacao, qtd);
-  salvarSacola();
-  if (limitado) toast(`Adicionado! (limite de ${limite} pelo estoque)`);
-  else toast("Adicionado à sacola 💕");
-  animarBotaoSacola();
-}
-
-export function atualizarContadorSacola() {
-  const total = totalDeItens(sacola);
-  const el = document.getElementById("contador-sacola");
-  el.textContent = total;
-  el.hidden = total === 0;
-  document.getElementById("botao-sacola").setAttribute("aria-label", `Sacola (${total} ${total === 1 ? "item" : "itens"})`);
-}
-
-function animarBotaoSacola() {
-  const b = document.getElementById("botao-sacola");
-  b.classList.remove("pulsar");
-  void b.offsetWidth;
-  b.classList.add("pulsar");
-}
-
 function renderizarSacola() {
   const corpo = document.getElementById("sacola-itens");
   const rodape = document.getElementById("sacola-rodape");
@@ -72,8 +50,8 @@ function renderizarSacola() {
     corpo.innerHTML = `
       <div class="sacola-vazia">
         <p class="script">Sua sacola está vazia</p>
-        <p>Escolha seus favoritos no catálogo e eles aparecem aqui.</p>
-        <button type="button" class="botao botao-contorno" data-fechar>Ver o catálogo</button>
+        <p>Escolha seus favoritos na loja e eles aparecem aqui.</p>
+        <button type="button" class="botao botao-contorno" data-fechar>Continuar comprando</button>
       </div>`;
     rodape.hidden = true;
     return;
@@ -113,6 +91,7 @@ function renderizarSacola() {
 }
 
 export function abrirSacola() {
+  sacola = lerSacola();   // pode ter mudado na página do produto ou em outra aba
   conciliarSacola();
   renderizarSacola();
   janelaSacola.showModal();

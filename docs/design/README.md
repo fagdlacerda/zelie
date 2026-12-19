@@ -8,16 +8,17 @@ Quadro online (privado): (link privado)
 | 1 | Guia de estilo | `Main.dc.html` | — | aprovado |
 | 2 | Loja · início (home: blocos divididos, imagem de um lado e produtos do outro; os 3 blocos em grade) | `Home.dc.html` | `HomeCelular.dc.html` | aprovado |
 | 3 | Loja · página do produto | `Produto.dc.html` | `ProdutoCelular.dc.html` | aprovado |
-| 4 | Painel · entrar | `PainelLogin.dc.html` | `CelLogin.dc.html` | aprovado |
-| 5 | Painel · pedidos do site | `Painel.dc.html` | `PainelCelular.dc.html`, `CelMais.dc.html` | aprovado |
-| 6 | Painel · produtos | `PainelProdutos.dc.html` | `CelProdutos.dc.html` | aprovado |
-| 7 | Painel · editar produto | `PainelProduto.dc.html` | `CelEditar.dc.html` | aprovado |
-| 8 | Painel · estoque | `PainelEstoque.dc.html` | `CelEstoque.dc.html` | aprovado |
-| 9 | Painel · vendas | `PainelVendas.dc.html` | `CelVendas.dc.html` | aprovado |
-| 10 | Painel · registrar venda | `PainelRegistrarVenda.dc.html` | `CelVender.dc.html`, `CelFechar.dc.html` | aprovado |
-| 11 | Painel · relatórios | `PainelRelatorios.dc.html` | `CelRelatorios.dc.html` | aprovado |
-| 12 | Painel · categorias | `PainelCategorias.dc.html` | `CelCategorias.dc.html`, `CelCategoria.dc.html` | aprovado |
-| 13 | Painel · página inicial (donas escolhem textos, foto com posição no computador e no celular, abas e produtos da home) | `PainelInicio.dc.html` | `CelInicio.dc.html` | aprovado e implementado |
+| 4 | Loja · categoria (lista de produtos, com abas de categoria, tamanho e ordem) e menu ☰ aberto com busca | `Categoria.dc.html`, `CategoriaMenu.dc.html` | `CelCategoriaLoja.dc.html`, `CelMenuLoja.dc.html` | aprovado e implementado (no site as fotos da categoria são quadradas, como as fotos da loja) |
+| 5 | Painel · entrar | `PainelLogin.dc.html` | `CelLogin.dc.html` | aprovado |
+| 6 | Painel · pedidos do site | `Painel.dc.html` | `PainelCelular.dc.html`, `CelMais.dc.html` | aprovado |
+| 7 | Painel · produtos | `PainelProdutos.dc.html` | `CelProdutos.dc.html` | aprovado |
+| 8 | Painel · editar produto | `PainelProduto.dc.html` | `CelEditar.dc.html` | aprovado |
+| 9 | Painel · estoque | `PainelEstoque.dc.html` | `CelEstoque.dc.html` | aprovado |
+| 10 | Painel · vendas | `PainelVendas.dc.html` | `CelVendas.dc.html` | aprovado |
+| 11 | Painel · registrar venda | `PainelRegistrarVenda.dc.html` | `CelVender.dc.html`, `CelFechar.dc.html` | aprovado |
+| 12 | Painel · relatórios | `PainelRelatorios.dc.html` | `CelRelatorios.dc.html` | aprovado |
+| 13 | Painel · categorias | `PainelCategorias.dc.html` | `CelCategorias.dc.html`, `CelCategoria.dc.html` | aprovado |
+| 14 | Painel · página inicial (donas escolhem textos, foto com posição no computador e no celular, abas e produtos da home) | `PainelInicio.dc.html` | `CelInicio.dc.html` | aprovado e implementado |
 
 Os celulares do painel são cópias de um único modelo navegável (`_modelo_celular.html`, com `__TELA__` no lugar da tela inicial); cada cópia abre numa tela.
 

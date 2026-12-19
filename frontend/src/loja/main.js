@@ -1,21 +1,20 @@
-// Ponto de entrada do catálogo (catalogo.html): vitrine com todos os produtos, sacola e pagamento.
+// Ponto de entrada do catálogo (catalogo.html): tela de categoria, sacola e pagamento.
 
 import { siteConfigurado } from "../api/cliente.js";
 import { listarCategorias, listarProdutosDaLoja } from "../api/catalogo.js";
+import { atualizarContador, configurarMenu, montarMenuERodape, montarRodape } from "../novo/cabecalho.js";
 import { estado } from "./estado.js";
 import { temEstoque } from "./regras.js";
-import { configurarCatalogo, renderizarFiltros, renderizarGrade, mostrarAvisoNaGrade } from "./catalogo.js";
-import { configurarSacola, conciliarSacola, atualizarContadorSacola, abrirSacola } from "./sacola.js";
+import { abrirDoEndereco, configurarCatalogo, mostrarAviso } from "./catalogo.js";
+import { configurarSacola, conciliarSacola, abrirSacola } from "./sacola.js";
 import { configurarPedido } from "./pedido.js";
-import { montarContatosRodape } from "./rodape.js";
-import { configurarTopo } from "./topo.js";
 
 async function iniciar() {
-  montarContatosRodape();
-  atualizarContadorSacola();
+  montarRodape();
+  atualizarContador();
 
   if (!siteConfigurado) {
-    mostrarAvisoNaGrade("O site ainda não foi configurado.<br>Preencha <code>frontend/src/config.js</code> com os dados do Supabase.");
+    mostrarAviso("O site ainda não foi configurado.");
     return;
   }
 
@@ -24,22 +23,20 @@ async function iniciar() {
     [categorias, produtos] = await Promise.all([listarCategorias(), listarProdutosDaLoja()]);
   } catch (erro) {
     console.error(erro);
-    mostrarAvisoNaGrade("Não foi possível carregar o catálogo agora. Tente de novo em instantes.");
+    mostrarAviso("Não foi possível carregar os produtos agora. Tente de novo em instantes.");
     return;
   }
 
   estado.categorias = categorias;
   // na loja só entra o que tem preço e estoque
   estado.produtos = produtos.filter((p) => Number(p.preco) > 0 && temEstoque(p));
-  // link de uma categoria (home e página do produto): catalogo.html?categoria=3#catalogo
-  const categoriaDoLink = Number(new URLSearchParams(location.search).get("categoria"));
-  if (categoriaDoLink && categorias.some((c) => c.id === categoriaDoLink)) estado.categoria = categoriaDoLink;
+  montarMenuERodape(categorias, estado.produtos);
   conciliarSacola();
-  renderizarFiltros();
-  renderizarGrade();
-  // a página do produto manda para cá ao clicar na sacola
+  abrirDoEndereco();
+
+  // a home e a página do produto mandam para cá ao clicar na sacola
   if (location.hash === "#sacola") {
-    history.replaceState(null, "", location.pathname + location.search);
+    history.replaceState(history.state, "", location.pathname + location.search);
     abrirSacola();
   }
 }
@@ -48,7 +45,7 @@ async function iniciar() {
 const produtoAntigo = location.hash.match(/^#produto-(\d+)$/);
 if (produtoAntigo) location.replace(`produto.html?id=${produtoAntigo[1]}`);
 
-configurarTopo();
+configurarMenu();
 configurarCatalogo();
 configurarSacola();
 configurarPedido();

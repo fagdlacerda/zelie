@@ -1,6 +1,7 @@
 // Aba Categorias: lista à esquerda (com quantos produtos cada uma tem); clicar
 // mostra à direita a categoria: renomear, excluir (só vazia), peso padrão e itens
-// por caixa (usados no frete) e os produtos dela (clicar abre a edição).
+// por caixa (usados no frete) e os produtos dela, na ordem da loja
+// (ordem-categoria.js; clicar no nome abre a edição).
 
 import { criarCategoria, excluirCategoria, alterarCategoria } from "../api/categorias.js";
 import { esc } from "../comum/formato.js";
@@ -8,7 +9,7 @@ import { toast } from "../comum/toast.js";
 import { dados, carregar, podeEditar } from "./estado.js";
 import { confirmarComSegundoClique } from "./ui.js";
 import { abrirFormulario } from "./formulario.js";
-import { cartaoProduto } from "./produtos.js";
+import { configurarOrdem, htmlProdutosDaCategoria } from "./ordem-categoria.js";
 
 const lista = document.getElementById("lista-categorias");
 const detalhe = document.getElementById("detalhe-categoria");
@@ -57,7 +58,7 @@ function renderizarDetalhe() {
     </div>`;
 
   const produtos = ps.length
-    ? `<div class="grade-produtos">${ps.map(cartaoProduto).join("")}</div>`
+    ? htmlProdutosDaCategoria(c.id)
     : `<div class="cat-vazia">
         <span>Nenhum produto nesta categoria.</span>
         ${editavel ? `<p class="campo-ajuda">Dá para excluir a categoria, ou criar um produto já dentro dela.</p>
@@ -71,7 +72,7 @@ function renderizarDetalhe() {
     </div>
     ${frete}
     <div class="cat-produtos">
-      <span class="rotulo-pequeno">Produtos nesta categoria</span>
+      ${ps.length ? "" : '<span class="rotulo-pequeno">Produtos nesta categoria</span>'}
       ${produtos}
     </div>`;
   if (renomeando) document.getElementById("novo-nome-categoria").select();
@@ -188,4 +189,5 @@ export function configurarCategorias() {
   });
   detalhe.addEventListener("submit", (e) => { if (e.target.id === "form-renomear") aoRenomear(e); });
   detalhe.addEventListener("change", aoMudarFrete);
+  configurarOrdem({ elemento: detalhe, categoria: () => escolhida, redesenhar: renderizarDetalhe });
 }

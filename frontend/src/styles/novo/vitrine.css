@@ -8,6 +8,7 @@
 @import "../painel/tokens.css";     /* paleta do visual novo (branco, preto, bordô) */
 @import "../base/reset.css";
 @import "../componentes/miudezas.css";
+@import "./menu.css";
 
 body.pagina-produto { background: var(--branco); color: var(--texto); font-weight: 300; }
 
@@ -42,18 +43,8 @@ body.pagina-produto { background: var(--branco); color: var(--texto); font-weigh
 
 .pp-sacola {
   justify-self: end; height: 44px; display: inline-flex; align-items: center; gap: 8px;
-  text-decoration: none; font-size: 0.9rem; padding: 0 6px;
+  text-decoration: none; font-size: 0.9rem; padding: 0 6px; border: none; background: none; cursor: pointer;
 }
-
-.pp-menu:not([hidden]) {
-  position: absolute; top: 100%; left: 24px; z-index: 30;
-  min-width: 260px; display: flex; flex-direction: column;
-  background: var(--branco); border: 1px solid var(--linha); box-shadow: var(--sombra-forte); padding: 8px 0;
-}
-
-.pp-menu a { padding: 12px 22px; text-decoration: none; font-size: 0.98rem; }
-
-.pp-menu a:hover { background: var(--creme-escuro); }
 
 .pp-caminho {
   background: var(--creme-escuro); padding: 14px 32px; font-size: 0.88rem; color: var(--texto-suave);
@@ -117,6 +108,8 @@ body.pagina-produto { background: var(--branco); color: var(--texto); font-weigh
 
 .pp-card-preco { font-size: 1rem; color: var(--vinho); margin-top: -4px; }
 
+.pp-card-detalhe { font-size: 0.82rem; color: var(--texto-suave); margin-top: -6px; }
+
 .pp-vantagens {
   margin: 0 32px; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha);
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -131,6 +124,8 @@ body.pagina-produto { background: var(--branco); color: var(--texto); font-weigh
 .pp-rodape-colunas { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; }
 
 .pp-rodape-colunas > div { display: flex; flex-direction: column; gap: 14px; font-size: 0.95rem; }
+
+.pp-rodape-links { display: flex; flex-direction: column; gap: 14px; }
 
 .pp-rodape-colunas a { color: var(--texto-suave); text-decoration: none; }
 
@@ -163,7 +158,6 @@ body.pagina-produto { background: var(--branco); color: var(--texto); font-weigh
   .faixa-aviso { font-size: 0.78rem; padding: 10px 16px; }
   .pp-topo { padding: 8px 12px; }
   .pp-logo img { width: 88px; }
-  .pp-menu:not([hidden]) { left: 0; right: 0; min-width: 0; }
   .pp-caminho { padding: 10px 16px; font-size: 0.8rem; }
   .pp-sem-foto.pp-foto-principal { aspect-ratio: 4 / 5; }
   .pp-relacionados { padding: 56px 0 40px; }

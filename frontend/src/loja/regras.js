@@ -1,6 +1,6 @@
 // Regras de exibição na loja: opções, fotos, estoque e preço.
 
-import { esc, formatarPreco } from "../comum/formato.js";
+import { esc } from "../comum/formato.js";
 import { ordenarVariacoes, precoDe, fotosDoProduto } from "../comum/produto.js";
 
 // Opções escolhíveis = variações com tamanho ou cor.
@@ -33,7 +33,7 @@ export function temEstoque(p) {
 }
 
 // Preços das opções que ainda têm estoque (para o "a partir de").
-function faixaDePreco(p) {
+export function faixaDePreco(p) {
   const vs = (p.variacoes || []).filter((v) => v.estoque > 0);
   const precos = vs.length ? vs.map((v) => precoDe(p, v)) : [Number(p.preco)];
   return { min: Math.min(...precos), max: Math.max(...precos) };
@@ -51,9 +51,4 @@ export function htmlFoto(url, nome) {
   return url
     ? `<img src="${esc(url)}" alt="${esc(nome)}" loading="lazy">`
     : `<div class="sem-foto" aria-hidden="true">${esc(nome.charAt(0).toUpperCase())}</div>`;
-}
-
-export function htmlPreco(p) {
-  const { min, max } = faixaDePreco(p);
-  return min === max ? formatarPreco(min) : `<small>a partir de</small> ${formatarPreco(min)}`;
 }

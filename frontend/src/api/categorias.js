@@ -15,3 +15,8 @@ export async function excluirCategoria(id) {
 export async function alterarCategoria(id, campos) {
   verificar(await db.from("categorias").update(campos).eq("id", id));
 }
+
+// Ordem dos produtos na loja: ids na ordem escolhida ([] = volta ao automático).
+export async function salvarOrdemDaCategoria(id, ids) {
+  verificar(await db.rpc("salvar_ordem_categoria", { p_categoria_id: id, p_ids: ids }));
+}

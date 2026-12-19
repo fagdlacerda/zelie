@@ -1,5 +1,5 @@
 /* =====================================================================
-   Zeliê — visual da loja (index, pedido e privacidade).
+   Zeliê — visual antigo, só das páginas de pedido e privacidade.
    Este arquivo só junta as partes, NESTA ORDEM (a ordem importa:
    quando duas regras empatam, vale a que vem depois).
    ===================================================================== */
@@ -17,12 +17,7 @@
 @import "./componentes/miudezas.css";
 
 /* loja */
-@import "./loja/topo.css";
-@import "./loja/hero.css";
-@import "./loja/catalogo.css";
-@import "./loja/produto.css";
 @import "./loja/sacola.css";
 @import "./loja/pagamento.css";
-@import "./loja/rodape.css";
 
 /* o painel (admin.html) tem a folha própria: painel.css */

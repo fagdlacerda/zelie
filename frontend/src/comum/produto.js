@@ -36,3 +36,11 @@ export function precoDe(produto, variacao) {
 export function fotosDoProduto(produto) {
   return (produto.fotos && produto.fotos.length ? produto.fotos : [produto.foto_url]).filter(Boolean);
 }
+
+// Ordem na tela da categoria: primeiro os que a dona posicionou no painel,
+// depois os outros, do mais novo para o mais antigo.
+export function ordemDaLoja(a, b) {
+  return (a.posicao ?? Infinity) === (b.posicao ?? Infinity)
+    ? b.id - a.id
+    : (a.posicao ?? Infinity) - (b.posicao ?? Infinity);
+}

@@ -179,14 +179,14 @@ function renderizarRelacionados() {
   const resto = outros.filter((p) => p.categoria_id !== produto.categoria_id);
   const escolhidos = [...mesma, ...resto].slice(0, 4);
   if (!escolhidos.length) return;
-  document.getElementById("grade-relacionados").innerHTML = escolhidos.map(cartaoProduto).join("");
+  document.getElementById("grade-relacionados").innerHTML = escolhidos.map((p) => cartaoProduto(p)).join("");
   document.getElementById("relacionados").hidden = false;
 }
 
 // ---------- Início ----------
 
 function mostrarErro(texto) {
-  principal.innerHTML = `<div class="pp-aviso"><p>${texto}</p><a class="pp-botao-contorno" href="catalogo.html#catalogo">Ver o catálogo</a></div>`;
+  principal.innerHTML = `<div class="pp-aviso"><p>${texto}</p><a class="pp-botao-contorno" href="catalogo.html">Ver o catálogo</a></div>`;
 }
 
 async function iniciar() {
@@ -222,7 +222,7 @@ async function iniciar() {
   document.title = `${produto.nome} — Zeliê`;
   const categoria = categorias.find((c) => c.id === produto.categoria_id);
   caminho.innerHTML = `<a href="./">Início</a><span aria-hidden="true">/</span>
-    ${categoria ? `<a href="catalogo.html?categoria=${categoria.id}#catalogo">${esc(categoria.nome)}</a><span aria-hidden="true">/</span>` : ""}
+    ${categoria ? `<a href="catalogo.html?categoria=${categoria.id}">${esc(categoria.nome)}</a><span aria-hidden="true">/</span>` : ""}
     <span aria-current="page">${esc(produto.nome)}</span>`;
 
   renderizarProduto();
