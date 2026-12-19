@@ -271,6 +271,15 @@ export function configurarFormulario() {
   });
 
   document.getElementById("add-variacao").addEventListener("click", () => adicionarLinha());
+  document.getElementById("copiar-cor").addEventListener("click", async () => {
+    const cor = document.getElementById("cor-fundo").textContent;
+    try {
+      await navigator.clipboard.writeText(cor);
+      toast(`Cor ${cor} copiada.`);
+    } catch {
+      toast(`Não deu para copiar. O código é ${cor}`, "erro");
+    }
+  });
   document.getElementById("add-ppmg").addEventListener("click", () => {
     listaVariacoes.querySelectorAll(".linha-variacao:not([data-id])").forEach((l) => {
       const vazio = [...l.querySelectorAll('[data-campo="tamanho"], [data-campo="cor"]')].every((i) => !i.value.trim());

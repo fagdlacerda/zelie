@@ -20,6 +20,14 @@
 
 /* ---------- Fotos do produto ---------- */
 
+/* tamanho e cor de fundo ideais (a cor é a da moldura atrás das fotos na loja) */
+.dica-fotos { margin: 10px 0 4px; padding: 14px 16px; background: var(--creme-escuro); font-size: 0.88rem; line-height: 1.5; }
+.dica-fotos p { margin: 0; }
+.dica-fotos p + p { margin-top: 6px; }
+.dica-cor { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dica-amostra { width: 28px; height: 28px; background: #f5f4f2; border: 1px solid var(--linha-forte); }
+.dica-cor code { font-size: 0.95rem; user-select: all; }
+
 .fotos-produto { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .foto-item {
   position: relative;

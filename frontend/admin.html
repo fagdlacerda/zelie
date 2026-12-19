@@ -311,7 +311,14 @@
       <div class="campo">
         <label for="p-fotos">Fotos</label>
         <input id="p-fotos" type="file" accept="image/*" multiple>
-        <span class="campo-ajuda">Pode escolher várias. A primeira é a principal (use ★ para trocar). De preferência verticais; são reduzidas automaticamente.</span>
+        <span class="campo-ajuda">Pode escolher várias. A primeira é a principal (use ★ para trocar).</span>
+        <div class="dica-fotos">
+          <p><strong>Principal e foto de opção:</strong> quadrada, 1400 × 1400 px, produto no meio com folga dos lados.</p>
+          <p><strong>Outras fotos:</strong> em pé, 1120 × 1400 px. Pode ser no corpo, com cenário ou de detalhe.</p>
+          <p class="dica-cor"><strong>Cor do fundo:</strong> <span class="dica-amostra" aria-hidden="true"></span> <code id="cor-fundo">#F5F4F2</code>
+            <button type="button" class="link-acao" id="copiar-cor">Copiar</button></p>
+          <p>Nunca menor que 1000 px. Não precisa diminuir o arquivo: o site faz isso sozinho.</p>
+        </div>
         <div class="fotos-produto" id="fotos-produto"></div>
       </div>
 
