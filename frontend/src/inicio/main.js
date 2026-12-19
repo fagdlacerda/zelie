@@ -38,18 +38,84 @@ function produtosParaMostrar(ids, categoriaId, quantos) {
 // o celular; o site corta as bordas em volta delas (o CSS escolhe qual usar)
 const POSICAO_VALIDA = /^(100|[0-9]{1,2})% (100|[0-9]{1,2})%$/;
 
-function foto(id, caminho, posicao, posicaoCelular) {
+// f: qualquer coisa com foto_url, foto_posicao e foto_posicao_celular (bloco ou aba)
+function criarFoto(f) {
+  const img = new Image();
+  img.alt = "";
+  if (POSICAO_VALIDA.test(f.foto_posicao || "")) img.style.setProperty("--pos-pc", f.foto_posicao);
+  if (POSICAO_VALIDA.test(f.foto_posicao_celular || "")) img.style.setProperty("--pos-cel", f.foto_posicao_celular);
+  return img;
+}
+
+function foto(id, f) {
   const el = $(id);
-  el.querySelector("img")?.remove();
-  el.classList.toggle("sem-foto", !caminho);
-  if (!caminho) return;
-  el.insertAdjacentHTML("afterbegin", `<img src="${esc(caminho)}" alt="" loading="${id === "foto-1" ? "eager" : "lazy"}">`);
-  const img = el.querySelector("img");
-  if (POSICAO_VALIDA.test(posicao || "")) img.style.setProperty("--pos-pc", posicao);
-  if (POSICAO_VALIDA.test(posicaoCelular || "")) img.style.setProperty("--pos-cel", posicaoCelular);
+  el.querySelectorAll("img").forEach((i) => i.remove());
+  el.classList.toggle("sem-foto", !f?.foto_url);
+  if (!f?.foto_url) return;
+  const img = criarFoto(f);
+  img.loading = id === "foto-1" ? "eager" : "lazy";
+  img.src = f.foto_url;
+  el.prepend(img);
 }
 
 // ---------- Bloco 1: foto + queridinhos em abas ----------
+// Trocar de aba: os produtos somem e voltam suavemente; a foto nova aparece por
+// cima da antiga. Nada troca antes de a imagem estar pronta, para não piscar.
+
+const SAIDA = 220;            // ms; igual à transição de .grade-inicio no CSS
+const ESPERA_MAXIMA = 900;    // internet lenta: mostra os produtos mesmo sem as fotos prontas
+
+const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const semMovimento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let bloco1 = null;
+let abaAberta = -1;
+let vez = 0;                  // cliques rápidos: só a última troca vale
+
+const fotoDaAba = (aba) => (aba.foto_url ? aba : bloco1);
+const chaveDaFoto = (f) => [f.foto_url, f.foto_posicao, f.foto_posicao_celular].join("|");
+
+async function trocarFotoBloco1(f, minhaVez) {
+  const el = $("foto-1");
+  const chave = chaveDaFoto(f);
+  if (el.dataset.chave === chave) return;
+  if (!f.foto_url) {
+    el.dataset.chave = chave;
+    el.classList.add("sem-foto");
+    el.querySelectorAll("img").forEach((i) => { i.classList.add("saindo"); setTimeout(() => i.remove(), 700); });
+    return;
+  }
+  const img = criarFoto(f);
+  img.src = f.foto_url;
+  try { await img.decode(); } catch { return; }   // não carregou: fica a foto atual
+  if (minhaVez !== vez) return;
+  el.dataset.chave = chave;
+  const antigas = [...el.querySelectorAll("img")];
+  img.classList.add("entrando");
+  el.insertBefore(img, el.querySelector(".bloco-foto-texto"));
+  img.getBoundingClientRect();                    // o navegador registra o começo da transição
+  img.classList.remove("entrando");
+  setTimeout(() => { antigas.forEach((i) => i.remove()); el.classList.remove("sem-foto"); }, semMovimento() ? 0 : 700);
+}
+
+async function trocarProdutos(aba, minhaVez) {
+  const grade = $("queridinhos");
+  const novos = document.createElement("div");
+  novos.innerHTML = aba.mostrar.map((p) => cartaoProduto(p)).join("");
+  const imagens = [...novos.querySelectorAll("img")];
+  imagens.forEach((i) => { i.loading = "eager"; });
+  grade.classList.add("trocando");
+  const prontas = Promise.allSettled(imagens.map((i) => i.decode()));
+  await Promise.all([espera(semMovimento() ? 0 : SAIDA), Promise.race([prontas, espera(ESPERA_MAXIMA)])]);
+  if (minhaVez !== vez) return;
+  // guarda a altura da aba mais alta: o que vem embaixo não pula a cada troca
+  const altura = Math.max(grade.offsetHeight, parseFloat(grade.style.minHeight) || 0);
+  grade.replaceChildren(...novos.children);
+  grade.style.minHeight = `${altura}px`;
+  grade.scrollLeft = 0;
+  grade.getBoundingClientRect();
+  grade.classList.remove("trocando");
+}
 
 function escolherAba(i, focar = false) {
   const aba = abas[i];
@@ -58,10 +124,29 @@ function escolherAba(i, focar = false) {
     b.tabIndex = i === j ? 0 : -1;
     if (i === j && focar) b.focus();
   });
-  $("queridinhos").innerHTML = aba.mostrar.map((p) => cartaoProduto(p)).join("");
+  if (i === abaAberta) return;
+  const primeira = abaAberta < 0;
+  abaAberta = i;
   const link = $("link-queridinhos");
   link.href = linkCategoria(aba.categoria_id);
   link.textContent = `Descubra a seleção de ${aba.nome.toLowerCase()}`;
+  if (primeira) {
+    $("queridinhos").innerHTML = aba.mostrar.map((p) => cartaoProduto(p)).join("");
+    foto("foto-1", fotoDaAba(aba));
+    $("foto-1").dataset.chave = chaveDaFoto(fotoDaAba(aba));
+    return;
+  }
+  vez += 1;
+  trocarProdutos(aba, vez);
+  trocarFotoBloco1(fotoDaAba(aba), vez);
+}
+
+// Ao passar o mouse ou tocar numa aba, já começa a baixar o que ela vai mostrar.
+const adiantadas = new Set();
+function adiantarAba(i) {
+  if (!abas[i] || adiantadas.has(i)) return;
+  adiantadas.add(i);
+  [fotoDaAba(abas[i]).foto_url, ...abas[i].mostrar.map(fotoDe)].filter(Boolean).forEach((url) => { new Image().src = url; });
 }
 
 function montarBloco1(b) {
@@ -69,7 +154,7 @@ function montarBloco1(b) {
   texto("b1-titulo", b.titulo || "Zeliê");
   texto("b1-link", b.botao_texto || "Descubra");
   $("b1-link").href = linkCategoria(b.botao_categoria_id);
-  foto("foto-1", b.foto_url, b.foto_posicao, b.foto_posicao_celular);
+  bloco1 = b;
 
   abas = b.abas
     .map((a) => ({ ...a, mostrar: produtosParaMostrar(a.produtos, a.categoria_id, QUANTOS[1]) }))
@@ -78,7 +163,7 @@ function montarBloco1(b) {
   $("abas-queridinhos").hidden = !temAbas;
   $("link-queridinhos").hidden = !temAbas;
   $("b1-produtos-titulo").hidden = !temAbas;
-  if (!temAbas) { $("queridinhos").innerHTML = ""; return; }
+  if (!temAbas) { $("queridinhos").innerHTML = ""; foto("foto-1", b); return; }
   $("abas-queridinhos").innerHTML = abas.map((a, i) =>
     `<button type="button" role="tab" id="aba-${i}" aria-controls="queridinhos" data-aba="${i}">${esc(a.nome)}</button>`).join("");
   escolherAba(0);
@@ -93,7 +178,7 @@ function montarBlocoSimples(b) {
   texto(`b${n}-frase`, b.frase);
   texto(`b${n}-link`, b.botao_texto || "Ver tudo");
   $(`b${n}-link`).href = linkCategoria(b.botao_categoria_id);
-  foto(`foto-${n}`, b.foto_url, b.foto_posicao, b.foto_posicao_celular);
+  foto(`foto-${n}`, b);
   const mostrar = produtosParaMostrar(b.produtos, b.botao_categoria_id, QUANTOS[n]);
   $(`b${n}-produtos`).innerHTML = mostrar.map((p) => cartaoProduto(p)).join("");
   // bloco sem nenhum produto disponível não aparece
@@ -106,6 +191,13 @@ document.addEventListener("click", (e) => {
   const aba = e.target.closest("#abas-queridinhos [data-aba]");
   if (aba) escolherAba(Number(aba.dataset.aba));
 });
+
+["pointerover", "pointerdown", "focusin"].forEach((evento) => $("abas-queridinhos").addEventListener(evento, (e) => {
+  const aba = e.target.closest("[data-aba]");
+  if (aba) adiantarAba(Number(aba.dataset.aba));
+}));
+
+window.addEventListener("resize", () => { $("queridinhos").style.minHeight = ""; });
 
 // setas do teclado nas abas (padrão de abas acessíveis)
 $("abas-queridinhos").addEventListener("keydown", (e) => {

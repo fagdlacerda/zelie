@@ -66,6 +66,8 @@
 .pi-aba-acoes { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
 .pi-aba-acoes .pi-mover button { width: 40px; height: 40px; border: 1px solid var(--linha); font-size: 1.1rem; }
 .pi-aba-acoes .pi-mover button + button { border-left: none; }
+.pi-abas .pi-foto-coluna { max-width: 320px; margin-top: 8px; }
+.pi-sem-foto-propria { margin: 0; padding: 20px 16px; border: 1px dashed var(--linha-forte); font-size: 0.85rem; line-height: 1.5; color: var(--texto-suave); }
 .pi-tirar-aba { color: var(--vinho); white-space: nowrap; }
 
 .pi-produtos { display: flex; flex-direction: column; gap: 16px; }

@@ -47,6 +47,10 @@ function listaAtual() {
   return b.abas[abaAtual]?.produtos ?? null;
 }
 
+// de quem é a foto: do bloco ou da aba aberta (os dois têm os mesmos campos de foto)
+const donoDaFoto = (alvo) => (alvo === "aba" ? bloco().abas[abaAtual] : bloco());
+const alvoDe = (el) => el.closest("[data-alvo]")?.dataset.alvo || "bloco";
+
 const produto = (id) => dados.produtos.find((p) => p.id === id);
 const estoqueTotal = (p) => (p.variacoes || []).reduce((s, v) => s + (v.estoque || 0), 0);
 
@@ -115,15 +119,19 @@ function posicaoDe(b, tipo) {
   return { x, y };
 }
 
-function htmlFoto(b, editavel) {
-  const tamanho = `<p class="pi-tamanho"><strong>Tamanho da foto:</strong> em pé, 1200 × 1600 px ou maior (proporção 3:4).
+// alvo "aba": a foto só daquela aba (bloco 1); sem ela, a loja usa a do bloco
+function htmlFoto(b, editavel, alvo = "bloco") {
+  const daAba = alvo === "aba";
+  const rotulo = daAba ? `Foto da aba "${esc(b.nome)}"` : b.com_abas ? "Foto padrão do bloco" : "Foto";
+  const tamanho = daAba ? "" : `<p class="pi-tamanho"><strong>Tamanho da foto:</strong> em pé, 1200 × 1600 px ou maior (proporção 3:4).
     O site corta as bordas, mais dos lados no computador e mais em cima e embaixo no celular.
-    Deixe o principal no meio da foto, com uma folga em volta.</p>`;
+    Deixe o principal no meio da foto, com uma folga em volta.${b.com_abas ? " Esta foto aparece nas abas que não têm foto própria." : ""}</p>`;
   if (!b.foto_url) {
-    return `<div class="pi-foto-coluna">
-      <span class="pi-rotulo">Foto</span>
-      <div class="pi-foto sem-foto"><span>Sem foto: aparece um fundo bordô</span></div>
-      ${editavel ? '<div class="pi-foto-acoes"><button type="button" class="botao botao-contorno" data-acao="trocar-foto">Pôr foto</button></div>' : ""}
+    return `<div class="pi-foto-coluna" data-alvo="${alvo}">
+      <span class="pi-rotulo">${rotulo}</span>
+      ${daAba ? '<p class="pi-sem-foto-propria">Sem foto própria: nesta aba aparece a foto padrão do bloco.</p>'
+        : '<div class="pi-foto sem-foto"><span>Sem foto: aparece um fundo bordô</span></div>'}
+      ${editavel ? `<div class="pi-foto-acoes"><button type="button" class="botao botao-contorno" data-acao="trocar-foto">${daAba ? "Pôr foto nesta aba" : "Pôr foto"}</button></div>` : ""}
       ${tamanho}
     </div>`;
   }
@@ -134,11 +142,11 @@ function htmlFoto(b, editavel) {
       </div>
       <figcaption>${nome}</figcaption>
     </figure>`;
-  return `<div class="pi-foto-coluna">
-    <span class="pi-rotulo">Foto${editavel ? " · arraste cada uma para escolher o que aparece" : ""}</span>
+  return `<div class="pi-foto-coluna" data-alvo="${alvo}">
+    <span class="pi-rotulo">${rotulo}${editavel ? " · arraste cada uma para escolher o que aparece" : ""}</span>
     <div class="pi-molduras">
       ${moldura("pc", MOLDURA_PC, "Computador")}
-      ${moldura("cel", MOLDURA_CEL[b.id] || MOLDURA_CEL[2], "Celular")}
+      ${moldura("cel", MOLDURA_CEL[daAba ? 1 : b.id] || MOLDURA_CEL[2], "Celular")}
     </div>
     ${editavel ? `<div class="pi-foto-acoes">
       <button type="button" class="botao botao-contorno" data-acao="trocar-foto">Trocar foto</button>
@@ -151,18 +159,17 @@ function htmlFoto(b, editavel) {
 
 // aplica a posição de cada moldura (o style vai por JS, já validado)
 function mostrarPosicao() {
-  const b = bloco();
-  if (!b) return;
+  if (!bloco()) return;
   editor.querySelectorAll(".pi-moldura").forEach((m) => {
-    const { x, y } = posicaoDe(b, m.dataset.moldura);
+    const { x, y } = posicaoDe(donoDaFoto(alvoDe(m)), m.dataset.moldura);
     m.querySelector("img").style.objectPosition = `${x}% ${y}%`;
     m.setAttribute("aria-valuetext", `${x}% na horizontal, ${y}% na vertical`);
   });
 }
 
-function definirPosicao(tipo, x, y) {
+function definirPosicao(alvo, tipo, x, y) {
   const limitar = (v) => Math.round(Math.min(100, Math.max(0, v)));
-  bloco()[CAMPO_POSICAO[tipo]] = `${limitar(x)}% ${limitar(y)}%`;
+  donoDaFoto(alvo)[CAMPO_POSICAO[tipo]] = `${limitar(x)}% ${limitar(y)}%`;
   mostrarPosicao();
 }
 
@@ -179,7 +186,8 @@ function configurarArrastar() {
     const caixa = moldura.getBoundingClientRect();
     const escala = Math.max(caixa.width / img.naturalWidth, caixa.height / img.naturalHeight);
     arrasto = {
-      moldura, tipo: moldura.dataset.moldura, inicioX: e.clientX, inicioY: e.clientY, ...posicaoDe(bloco(), moldura.dataset.moldura),
+      moldura, alvo: alvoDe(moldura), tipo: moldura.dataset.moldura, inicioX: e.clientX, inicioY: e.clientY,
+      ...posicaoDe(donoDaFoto(alvoDe(moldura)), moldura.dataset.moldura),
       sobraX: img.naturalWidth * escala - caixa.width, sobraY: img.naturalHeight * escala - caixa.height,
     };
     moldura.setPointerCapture(e.pointerId);
@@ -189,7 +197,7 @@ function configurarArrastar() {
   editor.addEventListener("pointermove", (e) => {
     if (!arrasto) return;
     const dx = e.clientX - arrasto.inicioX, dy = e.clientY - arrasto.inicioY;
-    definirPosicao(arrasto.tipo,
+    definirPosicao(arrasto.alvo, arrasto.tipo,
       arrasto.sobraX > 1 ? arrasto.x - (dx / arrasto.sobraX) * 100 : arrasto.x,
       arrasto.sobraY > 1 ? arrasto.y - (dy / arrasto.sobraY) * 100 : arrasto.y,
     );
@@ -207,11 +215,12 @@ function configurarArrastar() {
     if (!e.target.classList?.contains("pi-moldura") || !podeEditar()) return;
     const passo = e.shiftKey ? 1 : 5;
     const tipo = e.target.dataset.moldura;
-    const { x, y } = posicaoDe(bloco(), tipo);
+    const alvo = alvoDe(e.target);
+    const { x, y } = posicaoDe(donoDaFoto(alvo), tipo);
     const mov = { ArrowLeft: [passo, 0], ArrowRight: [-passo, 0], ArrowUp: [0, passo], ArrowDown: [0, -passo] }[e.key];
     if (!mov) return;
     e.preventDefault();
-    definirPosicao(tipo, x + mov[0], y + mov[1]);
+    definirPosicao(alvo, tipo, x + mov[0], y + mov[1]);
     aposDigitar();
   });
 }
@@ -252,7 +261,8 @@ function htmlAbas(b, editavel) {
         </span>
         <button type="button" class="link-acao pi-tirar-aba" data-acao="tirar-aba">Tirar esta aba</button>
       </div>` : ""}
-    </div>` : '<p class="campo-ajuda">Nenhuma aba. Crie a primeira.</p>';
+    </div>
+    ${htmlFoto(aba, editavel, "aba")}` : '<p class="campo-ajuda">Nenhuma aba. Crie a primeira.</p>';
   return `<div class="pi-abas">
     <div class="chips">${chips}${editavel && b.abas.length < 5 ? '<button type="button" class="chip pi-nova-aba" data-acao="nova-aba">+ Aba</button>' : ""}</div>
     ${detalhe}
@@ -404,9 +414,12 @@ async function salvar(botao) {
   renderizar();
 }
 
+let alvoDoArquivo = "bloco";   // de quem é a foto que está sendo escolhida
+
 async function trocarFoto(original) {
-  const b = bloco();
-  const botao = editor.querySelector('[data-acao="trocar-foto"]');
+  const b = donoDaFoto(alvoDoArquivo);
+  if (!b) return;
+  const botao = editor.querySelector(`[data-alvo="${alvoDoArquivo}"] [data-acao="trocar-foto"]`);
   if (botao) { botao.disabled = true; botao.textContent = "Enviando…"; }
   try {
     b.foto_url = await enviarFoto(original, { pasta: "inicio/", ladoMaximo: 1800 });
@@ -434,11 +447,19 @@ function aoClicar(e) {
 
   const acao = e.target.closest("[data-acao]")?.dataset.acao;
   if (acao === "salvar") { salvar(e.target.closest("[data-acao]")); return; }
-  if (acao === "trocar-foto") { arquivo.value = ""; arquivo.click(); return; }
-  if (acao === "tirar-foto") { b.foto_url = null; b.foto_posicao = b.foto_posicao_celular = "50% 50%"; renderizar(); return; }
-  if (acao === "centralizar-foto") { definirPosicao("pc", 50, 50); definirPosicao("cel", 50, 50); aposDigitar(); return; }
+  if (acao === "trocar-foto") { alvoDoArquivo = alvoDe(e.target); arquivo.value = ""; arquivo.click(); return; }
+  if (acao === "tirar-foto") {
+    Object.assign(donoDaFoto(alvoDe(e.target)), { foto_url: null, foto_posicao: "50% 50%", foto_posicao_celular: "50% 50%" });
+    renderizar();
+    return;
+  }
+  if (acao === "centralizar-foto") {
+    ["pc", "cel"].forEach((tipo) => definirPosicao(alvoDe(e.target), tipo, 50, 50));
+    aposDigitar();
+    return;
+  }
   if (acao === "nova-aba") {
-    b.abas.push({ nome: "Nova aba", categoria_id: null, produtos: [] });
+    b.abas.push({ nome: "Nova aba", categoria_id: null, foto_url: null, foto_posicao: "50% 50%", foto_posicao_celular: "50% 50%", produtos: [] });
     abaAtual = b.abas.length - 1;
     renderizar();
     editor.querySelector("#pi-aba-nome")?.select();

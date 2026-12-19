@@ -21,6 +21,21 @@
 
 .bloco-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos-pc, 50% 50%); }
 
+/* troca suave ao mudar de aba (bloco 1) */
+#foto-1 img { transition: opacity 0.65s ease; }
+
+#foto-1 img.entrando, #foto-1 img.saindo { opacity: 0; }
+
+#queridinhos { transition: opacity 0.35s ease, transform 0.35s ease; }
+
+#queridinhos.trocando { opacity: 0; transform: translateY(8px); transition-duration: 0.22s; }
+
+.abas-inicio button { transition: border-color 0.25s; }
+
+@media (prefers-reduced-motion: reduce) {
+  #foto-1 img, #queridinhos, #queridinhos.trocando { transition: none; transform: none; }
+}
+
 .bloco-foto.sem-foto { background: linear-gradient(170deg, #3a0a1c, var(--vinho) 60%, #2a0612); }
 
 #foto-2.sem-foto { background: linear-gradient(170deg, #5a1a2c, #8c2a45); }
@@ -66,10 +81,10 @@
 
 .abas-inicio button {
   border: none; background: none; padding: 0 0 12px; cursor: pointer; font: inherit; font-size: 1.05rem; color: var(--texto);
-  border-bottom: 1px solid var(--linha-forte);
+  border-bottom: 2px solid var(--linha);
 }
 
-.abas-inicio button[aria-selected="true"] { border-bottom: 2px solid var(--preto); }
+.abas-inicio button[aria-selected="true"] { border-bottom-color: var(--preto); }
 
 .abas-inicio button:hover { border-bottom-color: var(--preto); }
 
