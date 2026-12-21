@@ -4,7 +4,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 import {
-  CEP_ORIGEM, ehEntregaLocal, entregaHoje, montarVolumes, type ItemFrete,
+  cepValido, ehEntregaLocal, entregaHoje, montarVolumes, type ItemFrete,
 } from "./frete.ts";
 import { ErroCliente } from "./http.ts";
 
@@ -100,6 +100,9 @@ export async function buscarCep(cep: string): Promise<Endereco> {
 async function cotarCorreios(cepDestino: string, volumes: ReturnType<typeof montarVolumes>["volumes"]): Promise<OpcaoEntrega[]> {
   const token = Deno.env.get("MELHOR_ENVIO_TOKEN");
   if (!token) throw new ErroCliente("Envio pelos Correios ainda não está disponível. Fale com a loja pelo WhatsApp.", 503);
+  // CEP de onde a loja envia: fica nos segredos por ser um endereço particular.
+  const cepOrigem = (Deno.env.get("CEP_ORIGEM") ?? "").replace(/\D/g, "");
+  if (!cepValido(cepOrigem)) throw new Error("Segredo CEP_ORIGEM vazio ou inválido.");
   // tolera espaço e barra no fim ("https://melhorenvio.com.br/ ")
   const base = (Deno.env.get("MELHOR_ENVIO_URL") ?? "https://sandbox.melhorenvio.com.br").trim().replace(/\/+$/, "");
   const resp = await fetch(`${base}/api/v2/me/shipment/calculate`, {
@@ -111,7 +114,7 @@ async function cotarCorreios(cepDestino: string, volumes: ReturnType<typeof mont
       "User-Agent": Deno.env.get("MELHOR_ENVIO_USER_AGENT") ?? "Zelie",
     },
     body: JSON.stringify({
-      from: { postal_code: CEP_ORIGEM },
+      from: { postal_code: cepOrigem },
       to: { postal_code: cepDestino },
       volumes,
       options: { receipt: false, own_hand: false },

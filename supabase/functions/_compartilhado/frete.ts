@@ -1,7 +1,6 @@
 // Regras de frete da Zeliê (sem acesso à rede: só contas, para dar para testar).
 // Usado pelas Edge Functions "frete" e, depois, "criar-pedido".
 
-export const CEP_ORIGEM = "01001000";
 export const HORA_LIMITE_MESMO_DIA = 16; // pedidos até 16h saem no mesmo dia
 export const CIDADES_LOCAIS = ["goiania", "aparecida de goiania"]; // UF GO
 

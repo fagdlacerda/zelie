@@ -1,7 +1,6 @@
 # Design (UX/UI) do novo visual da Zeliê
 
 Desenhos das telas, feitos antes de programar e aprovados tela por tela.
-Quadro online (privado): (link privado)
 
 | Nº | Tela | Computador | Celular | Situação |
 |---|---|---|---|---|

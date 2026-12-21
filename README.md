@@ -1,85 +1,111 @@
-# Zeliê — Moda & Beleza
+# Zeliê — loja de roupas, maquiagem e perfumaria
 
-Site vitrine da Zeliê: catálogo de roupas e maquiagens com pedido pelo WhatsApp ou Instagram,
-e um painel administrativo para cadastrar, editar e remover produtos.
+Loja virtual completa, em uso: **https://lojazelie.com.br**
 
-O backend é o [Supabase](https://supabase.com): banco PostgreSQL, API REST gerada automaticamente,
-login, armazenamento das fotos e funções no banco (registrar e cancelar venda). O frontend é um site
-estático montado com [Vite](https://vite.dev).
+A cliente monta a sacola, calcula o frete pelo CEP e paga com Pix ou cartão, ou combina a compra
+pelo WhatsApp. As donas cuidam de tudo por um painel próprio: produtos, estoque, pedidos, vendas,
+cupons e a página inicial.
+
+## O que o projeto faz
+
+**Loja**
+- Página inicial em blocos, catálogo por categoria com filtro de tamanho, busca e página do produto
+- Sacola em gaveta, embrulho para presente e cupom de desconto (geral, por marca ou por produto)
+- Frete: PAC e SEDEX pelo Melhor Envio; entrega local combinada pelo WhatsApp
+- Pagamento na página da InfinitePay e acompanhamento do pedido por um código secreto
+
+**Painel**
+- Produtos com fotos, tamanhos, cores e ordem na loja; estoque e custos
+- Pedidos do site, registro de vendas feitas fora dele e relatórios
+- Edição da página inicial, do embrulho e dos cupons
+- Dois papéis: quem administra e quem só visualiza
+
+## Tecnologias
+
+| Parte | Com o quê |
+|---|---|
+| Site | HTML, CSS e JavaScript (módulos ES), sem framework; montado com [Vite](https://vite.dev) |
+| Banco, login e fotos | [Supabase](https://supabase.com) (PostgreSQL) |
+| Servidor | Supabase Edge Functions, em TypeScript |
+| Serviços externos | InfinitePay (pagamento), Melhor Envio (frete), ViaCEP (endereço), Telegram (aviso de pedido pago) |
+| Hospedagem | [Netlify](https://netlify.com) |
+
+## Como uma compra funciona
+
+1. O navegador envia só os **ids e as quantidades** da sacola. A função `criar-pedido` recalcula preço,
+   estoque, frete, embrulho e cupom pelo banco, grava o pedido e cria o link de pagamento.
+2. A cliente paga na página da InfinitePay. O site nunca recebe os dados do cartão.
+3. A InfinitePay avisa a função `confirmar-pagamento`. Esse aviso não é assinado, então a função consulta
+   a InfinitePay e só aceita se o pagamento existir e o valor for igual ao total do pedido.
+4. O banco trava o pedido, baixa o estoque e registra a venda. Avisos repetidos não duplicam nada, e um
+   pedido pago sem estoque fica marcado para as donas resolverem.
+
+## Segurança
+
+- As regras de acesso ficam no banco (Row Level Security). Visitantes só leem o que aparece na loja;
+  pedidos, vendas, custos e cupons ficam fechados.
+- A chave `anon` do Supabase é pública por definição e vai para o navegador. As chaves secretas ficam só
+  nos segredos das Edge Functions.
+- O build gera os cabeçalhos de segurança (Content Security Policy e outros), e todo texto vindo do banco
+  é escapado antes de virar HTML.
+
+## Organização
 
 ```
-supabase/                   o backend: banco PostgreSQL no Supabase, em SQL
-├── 01_tabelas.sql          tabelas
-└── 02_seguranca_e_funcoes.sql  regras de acesso (RLS), admins, fotos, vendas, funções
 frontend/
-├── index.html, admin.html  a loja e o painel
-├── src/
-│   ├── config.js           lê as variáveis de ambiente (Supabase, WhatsApp, Instagram)
-│   ├── api/                ÚNICO lugar que fala com o backend (catálogo, produtos, vendas, fotos, login)
-│   ├── comum/              utilidades da loja e do painel (formatação, regras de produto, avisos)
-│   ├── loja/               a vitrine: cabeçalho/menu, catálogo, janela do produto, sacola, pedido, rodapé
-│   ├── painel/             o painel: uma pasta por aba (produtos, formulário, estoque, vendas, categorias)
-│   └── styles/             visual: principal.css junta as partes, nesta ordem
-│       ├── base/           tokens.css (paleta, fontes), reset.css, marca.css (slogan, moldura)
-│       ├── componentes/    botões, chips, campos, janelas, miudezas (avisos, quantidade, toast)
-│       ├── loja/           topo, hero (destaque de cetim), catálogo, produto, sacola, rodapé
-│       └── painel/         layout, formulário, estoque, vendas
-└── public/img/             imagens servidas como estão:
-    ├── logo-prata-480/783.webp logo prata perolado (o navegador escolhe pelo tamanho da tela)
-    ├── logo-prata.png          reserva para navegadores sem WebP
-    ├── cetim-cel/pc.webp       fundo de cetim do destaque e do rodapé (celular / computador)
-    ├── logo.png                logo rosé, usado só na prévia do link (WhatsApp, redes)
-    └── favicon-32.png, apple-touch-icon.png   ícone da aba e da tela inicial do celular
+├── *.html              uma página por arquivo (início, catálogo, produto, compra, pedido, painel...)
+├── vite.config.js      páginas do build e cabeçalhos de segurança
+└── src/
+    ├── api/            única camada que fala com o Supabase
+    ├── comum/          formatação, regras de produto, avisos
+    ├── novo/           partes comuns da loja: cabeçalho, menu, busca, gaveta da sacola
+    ├── inicio/ loja/ produto/ pagamento/ pedido/    uma pasta por página
+    ├── painel/         um arquivo por aba
+    └── styles/
+supabase/
+├── NN_*.sql            tabelas, regras de acesso e funções do banco, em ordem
+└── functions/          frete, criar-pedido, confirmar-pagamento
+    └── _compartilhado/ regras usadas por elas, com testes
+docs/design/            desenhos das telas, feitos antes do código (dados fictícios)
+ferramentas/            scripts de apoio
 ```
 
-As telas nunca falam com o Supabase diretamente: pedem os dados às funções de `src/api/`.
-Para trocar de backend no futuro (por exemplo, uma API própria em FastAPI), só `src/api/` muda.
+## Rodar no computador
 
-## Como colocar no ar
+Precisa do [Node.js](https://nodejs.org) 24 ou mais novo e de um projeto no Supabase.
 
-### 1. Banco (Supabase → SQL Editor)
-1. Rode `supabase/01_tabelas.sql`, se as tabelas ainda não existirem.
-2. Rode `supabase/02_seguranca_e_funcoes.sql` inteiro. Ele pode ser rodado de novo sem duplicar nada.
-
-### 2. Criar a conta de administrador
-1. No Supabase, vá em **Authentication → Users → Add user → Create new user**, informe e-mail e senha
-   e marque **Auto Confirm User**.
-2. No SQL Editor, rode (com o seu e-mail):
+1. **Banco:** rode os arquivos `supabase/NN_*.sql` em ordem. O `13` e o `15` só trazem textos dos produtos
+   da Zeliê e podem ser pulados.
+2. **Administrador:** crie a pessoa em **Authentication → Users** e rode:
    ```sql
    insert into admins (user_id) select id from auth.users where email = 'SEU_EMAIL_AQUI';
    ```
-3. Recomendado: em **Authentication → Sign In / Providers**, desligue **Allow new users to sign up**.
-   Mesmo ligado, só quem está na tabela `admins` consegue alterar a loja.
+   Desligue também o cadastro público (**Allow new users to sign up**).
+3. **Site:** copie `frontend/.env.example` para `frontend/.env`, preencha e rode:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   A loja abre em http://localhost:5173 e o painel em http://localhost:5173/admin.html.
 
-### 3. Configurar o site
-A configuração vem de variáveis de ambiente (modelo comentado em `frontend/.env.example`):
+Testes das regras de pedido, frete e aviso:
 
-| Variável | O que é |
-|---|---|
-| `VITE_SUPABASE_URL` | Project URL do Supabase (**Project Settings → API**) |
-| `VITE_SUPABASE_ANON_KEY` | chave *anon public* do Supabase |
-| `VITE_WHATSAPP` | número com DDI e DDD, só dígitos (ex.: `5511987654321`) |
-| `VITE_INSTAGRAM` | o @ da loja, sem o @ |
-
-- **No computador:** copie `frontend/.env.example` para `frontend/.env` e preencha. O `.env` fica fora do Git.
-- **Na Netlify:** cadastre as mesmas variáveis em **Site configuration → Environment variables**.
-
-Sem `VITE_SUPABASE_URL` o build falha de propósito, com uma mensagem explicando o que falta.
-A chave *anon* pode ser pública: as regras do banco (RLS) só deixam visitantes **lerem** o catálogo.
-Nunca use a chave *service_role/secret* nem a senha do banco em variáveis `VITE_`, porque elas vão para o navegador.
-
-### 4. Testar no computador
-Precisa do [Node.js](https://nodejs.org) (versão 24 ou mais nova).
 ```bash
-cd frontend
-npm install      # só na primeira vez
-npm run dev
+node --test supabase/functions/_compartilhado/
 ```
-Abra http://localhost:5173 (loja) e http://localhost:5173/admin.html (painel).
-O site recarrega sozinho quando um arquivo muda. `npm run build` gera a versão final em `frontend/dist/`.
 
-### 5. Publicar
-Qualquer hospedagem de site estático serve. A mais simples é a [Netlify](https://netlify.com):
-conecte o repositório do GitHub, configure **Base directory** = `frontend` e cadastre as variáveis de
-ambiente (passo 3). O comando de build (`npm run build`) e a pasta publicada (`dist`) estão em
-`frontend/netlify.toml`; os cabeçalhos de segurança (CSP etc.) são gerados no build em `dist/_headers`.
+### Segredos das Edge Functions
+
+Cadastre em **Supabase → Edge Functions → Secrets**:
+
+| Segredo | Para quê |
+|---|---|
+| `ORIGENS_PERMITIDAS` | endereços do site que podem chamar as funções, separados por vírgula |
+| `INFINITEPAY_HANDLE` | InfiniteTag da loja, sem o `$` |
+| `MELHOR_ENVIO_TOKEN`, `MELHOR_ENVIO_URL`, `MELHOR_ENVIO_USER_AGENT` | cotação do frete |
+| `CEP_ORIGEM` | CEP de onde a loja envia |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | aviso de pedido pago (opcional) |
+
+A função `confirmar-pagamento` é publicada com `--no-verify-jwt`, porque a InfinitePay não envia a chave
+do Supabase.

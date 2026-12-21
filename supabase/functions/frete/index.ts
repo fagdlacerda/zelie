@@ -11,6 +11,7 @@
 //   MELHOR_ENVIO_URL         https://sandbox.melhorenvio.com.br (teste) ou https://melhorenvio.com.br
 //   MELHOR_ENVIO_USER_AGENT  "Zelie (email-de-contato@exemplo.com)" (exigido pelo Melhor Envio;
 //                            sem acento: cabeçalho HTTP com acento pode dar erro)
+//   CEP_ORIGEM               CEP de onde a loja envia (só números)
 //   ORIGENS_PERMITIDAS       endereços do site que podem chamar esta função
 
 import { cepValido } from "../_compartilhado/frete.ts";
